@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 10 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 10 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">MCP, A2A Protocol &amp; Agentic Implementation &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "Which organization created the Model Context Protocol (MCP)?",
+    options: [
+      "Anthropic introduced MCP as an open standard for agent-tool communication",
+      "The Linux Foundation developed MCP as an industry consortium",
+      "Google released MCP as part of its Vertex AI platform",
+      "OpenAI published MCP alongside the GPT-4 release"
+    ],
+    correct: 0,
+    explanation: "MCP (Model Context Protocol) is an open standard introduced by Anthropic that defines how AI agents connect to external data sources and tools. Anthropic deliberately made it an industry-wide open standard rather than keeping it proprietary."
+  },
+  {
+    id: 2, module: 1,
+    text: "What are the three primitives exposed by an MCP server?",
+    options: [
+      "Endpoints, Schemas, and Callbacks are the core primitives",
+      "Agents, Tasks, and Artifacts form the MCP primitive set",
+      "Functions, Databases, and Templates make up the primitives",
+      "Tools, Resources, and Prompts are the three MCP primitives"
+    ],
+    correct: 3,
+    explanation: "MCP servers expose three primitives: Tools (functions the LLM can call, like search or place_order), Resources (data the LLM can read, like files or database rows), and Prompts (reusable prompt templates from the tool provider that help clients use tools correctly)."
+  },
+  {
+    id: 3, module: 1,
+    text: "What message format does MCP use for communication between client and server?",
+    options: [
+      "MCP uses GraphQL queries for structured data exchange",
+      "MCP uses JSON-RPC 2.0 as its message format",
+      "MCP uses plain HTTP REST with XML payloads",
+      "MCP uses Protocol Buffers for efficient binary serialization"
+    ],
+    correct: 1,
+    explanation: "MCP uses JSON-RPC 2.0 as its message format for communication between the MCP client and MCP server. This is a lightweight remote procedure call protocol encoded in JSON."
+  },
+  {
+    id: 4, module: 1,
+    text: "Which organization created the A2A (Agent-to-Agent) protocol?",
+    options: [
+      "Anthropic developed A2A as a companion to MCP",
+      "The Linux Foundation built A2A from scratch independently",
+      "Google created A2A and handed it to the Linux Foundation",
+      "Microsoft designed A2A as part of its Azure AI services"
+    ],
+    correct: 2,
+    explanation: "A2A (Agent-to-Agent Protocol) was created by Google and handed to the Linux Foundation as an open standard for agent-to-agent communication. It addresses inter-agent communication across different frameworks."
+  },
+  {
+    id: 5, module: 1,
+    text: "What are the three stop reasons an LLM can return during the agent loop?",
+    options: [
+      "The three stop reasons are: end_turn, tool_use, and max_tokens",
+      "The three stop reasons are: complete, partial, and error",
+      "The three stop reasons are: response, action, and overflow",
+      "The three stop reasons are: success, failure, and timeout"
+    ],
+    correct: 0,
+    explanation: "During the agent loop, the LLM returns one of three stop reasons: end_turn (LLM has the final answer, exit the loop), tool_use (LLM wants to call a tool, run tool and loop again), or max_tokens (token limit hit, handle gracefully)."
+  },
+  {
+    id: 6, module: 1,
+    text: "What analogy did the lecture use to describe MCP's role in AI?",
+    options: [
+      "MCP was compared to a highway system connecting distant cities",
+      "MCP was compared to a telephone switchboard routing connections",
+      "MCP was compared to an electrical outlet standardizing power delivery",
+      "MCP was described as the USB-C port of AI for universal connectivity"
+    ],
+    correct: 3,
+    explanation: "The lecture used the USB-C analogy: 'USB-C became the de facto standard for all connections. Similarly, MCP is becoming the USB-C port of AI -- one universal interface for agent-tool communication.' This captures how MCP standardizes the connection between agents and tools."
+  },
+  {
+    id: 7, module: 1,
+    text: "What are the three components in the MCP architecture?",
+    options: [
+      "The three components are: Host, Client, and Server",
+      "The three components are: Producer, Broker, and Consumer",
+      "The three components are: Frontend, Backend, and API Gateway",
+      "The three components are: Agent, Middleware, and Database"
+    ],
+    correct: 0,
+    explanation: "MCP architecture has three components: Host (the application embedding the LLM, managing user interaction), Client (lives inside the host, speaks MCP protocol, manages connections), and Server (external process exposing tools, resources, and prompts)."
+  },
+  {
+    id: 8, module: 1,
+    text: "What three things does the @mcp.tool decorator do when applied to a Python function?",
+    options: [
+      "It validates input, catches exceptions, and returns JSON output",
+      "It registers the function as a discoverable tool, generates input schema from type hints, and generates description from the docstring",
+      "It compiles the function, deploys it to cloud, and adds logging",
+      "It encrypts the function, adds authentication, and creates an API endpoint"
+    ],
+    correct: 1,
+    explanation: "The @mcp.tool decorator does three things: (1) registers the function as a tool that clients can discover via list_tools(), (2) automatically generates the input schema from function type hints, and (3) generates the tool description from the function's docstring."
+  },
+  {
+    id: 9, module: 1,
+    text: "According to the lecture, what is the current status of prompt engineering as a field?",
+    options: [
+      "Prompt engineering remains the most critical skill for AI developers",
+      "Prompt engineering is considered dead; context engineering and harness engineering have replaced it",
+      "Prompt engineering is still developing and gaining importance",
+      "Prompt engineering has evolved into a formal academic discipline"
+    ],
+    correct: 1,
+    explanation: "The lecture stated explicitly: 'Prompt engineering as a field does not exist anymore. It is only context engineering and harness engineering.' The evolution went from prompt engineering (crafting perfect prompts for weak models) to context engineering (providing right information) to harness engineering (designing the scaffold around the LLM)."
+  },
+  {
+    id: 10, module: 1,
+    text: "What tool is used to visualize and debug what an MCP server contains?",
+    options: [
+      "Chrome DevTools with the MCP plugin handles visualization",
+      "The MCP Dashboard in the Anthropic Console shows server contents",
+      "The built-in Python debugger with MCP extension is used",
+      "The MCP Inspector launched via npx @modelcontextprotocol/inspector"
+    ],
+    correct: 3,
+    explanation: "The MCP Inspector, launched using 'npx @modelcontextprotocol/inspector', is used to visualize what an MCP server contains. It is useful for debugging and verifying tool registrations during development."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why does the N x M integration problem make agent-tool ecosystems unscalable without standards?",
+    options: [
+      "Because N agents and M tools require N times M custom integrations, where each agent must contain code for every tool and each tool provider writes boilerplate for every harness",
+      "Because the total number of integrations grows linearly with tools",
+      "Because tools cannot be shared between different cloud providers",
+      "Because each agent can only connect to one tool at a time"
+    ],
+    correct: 0,
+    explanation: "Without standards, N agents connecting to M tools requires N x M custom integrations. For example, 10 agents and 100 tools means 1,000 integrations. Each agent must contain code for reading/understanding every tool, and tool providers must write boilerplate for every agentic harness. With a standard like MCP, this reduces to N + M integrations."
+  },
+  {
+    id: 12, module: 2,
+    text: "What does 'runtime tool discovery' mean in the context of MCP, and why is it significant?",
+    options: [
+      "It means tools are compiled into the application binary at build time",
+      "It means users manually configure which tools are available each session",
+      "It means tools are discovered dynamically at runtime via list_tools(), so adding a new tool to a server requires no code changes in the client",
+      "It means the LLM searches the internet for relevant tools during execution"
+    ],
+    correct: 2,
+    explanation: "Runtime tool discovery means that instead of hard-coding the tool list at build time, the client discovers available tools at runtime via session.list_tools(). When the server adds a new tool, the client picks it up automatically with no code change needed. This is a key advantage of MCP over manual tool integration."
+  },
+  {
+    id: 13, module: 2,
+    text: "Why does the lecture say the LLM 'never executes code' during the agent loop?",
+    options: [
+      "Because LLMs lack the computational power to run code directly",
+      "Because the LLM only generates a request specifying which tool to call with which arguments, and the harness is responsible for actually executing the tool and returning results",
+      "Because LLMs are restricted from code execution for security reasons",
+      "Because code execution is handled by a separate microservice"
+    ],
+    correct: 1,
+    explanation: "The LLM never executes code itself -- it only generates text that says 'I want to call this tool with these arguments.' The harness (host application) is responsible for actually executing the tool, getting the result, and injecting it back into the conversation context. This separation is fundamental to understanding how agents work."
+  },
+  {
+    id: 14, module: 2,
+    text: "Explain why A2A might struggle to gain traction according to the lecture's analysis.",
+    options: [
+      "A2A requires too much computational overhead for practical use",
+      "Because agents can be exposed as MCP tools on servers, MCP may be sufficient for inter-agent communication, blurring the need for a separate A2A protocol",
+      "A2A uses outdated technology that modern frameworks have surpassed",
+      "A2A is proprietary and requires expensive licensing from Google"
+    ],
+    correct: 1,
+    explanation: "The lecture noted that if you consider an agent as a tool sitting on a server, then MCP is enough for inter-agent communication. Since agents can be defined as MCP tools, the distinct need for A2A becomes blurred. This is why A2A, despite being a well-designed protocol, may not gain traction as quickly as MCP."
+  },
+  {
+    id: 15, module: 2,
+    text: "What is the difference between STDIO and HTTP Streaming transport layers in MCP?",
+    options: [
+      "STDIO is for client-server on the same machine during development, while HTTP Streaming is for production where the server is on the internet",
+      "STDIO uses binary encoding while HTTP Streaming uses text",
+      "STDIO is faster while HTTP Streaming supports more data formats",
+      "STDIO is deprecated and HTTP Streaming is the only supported option"
+    ],
+    correct: 0,
+    explanation: "MCP supports two transport layers: STDIO (Standard I/O) is used for learning and development where client and server sit on the same machine, and HTTP Streaming is used in production where the MCP server sits somewhere on the internet and communicates remotely."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why does the lecture describe the agent loop as 'stateless' even though it maintains conversation history?",
+    options: [
+      "Because each loop iteration creates a brand new LLM instance",
+      "Because tool results are discarded after being processed by the LLM",
+      "Because the entire conversation history is sent with every LLM call rather than the LLM retaining internal state between calls",
+      "Because the agent forgets the conversation after each session ends"
+    ],
+    correct: 2,
+    explanation: "The agent loop is called 'stateless' because the LLM does not retain internal state between calls. Instead, the entire conversation history (all messages, tool calls, and results) is sent with every single LLM call. The harness manages the state externally and reconstructs the full context for each turn."
+  },
+  {
+    id: 17, module: 2,
+    text: "What does the 'Drink Name Resolution Bug' illustrate about agent development?",
+    options: [
+      "It shows that agents cannot handle non-English input languages",
+      "It demonstrates that exact string matching between user input and inventory data can fail due to case mismatches, requiring resolution strategies",
+      "It shows that system prompts cannot influence LLM tool-calling behavior",
+      "It proves that fuzzy matching libraries are always necessary"
+    ],
+    correct: 1,
+    explanation: "The Drink Name Resolution Bug shows that when a user asks for 'ice latte' but inventory has 'Iced Latte', exact string matching fails due to case mismatch. This illustrates a common practical challenge in agent development: the gap between natural language user input and structured data, requiring strategies like canonical matching, fuzzy matching, or prompt engineering."
+  },
+  {
+    id: 18, module: 2,
+    text: "Why does MCP use separation of concerns between capability providers and capability consumers?",
+    options: [
+      "To ensure only Anthropic can create MCP-compatible tools",
+      "To prevent unauthorized access to sensitive data sources",
+      "To reduce the memory footprint of each individual component",
+      "To allow LLM changes without rewriting tool integrations, and to let tool providers write one server that any agent can use"
+    ],
+    correct: 3,
+    explanation: "MCP's separation of concerns means capability providers (servers) and capability consumers (clients) are decoupled. This means changing the LLM requires zero tool changes, and a tool provider writes just one MCP server that any agent can use. Without MCP, an LLM change would require rewriting all integrations, and tool providers would need N integrations for N agents."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is the relationship between RAG and Agents according to the lecture?",
+    options: [
+      "RAG is a type of agent that specializes in database retrieval",
+      "Agents have completely replaced RAG in modern AI systems",
+      "Both are context engineering patterns: RAG augments context via database retrieval, while agents gather context by interacting with the environment",
+      "RAG and agents cannot be used together in the same system"
+    ],
+    correct: 2,
+    explanation: "The lecture positioned both RAG and Agents as context engineering patterns. RAG follows a retrieve-then-generate pattern where context comes from database retrieval. Agents follow a perceive-plan-act-verify pattern where context is gathered by interacting with the environment. Both aim to provide the right context to the LLM."
+  },
+  {
+    id: 20, module: 2,
+    text: "What does the lecture mean when it says LangGraph makes orchestration 'explicit and visual'?",
+    options: [
+      "LangGraph generates visual documentation automatically for stakeholders",
+      "LangGraph provides a GUI drag-and-drop interface for building agents",
+      "LangGraph represents agent workflows as graphs with nodes and edges, making the flow of control between agents visible and structured",
+      "LangGraph creates animated visualizations of agent conversations"
+    ],
+    correct: 2,
+    explanation: "LangGraph makes orchestration explicit by representing agent workflows as graphs with defined nodes (Python functions that process state) and edges (linear or conditional connections between nodes). This structure makes the control flow between agents visible, unlike a manual while loop where the orchestration logic is implicit in code."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "You have 5 AI agents and 20 tools. How many integrations are needed without MCP versus with MCP?",
+    options: [
+      "Without MCP: 25 integrations; with MCP: 5 integrations",
+      "Without MCP: 50 integrations; with MCP: 10 integrations",
+      "Without MCP: 100 integrations; with MCP: 20 integrations",
+      "Without MCP: 100 integrations; with MCP: 25 integrations"
+    ],
+    correct: 3,
+    explanation: "Without MCP, the N x M problem means 5 agents x 20 tools = 100 custom integrations. With MCP, each agent and tool connects to the standard once: 5 + 20 = 25 integrations. This demonstrates how MCP reduces integration complexity from multiplicative to additive."
+  },
+  {
+    id: 22, module: 3,
+    text: "A user asks your barista agent for a 'cappucino' but the menu lists 'Cappuccino'. Which of the three approaches from the lecture would handle this most robustly?",
+    options: [
+      "Adding a spell-check pre-processing step before the agent loop",
+      "Restarting the agent session and asking the user to retype carefully",
+      "Canonical matching with drink.lower() would resolve this misspelling",
+      "Fuzzy matching with RapidFuzz, since it handles typos and near-matches"
+    ],
+    correct: 3,
+    explanation: "Approach 2 (Fuzzy Match using RapidFuzz) is most robust for this case because 'cappucino' is a typo of 'Cappuccino' -- canonical matching (toLowerCase) would fail since the strings differ beyond just case. Fuzzy matching handles typos and near-matches through approximate string matching. Prompt engineering (Approach 3) could also work by having the LLM resolve the ambiguity."
+  },
+  {
+    id: 23, module: 3,
+    text: "You are building an MCP server for a weather service. Using the FastMCP pattern from the lecture, how would you define a temperature tool?",
+    options: [
+      "Write a Python function with type hints and a docstring, then decorate it with @mcp.tool to auto-generate schema and description",
+      "Write a JSON schema file and register it with the MCP registry manually",
+      "Create a REST API endpoint and configure MCP to proxy requests to it",
+      "Define the tool in a YAML configuration file and load it at startup"
+    ],
+    correct: 0,
+    explanation: "Using FastMCP, you write a Python function with type hints (for automatic input schema generation) and a docstring (for automatic description generation), then apply the @mcp.tool decorator. This handles registration, schema generation, and routing automatically -- unlike the manual approach of writing JSON schemas and dispatch_tool() with if-else routing."
+  },
+  {
+    id: 24, module: 3,
+    text: "Your LangGraph barista pipeline has an Order Agent, Inventory Agent, and Billing Agent. A customer orders an unavailable drink. What happens in the pipeline?",
+    options: [
+      "The Billing Agent generates a zero-amount invoice for the order",
+      "All three agents run sequentially regardless of inventory status",
+      "The Order Agent validates the order, the Inventory Agent finds it out of stock, and the conditional edge routes to End rather than proceeding to the Billing Agent",
+      "The Order Agent directly contacts the customer about unavailability"
+    ],
+    correct: 2,
+    explanation: "In the LangGraph barista pipeline, the Order Agent validates the order and passes state to the Inventory Agent. The Inventory Agent checks stock and finds the item unavailable. The conditional edge from the Inventory Agent routes to End (not to the Billing Agent) when the item is out of stock. Agents communicate via state -- no direct calls between agents."
+  },
+  {
+    id: 25, module: 3,
+    text: "You want to add a nutrition information feature to your barista agent without changing any agent code. How would MCP enable this?",
+    options: [
+      "Retrain the LLM on nutrition data and redeploy all agents",
+      "Add nutrition information to the system prompt of every agent",
+      "Deploy a new MCP server exposing nutrition tools; existing agents discover it automatically via runtime tool discovery",
+      "Modify the agent loop to include a hard-coded nutrition lookup step"
+    ],
+    correct: 2,
+    explanation: "MCP's runtime tool discovery means you can deploy a new MCP server exposing nutrition tools, and existing agents will discover it automatically via list_tools() -- no code changes needed in any agent. This is one of the key advantages of MCP: when a server adds a new tool, clients pick it up automatically."
+  },
+  {
+    id: 26, module: 3,
+    text: "A student writes a barista agent without MCP. They need to add a new 'loyalty_points' tool. What changes are required in the manual approach?",
+    options: [
+      "Simply deploy a new server and the agent picks it up",
+      "Just update the system prompt to mention loyalty points",
+      "Restart the LLM service and it automatically detects the change",
+      "Add the tool schema to the tools list, write the implementation function, and add a new branch in the dispatch_tool() if-else routing"
+    ],
+    correct: 3,
+    explanation: "Without MCP (manual approach), adding a new tool requires three changes: (1) write the tool schema by hand (name, description, input_schema) and add it to the tools list, (2) write the tool implementation function with business logic, and (3) add a new branch in the dispatch_tool() function's if-else routing. With MCP, you only need to write the function with @mcp.tool decorator."
+  },
+  {
+    id: 27, module: 3,
+    text: "Your agent keeps calling the same tool repeatedly in a loop. Based on the lecture, what are two appropriate solutions?",
+    options: [
+      "Increase the context window size so the LLM can process more data",
+      "Remove the tool from the available tools list entirely",
+      "Implement max-iteration guards in the harness, and use a more capable model that recognizes it has already called the tool",
+      "Add a delay between each tool call to slow down execution"
+    ],
+    correct: 2,
+    explanation: "The lecture addressed this concern directly: capable models know they have already called a tool and will not repeat. Less capable models might loop. The recommended solutions are: (1) implement max-iteration guards in the harness to force-stop after a threshold, and (2) use a more capable model that handles tool-calling context better."
+  },
+  {
+    id: 28, module: 3,
+    text: "You are implementing the fan-out production pattern. Your barista system needs to check inventory and nutrition info simultaneously. How would you structure this in LangGraph?",
+    options: [
+      "Run inventory check first, then nutrition lookup sequentially",
+      "Create a single agent that handles both inventory and nutrition queries",
+      "Have the Order Agent fan out to both Inventory Agent and Nutrition Agent in parallel, then merge results before sending to the Billing Agent",
+      "Run nutrition lookup first since it requires less computation"
+    ],
+    correct: 2,
+    explanation: "The fan-out (parallelization) production pattern from the lecture has the Order Agent fan out to both the Inventory Agent and Nutrition Agent running simultaneously, then merge their results before proceeding to the Billing Agent. These are independent tasks that can run in parallel, reducing total latency."
+  },
+  {
+    id: 29, module: 3,
+    text: "A developer is building an agent and wonders whether all MCP tool schemas are loaded into the LLM context. Based on the lecture, what is the answer and its implication?",
+    options: [
+      "No, only the tool that the LLM selects is loaded into context",
+      "Yes, all function schemas from MCP get loaded into context, so tool developers should write succinct descriptions to avoid exceeding token limits",
+      "Only the first ten tools are loaded and the rest are available on demand",
+      "Schemas are compressed before loading so token limits are not a concern"
+    ],
+    correct: 1,
+    explanation: "The lecture confirmed that when the LLM call is made, all function schemas from MCP get loaded into context. This means tool developers should write succinct descriptions to avoid hitting token limits. Dynamic tool broadcasting can also help by exposing only relevant tools for the current problem."
+  },
+  {
+    id: 30, module: 3,
+    text: "Apply the prompt engineering approach (Approach 3) from the drink name resolution bug. How would you modify the system prompt to fix the mismatch issue?",
+    options: [
+      "Add: 'Reject any order that does not exactly match the menu item name'",
+      "Add: 'Convert all user input to uppercase before processing orders'",
+      "Add: 'Always call get_menu first and use the drink name exactly as it appears in the menu before checking inventory'",
+      "Add: 'Ask the user to spell out the drink name letter by letter'"
+    ],
+    correct: 2,
+    explanation: "Approach 3 (Prompt Engineering) adds to the system prompt: 'Always call get_menu first and use the drink name exactly as it appears in the menu.' This offloads ambiguity resolution to the LLM itself -- the model resolves spelling mistakes by first checking the menu and using the canonical name before calling check_inventory. No code changes are needed."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare the three approaches to the drink name resolution bug. What tradeoff does each approach make?",
+    options: [
+      "All three approaches have identical tradeoffs in terms of cost and reliability",
+      "Canonical match is always best for production; the others are academic exercises",
+      "Fuzzy match and prompt engineering are identical in their strengths",
+      "Canonical match trades typo handling for speed; fuzzy match trades an external dependency for robustness; prompt engineering trades reliance on model capability for zero code changes"
+    ],
+    correct: 3,
+    explanation: "Each approach has distinct tradeoffs: Canonical Match (drink.lower()) is fast with zero dependencies but fails on typos like 'latee'. Fuzzy Match (RapidFuzz) handles typos and near-matches but adds an external dependency. Prompt Engineering requires no code changes and leverages the LLM's capability, but relies on the model being good enough to resolve ambiguity. The lecture presented these as a spectrum from code-based to LLM-based solutions."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between MCP's three primitives (Tools, Resources, Prompts). Why are all three necessary?",
+    options: [
+      "Resources and Prompts are deprecated features kept for backward compatibility",
+      "Tools let the LLM act, Resources let the LLM read data, and Prompts help the LLM use tools correctly -- together they provide a complete interface for action, data access, and guidance",
+      "They are redundant; Tools alone can handle all use cases for agents",
+      "They exist only to match the three layers of the A2A protocol"
+    ],
+    correct: 1,
+    explanation: "The three MCP primitives serve complementary roles: Tools provide action capability (functions the LLM can call), Resources provide data access (files, database rows, API responses the LLM can read), and Prompts provide guidance (optimized prompt templates from tool developers who know what works best with their tools). Together they form a complete interface."
+  },
+  {
+    id: 33, module: 4,
+    text: "Compare how agents communicate in LangGraph versus in the A2A protocol.",
+    options: [
+      "Both LangGraph and A2A use identical shared state mechanisms for communication",
+      "LangGraph uses direct function calls while A2A uses file-based communication",
+      "A2A agents share memory while LangGraph agents are completely isolated",
+      "In LangGraph, agents communicate via shared state within a single application; in A2A, agents communicate across different frameworks and platforms using standardized protocol messages"
+    ],
+    correct: 3,
+    explanation: "LangGraph agents communicate via shared state -- each agent reads from and writes to a common state dictionary, and LangGraph merges the updates. No direct calls between agents. A2A addresses a different problem: agents on different frameworks (e.g., Vertex AI with Gemini vs. Claude with Anthropic SDK) communicating across platform boundaries using standardized protocol messages like send_message and get_task."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze why the lecture distinguishes between Agentic Systems Level 1, 2, and 3. What property fundamentally separates each level?",
+    options: [
+      "Each level uses a different programming language and deployment platform",
+      "The levels differ only in the number of API calls made per interaction",
+      "Each level represents a different cloud provider's implementation standard",
+      "Level 1 adds tools/memory to a single LLM call; Level 2 adds fixed multi-step workflows; Level 3 adds open-ended autonomous planning with perceive-plan-act-observe-replan cycles"
+    ],
+    correct: 3,
+    explanation: "The three levels represent increasing autonomy: Level 1 (Augmented LLM) enhances a single prompt response with tools and memory. Level 2 (Workflow Patterns) chains multiple augmented LLM calls in fixed, predetermined workflows. Level 3 (Autonomous Agent) has open-ended goals with dynamic planning -- perceive, plan, act, observe, replan. The key distinguishing property is the degree of autonomy and dynamic decision-making."
+  },
+  {
+    id: 35, module: 4,
+    text: "Examine the MCP invocation flow. At which step does the LLM first become aware of available tools?",
+    options: [
+      "When the host sends the system prompt, user query, and tool list together to the LLM after the client has retrieved tool descriptions from the server",
+      "When the user types their query and the LLM parses it for keywords",
+      "When the tool returns its result and the LLM processes the output",
+      "When the MCP server is first deployed and registered with the cloud platform"
+    ],
+    correct: 0,
+    explanation: "In the MCP invocation flow: the user sends a query to the host, the host asks the client for available tools, the client calls list_tools() on the server and gets tool descriptions back, then the host sends the system prompt + user query + tool list together to the LLM. This is the first time the LLM becomes aware of which tools are available."
+  },
+  {
+    id: 36, module: 4,
+    text: "Compare the manual tool definition approach (Block 2) with the MCP approach. What specifically changes and what stays the same?",
+    options: [
+      "Nothing changes: MCP is just a wrapper around the manual approach with no real benefit",
+      "MCP changes the transport and schema generation (auto-generated from type hints), but the business logic and actual tool functions remain identical",
+      "Everything changes: different business logic, different tools, different architecture",
+      "MCP replaces the agent loop entirely with a new execution model"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly stated: 'MCP only changes the transport and schema generation, not what tools you actually call. The business logic stays identical.' With MCP, schemas are auto-generated from function type hints and docstrings instead of being hand-written, and routing is handled by FastMCP instead of manual if-else dispatch. But the actual tool implementations -- the business logic -- remain the same."
+  },
+  {
+    id: 37, module: 4,
+    text: "Analyze why the lecture presents both RAG and Agents as 'context engineering patterns' rather than treating them as competing approaches.",
+    options: [
+      "Because both aim to provide the right context to the LLM: RAG retrieves context from databases while agents gather context from environment interaction -- they can coexist and even combine in Agentic RAG",
+      "Because they cannot be used independently and must always be combined",
+      "Because they use the same underlying transformer architecture for processing",
+      "Because the terms RAG and agents are interchangeable in practice"
+    ],
+    correct: 0,
+    explanation: "The lecture frames both as context engineering patterns because their shared goal is providing the right context to the LLM. RAG retrieves context from databases (retrieve-then-generate). Agents gather context by interacting with the environment (perceive-plan-act-verify). They are complementary and can be combined -- Agentic RAG, where an agent decides what to retrieve and can do multi-hop reasoning, represents the state of the art."
+  },
+  {
+    id: 38, module: 4,
+    text: "Examine why the lecture states that security and privacy for MCP tool access must be handled at the application level, not the protocol level.",
+    options: [
+      "Because tool calls must be sanitized for PII and prompt injection attacks through application-level guardrails in the harness, since security needs vary per deployment",
+      "Because security at the protocol level would make MCP too slow for real-time use",
+      "Because MCP was designed before security concerns emerged in AI systems",
+      "Because the Linux Foundation prohibits security features in open protocols"
+    ],
+    correct: 0,
+    explanation: "The lecture emphasized that security gates sit inside the harness at the application level. When tool calls come in, they must be sanitized for PII, prompt injection attacks, and other threats through application-level guardrails. Security cannot be standardized at the protocol level because security requirements vary dramatically between different deployments and use cases."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A developer argues that LangGraph is essential for building any multi-agent system. Using the professor's opinion from the lecture, evaluate this claim.",
+    options: [
+      "The professor stated that many developers believe SDK alone is sufficient and gives more control; LangGraph makes orchestration explicit and visual but is not strictly necessary",
+      "The claim is correct because LangGraph is the only framework supporting multi-agent patterns",
+      "The professor agreed that LangGraph is necessary and all students should use it exclusively",
+      "The professor said LangGraph is deprecated and should not be used"
+    ],
+    correct: 0,
+    explanation: "The professor stated: 'Many developers don't like LangGraph -- they believe SDK is sufficient and gives more control. I also believe that. You don't really need LangGraph per se. But LangGraph makes orchestration explicit and visual.' So LangGraph is helpful for visualization and structure but is not essential -- bare SDK provides more control and is sufficient."
+  },
+  {
+    id: 40, module: 5,
+    text: "Evaluate the claim: 'Since MCP is widely adopted and A2A is still developing, A2A is unnecessary.' Is this a valid conclusion?",
+    options: [
+      "No, because A2A addresses cross-framework agent communication that MCP was not designed for, even though MCP can approximate it by treating agents as tools",
+      "Yes, because Google abandoned the A2A protocol after initial release",
+      "Yes, MCP can handle all communication needs including agent-to-agent",
+      "No, because A2A will eventually replace MCP as the dominant protocol"
+    ],
+    correct: 0,
+    explanation: "The conclusion is not fully valid. MCP solves agent-to-tool communication, while A2A addresses agent-to-agent communication across different frameworks (e.g., Vertex AI agent talking to Claude agent). While agents can be exposed as MCP tools (blurring the distinction), A2A provides a purpose-built solution for cross-framework agent collaboration. The lecture noted both protocols can coexist as complementary standards."
+  },
+  {
+    id: 41, module: 5,
+    text: "A student reviews a classmate's GitHub commit history and sees the pattern: code first, then 'Add it to spec.' Using the lecture's SDD anti-pattern discussion, evaluate this workflow.",
+    options: [
+      "This is the recommended workflow since practical implementation informs specifications",
+      "This is a poor pattern that defeats the purpose of SDD -- writing spec after code is 'vibe coding' disguised as specification-driven development",
+      "This is acceptable if the code works correctly and passes all tests",
+      "This is only problematic if the student does not use version control"
+    ],
+    correct: 1,
+    explanation: "The professor explicitly identified this as an anti-pattern after reviewing student GitHub commits: writing code first ('vibe coding') and then retroactively updating the spec just to satisfy the course requirement defeats the purpose of SDD. The correct workflow is spec first, then implementation. The professor stated: 'Try to avoid the pattern of vibing and then updating spec just to satisfy the course requirement. It doesn't help you.'"
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate whether using a smaller locally-hosted model for agent tool calls is always better than using a cloud API, based on the lecture discussion.",
+    options: [
+      "Smaller local models are always better because they eliminate API costs",
+      "The answer depends on constraints and total cost; thorough testing and evaluation is necessary since model capability for tool calling varies significantly between models",
+      "Cloud APIs are always better because they offer superior capabilities",
+      "The choice only matters for applications with more than 1000 concurrent users"
+    ],
+    correct: 1,
+    explanation: "The lecture addressed this question directly: 'Depends on constraints and total cost. Thorough testing and evaluation is necessary.' The professor also noted that tool-calling capability varies between models -- Claude is specifically trained for tool calling while other models may not be as good. A smaller model might save API costs but fail at tool calling, negating the savings."
+  },
+  {
+    id: 43, module: 5,
+    text: "A team proposes adding 200 tools to their MCP server to handle every possible user request. Evaluate this approach using the lecture's discussion about tool descriptions and token limits.",
+    options: [
+      "This is ideal because more tools means the agent can handle more diverse requests",
+      "This is fine as long as each tool has a unique name in the registry",
+      "This is problematic because all tool schemas load into LLM context, risking token limit overflow; dynamic tool broadcasting should be used to expose only relevant tools per request",
+      "This is problematic only if the tools have overlapping functionality"
+    ],
+    correct: 2,
+    explanation: "The lecture warned that all function schemas from MCP get loaded into context. With 200 tools, the combined schema descriptions could easily exceed token limits. The lecture recommended two solutions: tool developers should write succinct descriptions, and dynamic tool broadcasting should expose only relevant tools for the current problem rather than loading all 200 schemas."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate the progression from Naive RAG to Agentic RAG. Why does the lecture consider Agentic RAG the state of the art?",
+    options: [
+      "Agentic RAG combines an agent's dynamic planning with RAG's retrieval, allowing the agent to decide what to retrieve and perform multi-hop reasoning rather than following a fixed retrieve-generate pipeline",
+      "Agentic RAG is state of the art only because it uses newer hardware accelerators",
+      "Agentic RAG simply combines keyword search with vector search",
+      "Agentic RAG uses larger embedding models which always produce better results"
+    ],
+    correct: 0,
+    explanation: "The lecture described a progression: Naive RAG (often fails), Hybrid RAG (combines sparse + dense retrieval), and Agentic RAG (state of the art). Agentic RAG is superior because it combines an agent's dynamic decision-making with retrieval -- the agent decides what to retrieve, can perform multi-hop reasoning, and adaptively refines its search strategy rather than following a fixed query-retrieve-generate pipeline."
+  },
+  {
+    id: 45, module: 5,
+    text: "The lecture claims 'harness engineering is the current frontier.' Justify this claim by explaining what harness engineering encompasses that context engineering does not.",
+    options: [
+      "Harness engineering is just a rebranding of prompt engineering for marketing",
+      "Harness engineering only involves choosing the right cloud infrastructure",
+      "Harness engineering focuses on designing the scaffold around the LLM -- the agent loop, tool dispatch, state management, guardrails, and error handling -- going beyond just providing context to architecting the entire execution environment",
+      "Harness engineering and context engineering are identical concepts"
+    ],
+    correct: 2,
+    explanation: "Harness engineering goes beyond context engineering by designing the entire scaffold around the LLM. This includes the agent loop structure, tool dispatch mechanisms, state management, security guardrails (PII sanitization, prompt injection prevention), error handling, max-iteration guards, and the overall execution architecture. Context engineering focuses on providing the right information and instructions; harness engineering designs the system that manages the entire agent lifecycle."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design an MCP-based architecture for a travel booking system where users can search flights, check hotel availability, and book rental cars. How would you structure the MCP servers?",
+    options: [
+      "Build one monolithic MCP server that handles flights, hotels, and cars together",
+      "Deploy three separate MCP servers (flights, hotels, rental cars), each exposing domain-specific tools, resources, and prompts, with a single host application whose MCP client discovers all tools at runtime",
+      "Create a separate REST API for each service without using MCP at all",
+      "Build one agent per service and connect them using direct HTTP calls"
+    ],
+    correct: 1,
+    explanation: "Applying MCP's separation of concerns: deploy three independent MCP servers, each exposing tools (search_flights, book_hotel, reserve_car), resources (pricing data, availability), and prompts (optimized query templates). A single host application with an MCP client connects to all three servers and discovers tools at runtime via list_tools(). Adding a new service (e.g., travel insurance) requires deploying a new MCP server with zero changes to existing code."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a LangGraph pipeline for an e-commerce return processing system using the patterns from the lecture. What nodes and edges would you define?",
+    options: [
+      "Four nodes: Return Request Agent (validates claim), Fraud Check Agent (analyzes return history), Item Inspection Agent (processes photos), and Refund Agent (calculates amount). Conditional edges route based on fraud score and inspection results, with invalid or fraudulent returns ending early.",
+      "Two nodes: Accept Return and Reject Return with a random edge between them",
+      "Three sequential nodes without any conditional logic between them",
+      "A single node that processes all returns using one large language model call"
+    ],
+    correct: 0,
+    explanation: "Applying LangGraph patterns from the lecture: define nodes as specialized agents (Return Request, Fraud Check, Item Inspection, Refund), use shared state for inter-agent communication, and define conditional edges (if fraud score high, route to End; if inspection fails, route to End; if both pass, proceed to Refund Agent). This mirrors the barista pipeline's conditional routing and the customer support system's sub-agent architecture."
+  },
+  {
+    id: 48, module: 6,
+    text: "Create a production-ready agent architecture that implements all three production patterns from the lecture (memory, dynamic tools, fan-out). Describe a concrete use case.",
+    options: [
+      "A simple chatbot that answers FAQ questions from a static knowledge base",
+      "A static website with pre-computed product recommendations displayed on load",
+      "A batch processing system that runs reports at scheduled intervals overnight",
+      "A personal shopping agent that remembers user preferences across sessions (memory), adjusts discount offers based on demand and user loyalty tier (dynamic tools), and simultaneously checks inventory across multiple warehouses while fetching personalized recommendations (fan-out)"
+    ],
+    correct: 3,
+    explanation: "This design integrates all three production patterns: Memory/Preferences (remembers user shopping history, preferred sizes/brands, past purchases across sessions), Dynamic Tools (pricing and discount calculations that change based on real-time demand, inventory levels, and the customer's loyalty tier), and Fan-Out/Parallelization (simultaneously querying multiple warehouse inventory systems and recommendation engines, then merging results for a unified response)."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design a system where agents built on different frameworks need to collaborate. How would you combine MCP and A2A protocols in this architecture?",
+    options: [
+      "Build all agents on the same framework to avoid the interoperability problem",
+      "Use only A2A for all communication since it supersedes MCP entirely",
+      "Use only MCP for all communication since A2A is unnecessary",
+      "Each agent uses MCP internally to connect to its own tools, and A2A externally to communicate with agents on other frameworks -- MCP handles agent-tool interaction while A2A handles cross-platform agent-agent coordination"
+    ],
+    correct: 3,
+    explanation: "This design follows the lecture's vision: 'Build with any ADK (SDK), equip with MCP, talk to each other using A2A.' Each agent uses MCP to connect to its own tools (agent-tool communication). When agents on different platforms need to collaborate (e.g., a Vertex AI agent coordinating with a Claude agent), A2A handles the cross-framework communication. MCP and A2A are complementary protocols serving different layers."
+  },
+  {
+    id: 50, module: 6,
+    text: "Propose an approach to solve the tool overload problem: an agent has access to 50 MCP tools but most are irrelevant to any given query. How would you architect dynamic tool broadcasting?",
+    options: [
+      "Pre-load all 50 tools into context and let the LLM ignore irrelevant ones",
+      "Implement a lightweight classifier that analyzes the user query, selects the relevant subset of tools based on topic or intent, and only includes those tool schemas in the LLM context for that specific request",
+      "Hard-code a mapping of keywords to tools and use exact string matching",
+      "Randomly select 10 tools for each query to reduce context window usage"
+    ],
+    correct: 1,
+    explanation: "Dynamic tool broadcasting uses a lightweight classifier (could be a small model or rule-based system) to analyze the incoming query, determine its topic or intent, and select only the relevant tool subset to include in the LLM context. This prevents token limit overflow from loading all 50 tool schemas while ensuring the LLM has access to the tools it needs. The lecture recommended this approach alongside writing succinct tool descriptions."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l10_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l10_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l10_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

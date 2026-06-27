@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 2 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 2 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Predictive vs Generative AI, Autoregressive Generation &amp; Foundation Models &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 9 },
+  { id: 4, name: "Analyze", count: 9 },
+  { id: 5, name: "Evaluate", count: 6 },
+  { id: 6, name: "Create", count: 6 }
+];
+
+const questions = [
+  // ===== MODULE 1: REMEMBER (10 questions) =====
+  {
+    id: 1, module: 1,
+    text: "In Predictive AI, when is the output dimension determined?",
+    options: [
+      "At training time, fixed before any predictions are made",
+      "At generation time, depending on the input",
+      "At deployment time, chosen by the end user",
+      "Dynamically, based on the complexity of the input data"
+    ],
+    correct: 0,
+    explanation: "In Predictive AI the output dimension is fixed at training time. Whether the task is classification (C classes) or regression (K numbers), the output size is predetermined and does not change at inference. This is the defining constraint that separates it from Generative AI."
+  },
+  {
+    id: 2, module: 1,
+    text: "What does the acronym GPT stand for?",
+    options: [
+      "Generative Pre-trained Transformer",
+      "General Purpose Technology",
+      "Gradient Propagation Technique",
+      "Graph-based Predictive Training"
+    ],
+    correct: 0,
+    explanation: "GPT stands for Generative Pre-trained Transformer. 'Generative' means it produces sequences of tokens, 'Pre-trained' means it was trained on vast data before deployment, and 'Transformer' refers to the neural network architecture it uses."
+  },
+  {
+    id: 3, module: 1,
+    text: "What are the two stopping conditions for autoregressive generation?",
+    options: [
+      "Loss convergence and gradient vanishing",
+      "EOS token generated or maximum sequence length reached",
+      "Softmax saturation or vocabulary exhaustion",
+      "User interrupt or timeout error"
+    ],
+    correct: 1,
+    explanation: "Autoregressive generation stops in exactly two ways: (1) the model produces a special End-of-Sentence (EOS) token, or (2) a pre-specified maximum sequence length is reached. Without these conditions, the loop would continue indefinitely."
+  },
+  {
+    id: 4, module: 1,
+    text: "What makes a language model 'large' in the term LLM?",
+    options: [
+      "The transformer has a very large number of parameters",
+      "It was trained on more than 1 TB of data",
+      "It can process inputs longer than 1000 tokens",
+      "It supports more than 10 languages"
+    ],
+    correct: 0,
+    explanation: "The 'Large' in Large Language Model refers to the neural network (transformer) having a very large number of parameters. In 2026, 'large' typically means 5-10+ billion parameters, while models under 3 billion are considered 'small.' The threshold is relative to the era."
+  },
+  {
+    id: 5, module: 1,
+    text: "Which pre-training task involves predicting missing tokens in a sequence?",
+    options: [
+      "Next word completion",
+      "Image inpainting",
+      "Fill in the blanks (Masked Language Modeling)",
+      "Reinforcement learning from human feedback"
+    ],
+    correct: 2,
+    explanation: "Fill in the blanks, also known as Masked Language Modeling (MLM), is a pre-training task where tokens in a sequence are masked and the model must predict them. For example, 'IISc is located in ____' should predict 'Bangalore.' This was popularized by BERT."
+  },
+  {
+    id: 6, module: 1,
+    text: "In post-training, what does RLHF stand for?",
+    options: [
+      "Recursive Learning with Hierarchical Features",
+      "Reinforcement Learning from Human Feedback",
+      "Regularized Linear Hyperplane Fitting",
+      "Retrieval-based Language with Human Filters"
+    ],
+    correct: 1,
+    explanation: "RLHF stands for Reinforcement Learning from Human Feedback. It is a post-training technique where human annotators provide preference signals (ranking model outputs), which are used to train a reward model that then guides the LLM to produce more useful and aligned responses."
+  },
+  {
+    id: 7, module: 1,
+    text: "What is another term for a Foundation Model?",
+    options: [
+      "Deployment model",
+      "Fine-tuned model",
+      "Base model",
+      "Reward model"
+    ],
+    correct: 2,
+    explanation: "A Foundation Model is also called a base model. It refers to a large-scale AI model that has been pre-trained on vast amounts of diverse data to develop broad capabilities, before any task-specific post-training or adaptation is applied."
+  },
+  {
+    id: 8, module: 1,
+    text: "What is data drift in the context of LLM Ops?",
+    options: [
+      "When training data gets corrupted during storage",
+      "When the model's parameters shift during inference",
+      "When customer behavior and data patterns change over time, making a trained model stale",
+      "When the API endpoint URL changes after deployment"
+    ],
+    correct: 2,
+    explanation: "Data drift occurs when the real-world data distribution changes over time -- customer behavior evolves, new product categories emerge, and complaint patterns shift. A model trained on old data becomes stale and its predictions degrade, which is why monitoring and retraining are essential in LLM Ops."
+  },
+  {
+    id: 9, module: 1,
+    text: "In the 6-step AI workflow, what is Step 1?",
+    options: [
+      "Gather and prepare data",
+      "Explore and model",
+      "Frame the AI problem",
+      "Deploy to production"
+    ],
+    correct: 2,
+    explanation: "Step 1 of the 6-step AI problem-solving workflow is 'Frame the AI Problem.' This involves identifying the business need, breaking it into sub-problems, determining which sub-problems need AI, establishing current baselines, and defining success metrics such as F1, latency, and cost."
+  },
+  {
+    id: 10, module: 1,
+    text: "What three things should be maintained in version history according to LLM Ops?",
+    options: [
+      "Revenue, headcount, and customer satisfaction scores",
+      "Training time, inference time, and deployment time",
+      "Data versions, model versions, and prompt versions",
+      "CPU usage, GPU usage, and memory usage"
+    ],
+    correct: 2,
+    explanation: "LLM Ops requires tracking data versions (to know which data trained which model), model versions (to roll back if a new model performs worse), and prompt versions (because prompts drift and you need to know what worked when). API versions should also be tracked since frontier model APIs change."
+  },
+
+  // ===== MODULE 2: UNDERSTAND (10 questions) =====
+  {
+    id: 11, module: 2,
+    text: "Why is the term 'autoregressive' used for token-by-token generation?",
+    options: [
+      "Because the model's own output is fed back as input for the next prediction -- it is self-feeding",
+      "Because it uses regression to predict continuous values",
+      "Because it automatically reduces errors through regularization",
+      "Because it regresses toward the mean of the training data distribution"
+    ],
+    correct: 0,
+    explanation: "'Auto' means 'on its own' or 'self,' and the term refers to the self-feeding nature of the generation loop: the model generates a token, appends it to its input, and uses that extended input to generate the next token. It is NOT related to regression in the statistical sense."
+  },
+  {
+    id: 12, module: 2,
+    text: "Why is the output space of Generative AI described as 'effectively infinite'?",
+    options: [
+      "Because the number of possible output sequences grows exponentially with length, creating an astronomical combinatorial space",
+      "Because the vocabulary itself is infinite",
+      "Because the model has infinite parameters",
+      "Because users can provide infinitely long prompts"
+    ],
+    correct: 0,
+    explanation: "With a vocabulary of V words and a sequence of length L, there are V^L possible combinations. For example, 20,000^3 for just a 3-word sentence. This exponential growth with sequence length creates a combinatorially explosive space that is effectively infinite, even though we are on finite-state digital computers."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does 'taming the machine' mean in the context of training transformer models?",
+    options: [
+      "Reducing the physical size of the hardware",
+      "Controlling generation so the model produces meaningful, sensible, and useful sequences rather than arbitrary gibberish",
+      "Slowing down the training process to prevent overfitting",
+      "Limiting the model to only English language outputs"
+    ],
+    correct: 1,
+    explanation: "An untrained transformer can generate any combination of tokens from its vocabulary -- complete gibberish. 'Taming the machine' means training it (through pre-training and post-training) so that the next token is a meaningful continuation, the generated sequence makes sense to humans, and the output is useful and aligned with what was asked."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why is a model called a 'language model' rather than simply a 'generative model'?",
+    options: [
+      "Because it can only process English text",
+      "Because it was invented by computational linguists",
+      "Because it uses linguistic rules to construct sentences",
+      "Because it generates tokens from a language vocabulary specifically, as opposed to image pixels or audio tokens"
+    ],
+    correct: 3,
+    explanation: "The term 'language model' refers to the vocabulary domain: it generates from a language vocabulary (word tokens). A model generating from image vocabularies (pixels/patches) is an image model; from audio vocabularies, an audio model; from mixed vocabularies, a multimodal model. The name comes from the output vocabulary type."
+  },
+  {
+    id: 15, module: 2,
+    text: "Why does Prof. Subramani say the generalization question is 'moot' in the age of large models?",
+    options: [
+      "Because large models never make mistakes",
+      "Because generalization is only relevant for small datasets",
+      "Because models are trained on internet-scale data that already covers almost all human activities, so most tasks are interpolation rather than extrapolation",
+      "Because foundation models are tested on every possible input before deployment"
+    ],
+    correct: 2,
+    explanation: "Models trained on internet-scale data (nearly all human-produced content) already cover the set of activities most humans do. For most users, the model appears to have general intelligence because their tasks fall within the training distribution. Almost everything is interpolation, not extrapolation. Models still fail at the top 1% of expert knowledge and truly novel discoveries."
+  },
+  {
+    id: 16, module: 2,
+    text: "What is the relationship between pre-training and post-training for factual knowledge?",
+    options: [
+      "Pre-training provides factual knowledge from data; post-training teaches the model how to respond, not what to know",
+      "Post-training provides all factual knowledge; pre-training just sets up the architecture",
+      "Both contribute equally to factual knowledge",
+      "Neither contributes; factual knowledge comes from the prompt at inference time"
+    ],
+    correct: 0,
+    explanation: "Factual knowledge must come from pre-training data -- the vast, diverse corpus the model is initially trained on. Post-training (instruction fine-tuning, RLHF) teaches the model how to respond correctly and follow instructions, but does not inject new factual knowledge. Fine-tuning a small model on medical data teaches format, not facts."
+  },
+  {
+    id: 17, module: 2,
+    text: "Why should adaptation methods be tried in the order: Prompt Engineering, then RAG, then Fine-Tuning?",
+    options: [
+      "Because they are listed alphabetically",
+      "Because each method requires the previous one as a prerequisite",
+      "Because they increase in cost and effort -- start with the cheapest approach and escalate only if it fails",
+      "Because fine-tuning always produces worse results"
+    ],
+    correct: 2,
+    explanation: "The hierarchy reflects increasing cost and effort. Prompt Engineering requires no retraining (low cost). RAG requires a database and retrieval system (medium cost). Fine-Tuning requires compute resources and data curation (high cost). You should try the cheapest approach first and only escalate when simpler methods fail to achieve the desired behavior."
+  },
+  {
+    id: 18, module: 2,
+    text: "How does the softmax function work in autoregressive generation?",
+    options: [
+      "It selects the token with the maximum value and discards the rest",
+      "It compresses the input sequence into a fixed-size vector",
+      "It converts raw model outputs into a probability distribution over the entire vocabulary, from which a token is then selected",
+      "It reduces the vocabulary size to make prediction faster"
+    ],
+    correct: 2,
+    explanation: "In autoregressive generation, the transformer produces raw scores for every token in the vocabulary. The softmax function converts these scores into a valid probability distribution (all values between 0 and 1, summing to 1) over the entire vocabulary (e.g., 20,000 words). One token is then selected from this distribution, either by sampling or greedy decoding."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is the difference between structured and unstructured data as discussed in the lecture?",
+    options: [
+      "Structured data is stored in databases; unstructured data is stored in files",
+      "Structured data (tabular, time series) has fixed dimensions and known schema; unstructured data (text, image, video, audio) has variable dimensions",
+      "Structured data is labeled; unstructured data is unlabeled",
+      "Structured data is numerical; unstructured data is categorical"
+    ],
+    correct: 1,
+    explanation: "Structured data like tabular and time series data has fixed dimensions and a known schema. Unstructured data like text, images, video, and audio has variable dimensions -- the same scene can be captured at 1MP or 60MP, and text can be 10 or 10,000 words. This variability is key to understanding why generative models handle unstructured data differently."
+  },
+  {
+    id: 20, module: 2,
+    text: "What was the significance of the 'Ghibli moment' for image generation?",
+    options: [
+      "It proved that diffusion models are superior to all other methods",
+      "It demonstrated that only anime-style images can be generated by AI",
+      "It marked the breakthrough of autoregressive image generation, showing that sequential token generation could produce high-quality images",
+      "It caused all image generation companies to shut down"
+    ],
+    correct: 2,
+    explanation: "The viral 'convert my photo to Studio Ghibli style' trend marked the breakthrough of autoregressive image generation. Before this, diffusion was the dominant method for image generation. OpenAI's ImageGen and Grok's image model are autoregressive + diffusion hybrids. Today, both approaches are used for both text and image generation."
+  },
+
+  // ===== MODULE 3: APPLY (9 questions) =====
+  {
+    id: 21, module: 3,
+    text: "A bank wants to predict whether a loan applicant will default based on age, job, degree, number of credit cards, and marital status. The output is 'default' or 'no default.' Is this Predictive AI or Generative AI?",
+    options: [
+      "Generative AI, because the model must generate the decision",
+      "Predictive AI, because the output is a fixed binary classification",
+      "Both, since it involves processing text features",
+      "Neither, because it is a traditional statistics problem"
+    ],
+    correct: 1,
+    explanation: "This is Predictive AI because the output is a fixed-dimensional variable -- a binary classification (default or no default). The output dimension is determined at training time and does not vary. Even though some input features might contain text (e.g., a legal opinion on a house), the overall task output remains fixed-dimensional."
+  },
+  {
+    id: 22, module: 3,
+    text: "An image recognition system takes a photo and always outputs exactly one word from a set of 10 predefined categories. What type of AI task is this?",
+    options: [
+      "Predictive AI (classification), because the output is fixed to one of 10 categories",
+      "A Vision-Language Model task, because the output is a word",
+      "Generative AI, because it takes an image and produces text",
+      "Multimodal generation, because it crosses modalities"
+    ],
+    correct: 0,
+    explanation: "Even though the output looks like text (a word), it is always exactly one word from a predefined set of categories. This makes it a classification task -- a Predictive AI task. As Prof. Subramani noted, when output is restricted to fixed categories, it is predictive AI disguised as image-to-text. Using a generative model for this would be 'bringing a big gun for a small fight.'"
+  },
+  {
+    id: 23, module: 3,
+    text: "You have a foundation model that lacks domain-specific knowledge about your company's internal product catalog. Which adaptation method should you try first?",
+    options: [
+      "Use RAG to retrieve product information and include it in the prompt",
+      "Replace the foundation model with a custom-trained model",
+      "Fine-tune the model on your product catalog",
+      "Retrain the model from scratch on your data"
+    ],
+    correct: 0,
+    explanation: "When the model needs facts or data it does not have in its weights, RAG (Retrieval Augmented Generation) is the appropriate method. It retrieves relevant product information from a database and includes it in the prompt as context. Prompt engineering alone would not suffice since the model lacks the factual knowledge, and fine-tuning is a more expensive last resort."
+  },
+  {
+    id: 24, module: 3,
+    text: "A startup has noticed that its deployed chatbot's accuracy has dropped over the past 3 months. Customer complaint patterns have changed significantly. According to the 6-step workflow, what should they do?",
+    options: [
+      "Monitor and detect drift (Step 6), then potentially loop back to Step 1 to reframe the problem",
+      "Immediately deploy a new model without analysis",
+      "Ignore the issue since the model was once performing well",
+      "Increase the model size to handle new patterns"
+    ],
+    correct: 0,
+    explanation: "This is a classic data drift scenario. According to Step 6 (Monitor & Retrain) of the 6-step workflow, they should track success metrics, detect the drift, and retrain or reprompt as needed. If the business need itself has changed (new types of complaints), the workflow loops back to Step 1 to reframe the problem entirely."
+  },
+  {
+    id: 25, module: 3,
+    text: "Given a vocabulary size of 20,000 and a desired output length of 5 tokens, how many possible output sequences exist?",
+    options: [
+      "20,000 x 5 = 100,000",
+      "20,000 + 5 = 20,005",
+      "5^20,000",
+      "20,000^5 (20,000 to the power of 5)"
+    ],
+    correct: 3,
+    explanation: "With a vocabulary of V = 20,000 words and a sequence length of L = 5, the number of possible sequences is V^L = 20,000^5. Each position can independently take any of the 20,000 tokens, so the possibilities multiply. This exponential growth is what makes the output space 'effectively infinite.'"
+  },
+  {
+    id: 26, module: 3,
+    text: "A healthcare company wants an AI model to answer questions about its proprietary drug interaction database. The base model does not know about these drugs. According to the adaptation hierarchy, what approach is most appropriate?",
+    options: [
+      "Prompt engineering with detailed instructions about drug interactions",
+      "Fine-tuning the model on the drug interaction database",
+      "RAG -- retrieve relevant drug interaction data and provide it as context in the prompt",
+      "Using a diffusion model instead"
+    ],
+    correct: 2,
+    explanation: "The model needs factual knowledge it does not have in its weights (proprietary drug interaction data). Prompt engineering cannot provide facts the model does not know. RAG is the right approach: retrieve the relevant drug interaction records from the database and include them in the prompt. Fine-tuning is the last resort and teaches format, not facts."
+  },
+  {
+    id: 27, module: 3,
+    text: "An e-commerce company wants to build an AI system that generates product descriptions (variable-length text) AND classifies products into fixed categories. How should they categorize these two sub-tasks?",
+    options: [
+      "Both are Generative AI tasks since they involve products",
+      "Description generation is Generative AI (variable-length output); category classification is Predictive AI (fixed-dimensional output)",
+      "Both are Predictive AI tasks since the product catalog is fixed",
+      "Description generation is Predictive AI; classification is Generative AI"
+    ],
+    correct: 1,
+    explanation: "The distinction depends entirely on the output structure. Product description generation produces variable-length text -- this is Generative AI. Category classification maps inputs to one of a fixed set of classes -- this is Predictive AI. A single system may contain sub-tasks from both paradigms, and each should be recognized for what it is."
+  },
+  {
+    id: 28, module: 3,
+    text: "A deployed model's success metrics are declining. Prompt versions have not been tracked. What is the most immediate operational problem?",
+    options: [
+      "The model needs more parameters",
+      "Without prompt version history, the team cannot identify whether a prompt change caused the regression or roll back to a working version",
+      "The data is too large for the model",
+      "The API latency is too high"
+    ],
+    correct: 1,
+    explanation: "According to LLM Ops principles, prompt versions must be tracked because prompts drift and teams need to know what worked when. Without prompt version history, the team cannot determine whether a recent prompt change caused the decline, nor can they roll back to the last known good prompt. This makes debugging and recovery extremely difficult."
+  },
+  {
+    id: 29, module: 3,
+    text: "You are at Step 3 (Explore & Model) of the 6-step workflow. The model's performance using prompt engineering is unsatisfactory, and RAG with your company's knowledge base also falls short. What is the next action?",
+    options: [
+      "Skip to deployment and hope it improves in production",
+      "Go back to Step 1 and redefine the problem",
+      "Abandon the AI approach entirely",
+      "Proceed to fine-tuning as the next escalation in the adaptation hierarchy"
+    ],
+    correct: 3,
+    explanation: "The three adaptation methods follow the hierarchy: Prompt Engineering, then RAG, then Fine-Tuning. If both prompt engineering and RAG fail to achieve the desired behavior, fine-tuning is the next step. This involves actually modifying the model weights using domain-specific training data. It is the most expensive option but appropriate when the cheaper methods have been exhausted."
+  },
+
+  // ===== MODULE 4: ANALYZE (9 questions) =====
+  {
+    id: 30, module: 4,
+    text: "A vision-language model takes an image and generates an unbounded text description, while a classical CNN takes the same image and outputs one of 100 class labels. What is the fundamental architectural difference that enables this distinction?",
+    options: [
+      "The CNN has more parameters than the VLM",
+      "The VLM uses supervised learning while the CNN uses unsupervised learning",
+      "The CNN processes images faster than the VLM",
+      "The VLM uses an autoregressive generation loop with variable stopping, while the CNN has a fixed output layer of 100 neurons"
+    ],
+    correct: 3,
+    explanation: "The fundamental difference is output structure. The VLM uses an autoregressive loop: softmax over vocabulary, generate a token, feed it back, repeat until EOS or max length -- producing variable-length output. The CNN has a fixed 100-neuron output layer with softmax, always producing exactly 100 class probabilities. This is the Generative vs Predictive AI distinction at the architectural level."
+  },
+  {
+    id: 31, module: 4,
+    text: "Prof. Subramani mentions that code generation models like Claude can be 'controlled more easily' than free-form text generators. Why?",
+    options: [
+      "Because code files are smaller than text documents",
+      "Because code has more structure (syntax rules, grammar constraints) than natural language, making the output space more tameable",
+      "Because fewer people write code than natural language",
+      "Because code generation uses a smaller model"
+    ],
+    correct: 1,
+    explanation: "Code has more structure than natural language -- it must follow strict syntax rules and grammar constraints. This additional structure means the valid output space is more constrained (more tameable). A random sequence of code tokens is more likely to be syntactically invalid than a random sequence of English words, which helps the model learn to generate correct code more easily."
+  },
+  {
+    id: 32, module: 4,
+    text: "DeepSeek initially developed reasoning capabilities by 'distilling' from Claude and OpenAI models. What does this process reveal about the relationship between pre-training and post-training?",
+    options: [
+      "That pre-training is unnecessary if you have good post-training data",
+      "That distillation only works for text generation, not reasoning",
+      "That all models have identical reasoning abilities",
+      "That reasoning abilities can be transferred through post-training by using reasoning traces from larger models as training data, demonstrating that post-training can teach new behavioral capabilities"
+    ],
+    correct: 3,
+    explanation: "DeepSeek prompted larger models (Claude/OpenAI), collected their correct reasoning traces, and fine-tuned their own model on those traces during post-training. This shows that while factual knowledge must come from pre-training, behavioral capabilities like reasoning can be taught through post-training using appropriate input-output examples. They then developed beyond this starting point."
+  },
+  {
+    id: 33, module: 4,
+    text: "Comparing the professional roles in the 6-step workflow between 2024 and 2026, what fundamental shift has occurred?",
+    options: [
+      "Steps 2-3 (data gathering, model exploration) are now handled by agentic AI, concentrating human value at the specification (Step 1) and storytelling (Step 4) bookends",
+      "AI engineers are no longer needed at all",
+      "All six steps are now fully automated with no human involvement",
+      "The workflow was reduced from 6 steps to 3 steps"
+    ],
+    correct: 0,
+    explanation: "The fundamental shift is that the technical middle steps (gathering data, cleaning, exploring models, running baselines) can now be handled by agentic AI coding systems like Claude Code. A professional's value is concentrated at the two bookends: Specification (Step 1 -- defining what to build) and Story (Step 4 -- convincing stakeholders it works). This is Specification-Driven Development."
+  },
+  {
+    id: 34, module: 4,
+    text: "Claude is specialized in code generation, Gemini in search and QA, and GPT in general-purpose reasoning. What causes these different specializations despite all being foundation models?",
+    options: [
+      "They differ primarily in their post-training focus -- each company emphasizes different task types during instruction fine-tuning and RLHF based on their core business",
+      "They use completely different architectures",
+      "They use different programming languages internally",
+      "Their pre-training data is completely non-overlapping"
+    ],
+    correct: 0,
+    explanation: "All these models share similar transformer architectures and are pre-trained on broadly similar internet-scale data. The specialization comes from post-training: Anthropic (Claude) post-trains extensively on coding tasks because they have developers on staff, Google (Gemini) focuses on QA and search because that is their core business, and OpenAI (GPT) does broad post-training. The same base capability is shaped differently by post-training focus."
+  },
+  {
+    id: 35, module: 4,
+    text: "Both autoregressive and diffusion models use the Transformer architecture, yet they generate output differently. What is the core difference in their generation strategies?",
+    options: [
+      "Autoregressive models are larger than diffusion models",
+      "Autoregressive models generate tokens sequentially in a loop (next-token prediction), while diffusion models generate all outputs simultaneously through iterative denoising from noise",
+      "Diffusion models can only handle text while autoregressive models handle images",
+      "Autoregressive models require more training data"
+    ],
+    correct: 1,
+    explanation: "Despite both using transformers, the generation strategy differs fundamentally. Autoregressive models generate one token at a time sequentially (predict next, append, repeat). Diffusion models start from pure noise and iteratively refine (denoise) the entire output simultaneously. Neither has sequential ordering constraints in the same way. As of 2026, both approaches are used for both text and image generation."
+  },
+  {
+    id: 36, module: 4,
+    text: "The lecture mentions that labs hired dedicated annotators through platforms like Amazon Mechanical Turk for post-training feedback. Why couldn't they simply rely on social media user feedback instead?",
+    options: [
+      "Because social media users give better feedback",
+      "Because annotators work for free",
+      "Because social media feedback is always incorrect",
+      "Because systematic annotator feedback is structured, consistent, and covers edge cases deliberately, whereas social media feedback is unstructured, biased toward viral failure modes, and lacks systematic coverage"
+    ],
+    correct: 3,
+    explanation: "While social media screenshots of failures provided the initial insight that feedback was valuable (the origin story of post-training), this feedback is unstructured, biased toward entertaining or viral failures, and provides no systematic coverage of capabilities. Dedicated annotators provide structured preference rankings, cover edge cases deliberately, and domain experts (contacted via LinkedIn) can evaluate specialized outputs -- enabling systematic post-training."
+  },
+  {
+    id: 37, module: 4,
+    text: "A model trained on data from 2023 is deployed in 2026 for customer service. Customer complaint patterns have shifted dramatically. Analyze the type of failure occurring and the correct workflow response.",
+    options: [
+      "This is an architecture failure; the model needs more layers",
+      "This is impossible; models do not degrade over time",
+      "This is a pre-training failure; the model needs more pre-training data",
+      "This is data drift; according to the monitoring loop (Step 6), detect the drift, retrain or reprompt, and potentially loop back to Step 1 if business needs have changed"
+    ],
+    correct: 3,
+    explanation: "This is a textbook data drift scenario: the real-world distribution has shifted since the model was trained. The monitoring loop in LLM Ops (Deploy, Monitor metrics, Detect drift, Retrain/Reprompt, Redeploy) addresses exactly this. If the business need itself has changed fundamentally (new types of complaints, new product lines), the workflow loops all the way back to Step 1 to reframe the problem."
+  },
+  {
+    id: 38, module: 4,
+    text: "Consider these tasks: (1) Generating a 500-word product review, (2) Classifying a review as positive/negative, (3) Translating a review to French, (4) Predicting a star rating (1-5). Which ones are Generative AI and which are Predictive AI?",
+    options: [
+      "All four are Generative AI because they all involve text",
+      "Tasks 1 and 3 are Generative AI (variable-length output); Tasks 2 and 4 are Predictive AI (fixed-dimensional output)",
+      "Tasks 1, 2, and 3 are Generative AI; only Task 4 is Predictive AI",
+      "All four are Predictive AI because the review topic is fixed"
+    ],
+    correct: 1,
+    explanation: "The distinction depends on output dimensionality. Generating a review (Task 1) and translating to French (Task 3) both produce variable-length text -- Generative AI. Classifying as positive/negative (Task 2) is binary fixed-dimensional output, and predicting a star rating 1-5 (Task 4) is a fixed categorical output -- both are Predictive AI. Input modality does not determine the AI type; output structure does."
+  },
+
+  // ===== MODULE 5: EVALUATE (6 questions) =====
+  {
+    id: 39, module: 5,
+    text: "A team decides to fine-tune a small 1B-parameter model on a curated medical dataset to create a 'medical AI assistant.' Based on the lecture's insights, evaluate this strategy.",
+    options: [
+      "This is an excellent strategy because fine-tuning injects domain knowledge",
+      "This is flawed because fine-tuning teaches response format, not factual knowledge -- the small model's pre-training data likely lacks sufficient medical knowledge, so fine-tuning cannot make it 'know' medicine",
+      "This will work perfectly as long as the medical dataset is large enough",
+      "This is flawed only because 1B parameters is too few; a 10B model would work"
+    ],
+    correct: 1,
+    explanation: "As explicitly stated in the lecture: 'Fine-tuning a small model on medical data won't make it know medicine.' Factual knowledge must come from pre-training data. Fine-tuning teaches how to respond (format, tone, structure), not what to know (facts, knowledge). A small model with limited pre-training exposure to medical literature will not gain medical expertise through fine-tuning alone."
+  },
+  {
+    id: 40, module: 5,
+    text: "A product manager proposes skipping Step 1 (Frame the Problem) and jumping directly to Step 3 (Explore & Model) because 'we already know we need a chatbot.' Evaluate this approach using the 6-step workflow.",
+    options: [
+      "This is risky because without framing (identifying sub-problems, establishing baselines, and defining success metrics), the team has no way to measure whether the chatbot actually solves the business need or to compare approaches objectively",
+      "This is efficient because it saves time on unnecessary planning",
+      "This is acceptable since chatbots are a well-understood technology",
+      "This approach is fine as long as they do Step 1 after deployment"
+    ],
+    correct: 0,
+    explanation: "The 6-step workflow explicitly requires establishing baselines and success metrics (F1, latency, cost) BEFORE exploring models. Without Step 1, the team cannot: (1) determine whether a chatbot even addresses the real business need, (2) break the problem into sub-problems that may or may not need AI, (3) measure success objectively, or (4) compare different approaches against a baseline. Skipping framing leads to building the wrong thing."
+  },
+  {
+    id: 41, module: 5,
+    text: "A colleague argues: 'Since models are trained on internet-scale data, we never need to worry about generalization.' Evaluate this claim based on the lecture content.",
+    options: [
+      "This is completely correct; internet-scale training solves generalization",
+      "This is mostly true for typical tasks but fails for top 1% expert knowledge, novel scientific discoveries, and highly specialized edge cases that are not represented in training data",
+      "This is completely false; generalization is still the primary challenge",
+      "This is only true for text models, not image models"
+    ],
+    correct: 1,
+    explanation: "The claim is partially correct: for 98% of human activities, internet-scale training means the model is interpolating rather than extrapolating, making generalization effectively moot for most users. However, the claim fails for: the absolute best in a domain (top 1% expert knowledge), novel scientific discoveries not yet in any dataset, and highly specialized edge cases. As the lecture's analogy illustrates, a top surgeon's clinical judgment may differ from standard protocols in ways the model cannot capture."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate the claim: 'Diffusion models are strictly better than autoregressive models for image generation because they were originally dominant for that task.'",
+    options: [
+      "This is incorrect; originally dominant does not mean strictly better. As of 2026, autoregressive models have achieved breakthrough image generation quality (the Ghibli moment), and hybrid approaches combining both methods are now state-of-the-art",
+      "This is correct; diffusion models remain superior for all image generation tasks",
+      "This is correct because diffusion models use less compute",
+      "This is incorrect because autoregressive models were always better for images"
+    ],
+    correct: 0,
+    explanation: "Historical dominance does not imply permanent superiority. While diffusion was originally dominant for image generation, the Ghibli moment demonstrated that autoregressive image generation can produce viral-quality results. OpenAI's ImageGen and Grok's image model are autoregressive + diffusion hybrids. As of 2026, both approaches are used for both text and image generation, with hybrid methods leading."
+  },
+  {
+    id: 43, module: 5,
+    text: "A team deployed a model 6 months ago and has not monitored any metrics since. They now want to update it. Based on LLM Ops principles, what critical information are they missing?",
+    options: [
+      "They only need the latest model weights",
+      "They have all the information they need in the model weights",
+      "They are only missing the deployment logs",
+      "They are missing data version history, model version history, prompt version history, and API version records -- making it impossible to diagnose what changed, roll back safely, or understand which version was serving which data"
+    ],
+    correct: 3,
+    explanation: "LLM Ops requires tracking four types of version history: data versions (which data trained which model), model versions (to roll back if needed), prompt versions (to understand what worked when), and API versions (frontier model APIs change). Without 6 months of this tracking, the team cannot diagnose whether degradation is due to data drift, a bad prompt change, or an API update, nor can they safely roll back."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate the trade-off between using a generative model for classification versus using a specialized predictive model. When is it justified to use the generative approach?",
+    options: [
+      "Never; generative models should never be used for classification",
+      "It is justified when you need a unified model for multiple task types (both classification and generation), or when you lack resources to train a specialized classifier, but a dedicated predictive model is more efficient and appropriate when classification is the only task",
+      "Always; generative models are strictly superior to predictive models",
+      "Only when the classification has more than 1000 categories"
+    ],
+    correct: 1,
+    explanation: "Using a generative model for classification is 'bringing a big gun for a small fight' -- it works but is wasteful. A specialized predictive model (e.g., a CNN or XGBoost classifier) is more efficient for pure classification. However, the generative approach is justified when you need one model for multiple tasks (classification AND generation), when the unified deployment is simpler, or when a pre-trained VLM outperforms training a task-specific model from scratch."
+  },
+
+  // ===== MODULE 6: CREATE (6 questions) =====
+  {
+    id: 45, module: 6,
+    text: "Design a monitoring system for a deployed customer service chatbot. Based on LLM Ops principles from the lecture, what components should it include?",
+    options: [
+      "Only track response time and uptime",
+      "Only collect user satisfaction ratings",
+      "Track success metrics over time, detect data drift through changing complaint patterns, maintain version history (data, model, prompt, API), establish triggers for retraining or reprompting, and include a feedback loop back to problem framing if business needs change",
+      "Only monitor server CPU and memory usage"
+    ],
+    correct: 2,
+    explanation: "A comprehensive monitoring system based on the lecture's LLM Ops principles should include: success metrics tracking (to detect declining performance), data drift detection (customer behavior changes, new complaint types, emerging product categories), version history for data, models, prompts, and APIs (for diagnosis and rollback), triggers for retraining/reprompting (when metrics decline or business goals change), and a loop back to Step 1 if the business need itself has changed."
+  },
+  {
+    id: 46, module: 6,
+    text: "You are asked to frame an AI solution for an apartment association scheduling app. Using the 6-step workflow, how would you structure the sub-problems and identify which ones need AI?",
+    options: [
+      "Use AI for everything; build one large generative model for the entire app",
+      "Build the app first without AI, then add AI later",
+      "Frame sub-problems individually: calendar management (traditional software), natural language meeting requests (Generative AI -- text-to-structured-data), conflict resolution suggestions (Predictive AI -- classification), notification generation (Generative AI -- text), and occupancy prediction (Predictive AI -- regression). Define I/O modalities and success metrics for each.",
+      "Only use Predictive AI since scheduling is a fixed-output problem"
+    ],
+    correct: 2,
+    explanation: "The 6-step workflow requires breaking the problem into sub-problems and identifying which need AI. A scheduling app contains: traditional software tasks (calendar display, database CRUD), Generative AI tasks (parsing natural language requests into structured data, generating notifications), and Predictive AI tasks (conflict classification, occupancy prediction -- fixed-dimensional outputs). Each sub-problem should have defined I/O modalities and success metrics."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a specification for an AI system that must handle both predictive and generative tasks: predicting customer churn (binary) AND generating personalized retention emails. How would you structure the architecture?",
+    options: [
+      "Use one large generative model for both tasks",
+      "Use only a generative model and have it also predict churn",
+      "Use only a predictive model and template-based emails",
+      "Design a two-component architecture: a predictive model (classification) for churn prediction with fixed binary output, and a generative model (LLM) for email generation with variable-length output. Connect them with a pipeline where churn predictions trigger the email generator with customer context via RAG."
+    ],
+    correct: 3,
+    explanation: "This system involves two fundamentally different AI types. Churn prediction is Predictive AI (fixed binary output -- churn/no-churn). Email generation is Generative AI (variable-length personalized text). The specification should define separate components for each, connected in a pipeline: churn prediction triggers the email generator, which uses RAG to include relevant customer context. Success metrics differ for each (F1 for churn, quality metrics for emails)."
+  },
+  {
+    id: 48, module: 6,
+    text: "Propose a strategy for adapting a foundation model to serve as a specialized legal document analyzer for a law firm. Outline which adaptation methods to use and in what order.",
+    options: [
+      "Immediately fine-tune the model on all available legal texts",
+      "Build a legal model from scratch rather than adapting a foundation model",
+      "Skip prompt engineering and RAG; go directly to fine-tuning",
+      "Follow the adaptation hierarchy: (1) Start with prompt engineering using legal-specific system prompts and few-shot examples of legal analysis. (2) If that is insufficient, implement RAG to retrieve relevant case law, statutes, and firm-specific precedents from a legal database. (3) Only if both fail, fine-tune on curated legal instruction-response pairs to teach legal reasoning style -- but remember factual legal knowledge must come from RAG, not fine-tuning."
+    ],
+    correct: 3,
+    explanation: "The adaptation hierarchy (Prompt Engineering, RAG, Fine-Tuning) should be followed in order of increasing cost. Prompt engineering with legal context is cheapest. RAG is critical for legal work since it provides access to specific case law and statutes the model may not know -- remember, fine-tuning teaches format, not facts. Fine-tuning is last resort and should focus on teaching the legal reasoning style, not injecting legal knowledge."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design a post-training pipeline for a new foundation model that needs to become a coding assistant. Based on the lecture's discussion of how different models are specialized, what components would you include?",
+    options: [
+      "Just release the base model and let users prompt it for code",
+      "Fine-tune on general text data without code-specific data",
+      "Only do RLHF without instruction fine-tuning",
+      "Include: (1) Instruction fine-tuning on curated (coding instruction, correct code) pairs covering multiple languages and paradigms, (2) RLHF using developer annotators who rank code outputs by correctness, efficiency, and readability, (3) Hire domain experts (experienced developers) via professional networks to evaluate specialized outputs, (4) Iteratively fix failure modes (common bugs, syntax errors, security issues)."
+    ],
+    correct: 3,
+    explanation: "Based on the lecture's discussion of how Claude was specialized for code through post-training: instruction fine-tuning on (instruction, correct response) pairs is the first step. RLHF using domain experts (developers) provides preference signals. The lecture specifically mentions that labs hire dedicated annotators on gig platforms and contact domain experts via LinkedIn for specialized evaluation. Iterative failure mode fixing (as early ChatGPT demonstrated) is essential."
+  },
+  {
+    id: 50, module: 6,
+    text: "Create a decision framework for a company that needs to determine whether each of its 5 AI projects should use Predictive AI, Generative AI, or both. What criteria should guide the classification?",
+    options: [
+      "Classify based on the input data modality -- text inputs always need Generative AI",
+      "Use Generative AI for everything since it is more powerful",
+      "Classify based on the team's existing expertise",
+      "For each project, examine the output structure: if the output dimension is fixed at design time (class labels, regression values, grid predictions), classify as Predictive AI. If the output is variable-length and determined at generation time (text, images, audio, code), classify as Generative AI. Some projects may contain sub-tasks of both types. Use the input-output mental model for each sub-problem."
+    ],
+    correct: 3,
+    explanation: "The classification framework should be based on the fundamental distinction from the lecture: output structure. Fixed-dimensional output (decided at training time) = Predictive AI. Variable-length output (decided at generation time) = Generative AI. The input modality does NOT determine the type -- the same image input can feed a classification task (Predictive) or a captioning task (Generative). Each sub-problem within a project should be analyzed independently using the input-output mental model."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l2_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l2_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l2_scores', JSON.stringify(pastScores));
+
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>Level ${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

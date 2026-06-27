@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Exam Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Exam Preparation Quiz &bull; 60 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 60</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "GenAI & NLP Foundations", count: 10 },
+  { id: 2, name: "Neural Networks", count: 10 },
+  { id: 3, name: "Transformers & LLMs", count: 12 },
+  { id: 4, name: "Spec-Driven Development", count: 6 },
+  { id: 5, name: "Agentic AI", count: 12 },
+  { id: 6, name: "LLM Evaluation", count: 10 }
+];
+
+const questions = [
+  // Module 1: GenAI & NLP Foundations
+  {
+    id: 1, module: 1,
+    text: "What distinguishes Predictive AI from Generative AI?",
+    options: [
+      "Predictive AI uses neural networks, Generative AI uses decision trees",
+      "Predictive AI outputs fixed-length vectors, Generative AI outputs variable-length sequences",
+      "Predictive AI is supervised, Generative AI is unsupervised",
+      "Predictive AI works on text, Generative AI works on images"
+    ],
+    correct: 1,
+    explanation: "The fundamental distinction is in output structure: Predictive AI maps inputs to fixed-size outputs (e.g., a class label or regression value), while Generative AI produces variable-length sequences (text, images, audio) by generating one token or element at a time."
+  },
+  {
+    id: 2, module: 1,
+    text: "In Byte Pair Encoding (BPE), what is the starting vocabulary?",
+    options: [
+      "All English words",
+      "The 1000 most common words",
+      "Individual characters from UTF-8 (256 tokens)",
+      "All subwords of length 3"
+    ],
+    correct: 2,
+    explanation: "BPE starts with the 256 individual byte values from UTF-8 encoding as its base vocabulary. It then iteratively merges the most frequently co-occurring pairs of tokens to build up a larger vocabulary of subword units."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the key advantage of word embeddings over one-hot encoding?",
+    options: [
+      "Smaller file size",
+      "Geometric distance between vectors reflects semantic relationships",
+      "Faster training time",
+      "Works with any programming language"
+    ],
+    correct: 1,
+    explanation: "Word embeddings map words to dense vectors in a continuous space where geometric distance (e.g., cosine similarity) captures semantic similarity. Words with similar meanings cluster together, unlike one-hot encoding where all words are equidistant."
+  },
+  {
+    id: 4, module: 1,
+    text: "Which of these is a Natural Language Understanding (NLU) task?",
+    options: [
+      "Machine translation",
+      "Text summarization",
+      "Sentiment analysis",
+      "Language modeling"
+    ],
+    correct: 2,
+    explanation: "Sentiment analysis is a classic NLU task because it requires the system to understand the meaning and intent behind text to classify its sentiment. Machine translation and summarization are generation tasks (NLG), and language modeling is a foundational task that can serve both NLU and NLG."
+  },
+  {
+    id: 5, module: 1,
+    text: "In the AI/ML workflow, what should be established BEFORE exploring models?",
+    options: [
+      "The deployment pipeline",
+      "A data, domain, and SoTA baseline",
+      "The neural network architecture",
+      "The production monitoring dashboard"
+    ],
+    correct: 1,
+    explanation: "Before jumping to model selection, you need to understand your data (its quality, distribution, biases), the domain (constraints, requirements), and the current state-of-the-art baselines. This prevents wasted effort and ensures you pick appropriate approaches."
+  },
+  {
+    id: 6, module: 1,
+    text: "What is a Foundation Model?",
+    options: [
+      "The first neural network ever created",
+      "A large-scale model trained on diverse data that serves as base for multiple downstream tasks",
+      "A model that only works on one specific task",
+      "A model with exactly 1 billion parameters"
+    ],
+    correct: 1,
+    explanation: "Foundation Models (a term coined by Stanford) are large models pre-trained on broad, diverse datasets (text, images, code, etc.) that can be adapted (fine-tuned, prompted) for many different downstream tasks. Examples include GPT, BERT, and CLIP."
+  },
+  {
+    id: 7, module: 1,
+    text: "In WordPiece tokenization, how is the merge score calculated?",
+    options: [
+      "Frequency of the pair divided by sum of individual frequencies",
+      "Frequency of the pair divided by product of individual frequencies",
+      "Product of individual frequencies divided by pair frequency",
+      "Simply the frequency of the pair"
+    ],
+    correct: 1,
+    explanation: "WordPiece uses the score: freq(pair) / (freq(token_a) * freq(token_b)). This formula favors merging pairs where the combination is frequent relative to the individual frequencies of each token, preferring pairs that almost always appear together."
+  },
+  {
+    id: 8, module: 1,
+    text: "Which data type would you use a Convolutional Neural Network for?",
+    options: [
+      "Tabular data",
+      "Time series data",
+      "Image data",
+      "Graph data"
+    ],
+    correct: 2,
+    explanation: "CNNs are designed for data with spatial structure, particularly images. Their convolutional filters exploit spatial locality and translation invariance, making them highly effective at learning visual features like edges, textures, and shapes in image data."
+  },
+  {
+    id: 9, module: 1,
+    text: "What is the difference between autoregressive and diffusion generation?",
+    options: [
+      "Autoregressive is faster",
+      "Autoregressive generates tokens sequentially; diffusion refines all outputs simultaneously",
+      "Diffusion only works for text",
+      "Autoregressive requires more parameters"
+    ],
+    correct: 1,
+    explanation: "Autoregressive models generate output one token at a time, conditioning each new token on all previously generated ones (e.g., GPT). Diffusion models start from noise and iteratively denoise the entire output simultaneously (e.g., Stable Diffusion for images)."
+  },
+  {
+    id: 10, module: 1,
+    text: "An embedding layer maps a word index to a dense vector. The embedding matrix has shape:",
+    options: [
+      "(embedding_dim, vocab_size)",
+      "(vocab_size, embedding_dim)",
+      "(vocab_size, vocab_size)",
+      "(embedding_dim, embedding_dim)"
+    ],
+    correct: 1,
+    explanation: "The embedding matrix has shape (vocab_size, embedding_dim) because each row corresponds to one vocabulary token, and each row is a dense vector of the embedding dimension. Looking up a word embedding is equivalent to indexing row i from this matrix."
+  },
+  // Module 2: Neural Networks
+  {
+    id: 11, module: 2,
+    text: "A neuron performs two operations. What are they?",
+    options: [
+      "Normalization and activation",
+      "Weighted linear combination + bias, then activation function",
+      "Convolution and pooling",
+      "Attention and feedforward"
+    ],
+    correct: 1,
+    explanation: "A neuron first computes a weighted linear combination of its inputs plus a bias term (z = w*x + b), then applies a non-linear activation function (a = f(z)). This two-step process is the fundamental building block of neural networks."
+  },
+  {
+    id: 12, module: 2,
+    text: "For a dense layer with 100 input neurons and 50 output neurons, how many parameters are there?",
+    options: [
+      "5000",
+      "5050",
+      "5100",
+      "150"
+    ],
+    correct: 1,
+    explanation: "A dense layer has a weight matrix of shape (100 x 50) = 5000 weights, plus 50 bias terms (one per output neuron), totaling 5050 parameters. The formula is: parameters = (inputs x outputs) + outputs."
+  },
+  {
+    id: 13, module: 2,
+    text: "What loss function is used for multi-class classification?",
+    options: [
+      "Mean Squared Error",
+      "Binary Cross-Entropy",
+      "Cross-Entropy Loss",
+      "Hinge Loss"
+    ],
+    correct: 2,
+    explanation: "Cross-Entropy Loss (also called Categorical Cross-Entropy) is the standard loss function for multi-class classification. It measures the divergence between the predicted probability distribution and the true one-hot encoded labels across all classes."
+  },
+  {
+    id: 14, module: 2,
+    text: "If you have 1000 samples and batch_size=200, how many iterations make one epoch?",
+    options: [
+      "200",
+      "1000",
+      "5",
+      "4000"
+    ],
+    correct: 2,
+    explanation: "One epoch means seeing all training samples once. With 1000 samples and batch size 200, you need 1000/200 = 5 iterations (batches) to complete one full pass through the dataset."
+  },
+  {
+    id: 15, module: 2,
+    text: "Which statement about parameters vs hyperparameters is TRUE?",
+    options: [
+      "Both are learned during training",
+      "Parameters are set before training; hyperparameters are learned",
+      "Parameters are learned from data; hyperparameters are set before training",
+      "They are the same thing"
+    ],
+    correct: 2,
+    explanation: "Parameters (weights, biases) are learned from data during training via gradient descent. Hyperparameters (learning rate, batch size, number of layers, etc.) are set by the practitioner before training begins and control the training process itself."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why is ReLU considered a non-linear activation function?",
+    options: [
+      "It always outputs negative values",
+      "It fails the additivity property: f(1)+f(-1) ≠ f(0)",
+      "It has infinite derivatives",
+      "It cannot be computed efficiently"
+    ],
+    correct: 1,
+    explanation: "ReLU(x) = max(0, x) is non-linear because it violates the additivity property of linear functions: ReLU(1) + ReLU(-1) = 1 + 0 = 1 ≠ 0 = ReLU(1 + (-1)) = ReLU(0). This non-linearity is what allows neural networks to learn complex, non-linear decision boundaries."
+  },
+  {
+    id: 17, module: 2,
+    text: "What indicates that a neural network is overfitting?",
+    options: [
+      "Both training and validation error are high",
+      "Training error is low but validation error is high",
+      "Both training and validation error are low",
+      "Training error is high but validation error is low"
+    ],
+    correct: 1,
+    explanation: "Overfitting occurs when the model memorizes training data rather than learning generalizable patterns. The telltale sign is a large gap between training error (low, because it memorized) and validation error (high, because it fails on unseen data)."
+  },
+  {
+    id: 18, module: 2,
+    text: "In transfer learning, what is typically done with the pretrained convolutional base?",
+    options: [
+      "Delete it and start fresh",
+      "Freeze its weights and add a new classifier head",
+      "Only use the last layer",
+      "Double all its parameters"
+    ],
+    correct: 1,
+    explanation: "In transfer learning, the pretrained convolutional base (which has learned useful feature representations) is frozen (weights not updated during training), and a new classification head is added on top. This leverages learned features while adapting to the new task."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is the purpose of the softmax activation function in the output layer?",
+    options: [
+      "To make all outputs zero or positive",
+      "To convert logits into a probability distribution that sums to 1",
+      "To reduce the number of parameters",
+      "To speed up training"
+    ],
+    correct: 1,
+    explanation: "Softmax transforms raw logits (unbounded real numbers) into a valid probability distribution where all values are between 0 and 1 and sum to exactly 1. This allows the output to be interpreted as class probabilities for classification tasks."
+  },
+  {
+    id: 20, module: 2,
+    text: "In K-fold cross-validation with K=5, how much data is used for validation in each fold?",
+    options: [
+      "50%",
+      "80%",
+      "20%",
+      "10%"
+    ],
+    correct: 2,
+    explanation: "In K-fold cross-validation, the data is split into K equal parts. In each fold, 1/K of the data is used for validation and (K-1)/K for training. With K=5, that means 1/5 = 20% for validation and 80% for training in each fold."
+  },
+  // Module 3: Transformers & LLMs
+  {
+    id: 21, module: 3,
+    text: "What problem does self-attention solve?",
+    options: [
+      "Reducing model size",
+      "Making token representations context-aware by attending to other tokens in the sequence",
+      "Speeding up training",
+      "Reducing memory usage"
+    ],
+    correct: 1,
+    explanation: "Self-attention allows each token in a sequence to attend to every other token, creating context-aware representations. Unlike static embeddings, the representation of a word changes based on its surrounding context, capturing relationships and dependencies across the entire sequence."
+  },
+  {
+    id: 22, module: 3,
+    text: "In the attention formula Attention(Q,K,V) = softmax(QKᵀ/√d_k)V, why do we divide by √d_k?",
+    options: [
+      "To reduce the number of parameters",
+      "To prevent dot products from growing too large, which would push softmax into extreme values",
+      "To make the computation faster",
+      "To normalize the vocabulary size"
+    ],
+    correct: 1,
+    explanation: "Without scaling, the dot products QKᵀ grow proportionally to d_k (the key dimension), pushing softmax into regions with extremely small gradients (saturated softmax). Dividing by √d_k keeps the variance of the dot products stable, ensuring healthy gradients during training."
+  },
+  {
+    id: 23, module: 3,
+    text: "What is the key difference between self-attention and masked self-attention?",
+    options: [
+      "Masked attention uses different weight matrices",
+      "Masked attention prevents tokens from attending to future positions",
+      "Self-attention is faster",
+      "Masked attention only works with images"
+    ],
+    correct: 1,
+    explanation: "Masked self-attention applies a causal mask that sets future positions to -infinity before softmax, ensuring each token can only attend to itself and previous tokens. This is essential for autoregressive generation, where the model must not peek at tokens it hasn't generated yet."
+  },
+  {
+    id: 24, module: 3,
+    text: "In GPT-2 (small), how many transformer decoder blocks are there?",
+    options: [
+      "6",
+      "12",
+      "24",
+      "96"
+    ],
+    correct: 1,
+    explanation: "GPT-2 Small has 12 transformer decoder blocks (layers), with 12 attention heads per layer and an embedding dimension of 768. The larger variants (Medium, Large, XL) have 24, 36, and 48 layers respectively."
+  },
+  {
+    id: 25, module: 3,
+    text: "What does the LM Head (language model head) do?",
+    options: [
+      "Computes attention scores",
+      "Projects the last hidden state to vocabulary-sized logits via a linear layer",
+      "Generates word embeddings",
+      "Applies layer normalization"
+    ],
+    correct: 1,
+    explanation: "The LM Head is a linear projection layer that maps the transformer's final hidden state (dimension d_model) to a vector of size vocab_size. Each element represents the unnormalized log-probability (logit) for the corresponding token in the vocabulary."
+  },
+  {
+    id: 26, module: 3,
+    text: "With Temperature T=0.3 in sampling, the output distribution becomes:",
+    options: [
+      "More uniform/flat",
+      "More peaked/concentrated on high-probability tokens",
+      "Completely random",
+      "Binary (only two choices)"
+    ],
+    correct: 1,
+    explanation: "Temperature T < 1 divides logits by T before softmax, making the distribution sharper/more peaked. T=0.3 strongly amplifies differences between logits, causing the model to concentrate probability mass on the most likely tokens, producing more deterministic output."
+  },
+  {
+    id: 27, module: 3,
+    text: "How does Top-p (nucleus) sampling differ from Top-k?",
+    options: [
+      "Top-p always selects the same number of tokens",
+      "Top-p dynamically adjusts the number of tokens based on cumulative probability",
+      "Top-p is slower than Top-k",
+      "Top-p requires a reward model"
+    ],
+    correct: 1,
+    explanation: "Top-k always keeps exactly k tokens regardless of their probability distribution. Top-p (nucleus sampling) keeps the smallest set of tokens whose cumulative probability exceeds p, so it adapts: fewer tokens when the model is confident, more when uncertain."
+  },
+  {
+    id: 28, module: 3,
+    text: "What is the difference between Layer Normalization and Batch Normalization?",
+    options: [
+      "LayerNorm normalizes over the feature dimension; BatchNorm normalizes over the batch dimension",
+      "They are identical",
+      "LayerNorm is only for images; BatchNorm is only for text",
+      "BatchNorm normalizes over features; LayerNorm over batches"
+    ],
+    correct: 0,
+    explanation: "LayerNorm computes mean and variance across the feature (hidden) dimension for each individual sample, making it independent of batch size. BatchNorm computes statistics across the batch dimension for each feature. LayerNorm is preferred in transformers because it works with variable-length sequences and small batch sizes."
+  },
+  {
+    id: 29, module: 3,
+    text: "In Chain-of-Thought prompting, what technique is used?",
+    options: [
+      "Reducing the model size",
+      "Having the model explain its reasoning step-by-step before giving the final answer",
+      "Training on more data",
+      "Using a smaller vocabulary"
+    ],
+    correct: 1,
+    explanation: "Chain-of-Thought (CoT) prompting encourages the model to break down complex reasoning into intermediate steps, explicitly showing its reasoning process before arriving at the final answer. This significantly improves performance on arithmetic, logic, and multi-step reasoning tasks."
+  },
+  {
+    id: 30, module: 3,
+    text: "What is RAG (Retrieval Augmented Generation)?",
+    options: [
+      "A training technique for neural networks",
+      "A method that adds context to prompts by retrieving relevant information from external databases",
+      "A type of activation function",
+      "A loss function for language models"
+    ],
+    correct: 1,
+    explanation: "RAG combines a retrieval system (e.g., vector database search) with an LLM generator. Given a query, relevant documents are retrieved and added to the prompt as context, allowing the model to generate answers grounded in up-to-date, domain-specific information rather than relying solely on its training data."
+  },
+  {
+    id: 31, module: 3,
+    text: "Why does Naive RAG fail in practice?",
+    options: [
+      "It's too expensive",
+      "It can't handle single-hop queries, has lexical gaps, no reranking, and no evaluation",
+      "It requires too much memory",
+      "It only works in English"
+    ],
+    correct: 1,
+    explanation: "Naive RAG (simple embed-retrieve-generate) fails because: it struggles with multi-hop queries requiring reasoning across documents, has lexical gaps between queries and documents, lacks reranking to prioritize the most relevant chunks, and has no evaluation framework to measure retrieval or generation quality."
+  },
+  {
+    id: 32, module: 3,
+    text: "Which statement about RLHF is correct?",
+    options: [
+      "RLHF trains a model from scratch",
+      "RLHF uses human preference rankings to train a reward model, then optimizes the LLM using that reward",
+      "RLHF doesn't need human input",
+      "RLHF replaces the need for pre-training"
+    ],
+    correct: 1,
+    explanation: "RLHF (Reinforcement Learning from Human Feedback) is a post-training alignment technique. Humans rank multiple model outputs by preference, these rankings train a reward model, and then the LLM is fine-tuned using reinforcement learning (e.g., PPO) to maximize the reward model's score."
+  },
+  // Module 4: Spec-Driven Development
+  {
+    id: 33, module: 4,
+    text: 'What is the main problem with "vibe coding"?',
+    options: [
+      "It uses too many tokens",
+      "No shared source of truth; Claude forgets intent after context drift",
+      "It's too slow",
+      "It requires a GPU"
+    ],
+    correct: 1,
+    explanation: "Vibe coding (ad-hoc prompting without a spec) leads to context drift: as the conversation grows, the LLM loses track of the original intent and requirements. Without a written spec as a shared source of truth, the human and AI gradually diverge in their understanding of the project."
+  },
+  {
+    id: 34, module: 4,
+    text: "In SDD, what is the correct mental model?",
+    options: [
+      "Claude is the architect, you are the contractor",
+      "You are the architect, Claude is the contractor, the spec is the contract",
+      "Both you and Claude are equal partners",
+      "The code is the spec"
+    ],
+    correct: 1,
+    explanation: "In Spec-Driven Development, the human acts as the architect (defining what to build and why), Claude acts as the contractor (implementing the spec), and the specification document serves as the contract between them, ensuring alignment and accountability."
+  },
+  {
+    id: 35, module: 4,
+    text: "In the SDD workflow, what should you do if Claude's plan reveals a spec ambiguity?",
+    options: [
+      "Let Claude decide",
+      "Fix the spec first, then re-plan",
+      "Ignore it and start coding",
+      "Delete the project and start over"
+    ],
+    correct: 1,
+    explanation: "If Claude's plan exposes an ambiguity in the spec, you should always fix the spec first. The spec is the source of truth; coding against an ambiguous spec will lead to rework. Fix the spec, get it clear, then re-plan against the updated spec."
+  },
+  {
+    id: 36, module: 4,
+    text: 'What does the "think hard" suffix do in Claude Code?',
+    options: [
+      "Reduces token usage",
+      "Triggers extended/deeper reasoning before responding",
+      "Switches to a faster model",
+      "Enables code execution"
+    ],
+    correct: 1,
+    explanation: 'Adding "think hard" (or "think harder", "ultrathink") to your prompt triggers Claude\'s extended thinking mode, causing it to reason more deeply before responding. This uses more tokens but produces higher-quality outputs for complex tasks that benefit from careful analysis.'
+  },
+  {
+    id: 37, module: 4,
+    text: "What is the correct order of the five-phase SDD workflow?",
+    options: [
+      "Plan → Spec → Implement → Verify → Iterate",
+      "Spec → Plan → Implement → Verify → Iterate",
+      "Implement → Test → Spec → Plan → Deploy",
+      "Code → Review → Test → Deploy → Monitor"
+    ],
+    correct: 1,
+    explanation: "The SDD workflow follows: (1) Write the Spec (define what and why), (2) Plan (have Claude create implementation steps), (3) Implement (Claude codes per plan), (4) Verify (test against spec), (5) Iterate (loop back as needed). The spec always comes first."
+  },
+  {
+    id: 38, module: 4,
+    text: "In CLAUDE.md hierarchy, which file has the highest priority?",
+    options: [
+      "~/.claude/CLAUDE.md (global)",
+      "project/CLAUDE.md (project-level)",
+      "project/src/CLAUDE.md (subdirectory)",
+      "They all have equal priority"
+    ],
+    correct: 2,
+    explanation: "CLAUDE.md files follow a specificity hierarchy: subdirectory-level files (e.g., project/src/CLAUDE.md) have the highest priority, overriding project-level and global settings. This follows the principle of most-specific-wins, similar to CSS specificity or .gitignore rules."
+  },
+  // Module 5: Agentic AI
+  {
+    id: 39, module: 5,
+    text: "What are the three levels of agentic systems?",
+    options: [
+      "Small, Medium, Large",
+      "Augmented LLM, Workflow Patterns, Autonomous Agents",
+      "Input, Processing, Output",
+      "Training, Validation, Testing"
+    ],
+    correct: 1,
+    explanation: "The three levels of agentic systems increase in autonomy: (1) Augmented LLM: single LLM enhanced with tools/retrieval, (2) Workflow Patterns: predefined orchestration of multiple LLM calls (routing, parallelization, etc.), (3) Autonomous Agents: LLMs that dynamically decide their own actions and control flow."
+  },
+  {
+    id: 40, module: 5,
+    text: "In the ReAct pattern, what cycle does the agent follow?",
+    options: [
+      "Plan → Execute → Report",
+      "Thought → Action → Observation (loop)",
+      "Input → Output → Feedback",
+      "Query → Retrieve → Generate"
+    ],
+    correct: 1,
+    explanation: "ReAct (Reasoning + Acting) interleaves three steps in a loop: Thought (the model reasons about what to do next), Action (the model calls a tool or takes an action), Observation (the result of the action is fed back). This loop continues until the task is complete."
+  },
+  {
+    id: 41, module: 5,
+    text: "What is the key difference between Routing and Orchestrator-Worker patterns?",
+    options: [
+      "Routing is faster",
+      "In Routing, the handler list is fixed and there's no synthesis; in Orchestrator-Worker, decomposition is dynamic and results are synthesized",
+      "Orchestrator-Worker uses fewer API calls",
+      "Routing requires more agents"
+    ],
+    correct: 1,
+    explanation: "Routing uses a classifier to direct input to one of several fixed, predefined handlers (no result synthesis). Orchestrator-Worker dynamically decomposes a task into subtasks, delegates them to workers, and synthesizes their results into a coherent output."
+  },
+  {
+    id: 42, module: 5,
+    text: "What does MCP (Model Context Protocol) standardize?",
+    options: [
+      "Agent-to-agent communication",
+      "Agent-to-tool interoperability",
+      "Model training protocols",
+      "Data storage formats"
+    ],
+    correct: 1,
+    explanation: "MCP (Model Context Protocol) is an open standard that provides a uniform interface for connecting AI models/agents to external tools and data sources. It standardizes how agents discover, authenticate with, and invoke tools, enabling interoperability across different platforms."
+  },
+  {
+    id: 43, module: 5,
+    text: "When should you NOT use agents?",
+    options: [
+      "When the task is complex and multi-step",
+      "When latency < 1 second is required or no human oversight is possible",
+      "When you need to access external tools",
+      "When the task requires reasoning"
+    ],
+    correct: 1,
+    explanation: "Agents add latency through multiple LLM calls and tool interactions. If you need sub-second response times, agents are inappropriate. Additionally, agents should not be used in scenarios where no human oversight is possible, as they can make errors and need guardrails."
+  },
+  {
+    id: 44, module: 5,
+    text: 'What is the "unbounded loops" pitfall in agentic systems?',
+    options: [
+      "Using too many agents",
+      "An agent that never terminates because there's no max_iterations cap or reliable stopping condition",
+      "Running out of memory",
+      "Using the wrong model"
+    ],
+    correct: 1,
+    explanation: "Unbounded loops occur when an agent enters an infinite cycle of actions without converging on a solution. This happens when there's no max_iterations limit, no timeout, or no reliable stopping condition. Always implement hard limits on iterations, time, and cost."
+  },
+  {
+    id: 45, module: 5,
+    text: "In the A2A protocol, how do agents discover each other?",
+    options: [
+      "Through a central database",
+      "Through Agent Cards (JSON)",
+      "Through email",
+      "Through manual configuration"
+    ],
+    correct: 1,
+    explanation: "In Google's A2A (Agent-to-Agent) protocol, agents advertise their capabilities through Agent Cards -- JSON documents that describe what the agent can do, its endpoints, and how to interact with it. Other agents can discover and use these cards to find suitable collaborators."
+  },
+  {
+    id: 46, module: 5,
+    text: "What is the Evaluator-Optimizer workflow pattern?",
+    options: [
+      "A pattern where one agent generates output and another critiques it, looping until quality threshold is met",
+      "A pattern that evaluates model performance",
+      "A pattern for hyperparameter tuning",
+      "A pattern for data preprocessing"
+    ],
+    correct: 0,
+    explanation: "The Evaluator-Optimizer pattern creates a feedback loop: one LLM generates output, another LLM evaluates/critiques it against quality criteria, and the generator revises based on the critique. This loop continues until the evaluator approves or a maximum iteration count is reached."
+  },
+  {
+    id: 47, module: 5,
+    text: "In multi-agent systems, what principle should guide state management?",
+    options: [
+      "Share everything between all agents",
+      "Pass the minimum state needed for the next agent to do its job",
+      "Never share state between agents",
+      "Use a single global variable for all state"
+    ],
+    correct: 1,
+    explanation: "Following the principle of least privilege and minimal coupling, each agent should receive only the state it needs to perform its task. Sharing too much state creates tight coupling and makes the system harder to debug, test, and modify."
+  },
+  {
+    id: 48, module: 5,
+    text: "What are the four types of memory in single agents?",
+    options: [
+      "Short-term, Long-term, Procedural, Declarative",
+      "In-Context (working), External (vector stores), Episodic (conversation history), Procedural (system prompt/tools)",
+      "RAM, ROM, Cache, Disk",
+      "Input, Hidden, Output, Loss"
+    ],
+    correct: 1,
+    explanation: "Single agents have four memory types: In-Context/Working memory (current context window), External memory (vector stores, databases for long-term knowledge), Episodic memory (conversation history and past interactions), and Procedural memory (system prompts, tool definitions, and instructions)."
+  },
+  {
+    id: 49, module: 5,
+    text: "Which multi-agent pattern is best for fact-checking and red-teaming?",
+    options: [
+      "Hierarchical",
+      "Assembly Line",
+      "Adversarial/Critic",
+      "Peer-to-Peer"
+    ],
+    correct: 2,
+    explanation: "The Adversarial/Critic pattern is ideal for fact-checking and red-teaming because it explicitly creates agents with opposing roles: one generates content while another tries to find flaws, inconsistencies, or vulnerabilities. This adversarial dynamic improves output quality and robustness."
+  },
+  {
+    id: 50, module: 5,
+    text: 'What is the "Minimal Viable Agent" approach?',
+    options: [
+      "Use the most complex architecture possible",
+      "Start with the least agentic system that works, add complexity only with evidence",
+      "Always use multi-agent systems",
+      "Skip testing and deploy immediately"
+    ],
+    correct: 1,
+    explanation: "The Minimal Viable Agent approach follows the principle of starting simple. Begin with the simplest possible system (e.g., a single prompted LLM), measure its performance, and only add agentic complexity (tools, multi-agent, loops) when you have evidence that the simpler approach is insufficient."
+  },
+  // Module 6: LLM Evaluation
+  {
+    id: 51, module: 6,
+    text: "What are the Three Gulfs in LLM pipeline evaluation?",
+    options: [
+      "Training, Validation, Testing",
+      "Comprehension, Specification, Generalization",
+      "Input, Processing, Output",
+      "Cost, Latency, Quality"
+    ],
+    correct: 1,
+    explanation: "The Three Gulfs identify where LLM pipelines fail: (1) Comprehension Gulf -- the model misunderstands the input, (2) Specification Gulf -- the model understands but doesn't follow instructions correctly, (3) Generalization Gulf -- the model works on seen examples but fails on novel ones."
+  },
+  {
+    id: 52, module: 6,
+    text: "What is the correct evaluation lifecycle?",
+    options: [
+      "Build → Test → Deploy",
+      "Analyze → Measure → Improve (loop)",
+      "Design → Implement → Monitor",
+      "Plan → Execute → Review"
+    ],
+    correct: 1,
+    explanation: "The evaluation lifecycle is a continuous loop: Analyze (understand failures through error analysis), Measure (quantify performance with metrics and benchmarks), Improve (apply fixes based on findings). Then loop back to Analyze to verify improvements and find remaining issues."
+  },
+  {
+    id: 53, module: 6,
+    text: 'In error analysis, what is "axial coding"?',
+    options: [
+      "Writing code to fix errors",
+      "Grouping open-coding notes into named failure modes with definitions",
+      "Running automated tests",
+      "Counting the number of errors"
+    ],
+    correct: 1,
+    explanation: "Axial coding is a qualitative research technique applied to LLM evaluation. After open coding (annotating individual failures with notes), axial coding groups these notes into named categories/failure modes with clear definitions. This creates a structured taxonomy of how the system fails."
+  },
+  {
+    id: 54, module: 6,
+    text: "What is an LLM-as-judge?",
+    options: [
+      "A model that makes legal decisions",
+      "A second model that scores outputs against a rubric with structured reasoning",
+      "A human reviewer",
+      "A benchmark dataset"
+    ],
+    correct: 1,
+    explanation: "LLM-as-judge uses a separate LLM to evaluate another LLM's outputs. The judge model scores outputs against a predefined rubric, providing structured reasoning for its scores. This enables scalable evaluation when human review is too expensive, though it requires validation of the judge itself."
+  },
+  {
+    id: 55, module: 6,
+    text: 'What makes a failure "systemic" vs "sporadic"?',
+    options: [
+      "Systemic failures are worse",
+      "Systemic has one root cause affecting many traces; sporadic is input-dependent and appears in some traces",
+      "Sporadic failures happen more often",
+      "Systemic failures only affect one agent"
+    ],
+    correct: 1,
+    explanation: "Systemic failures stem from a single root cause (e.g., a bad prompt template or missing tool) and affect many or all inputs consistently. Sporadic failures are input-dependent, appearing only for certain inputs due to edge cases, ambiguity, or unusual content. The fix strategies differ significantly."
+  },
+  {
+    id: 56, module: 6,
+    text: "In the Barista case study, what was the most common systemic failure?",
+    options: [
+      "Wrong drink name",
+      "Unjustified discount applied to every billed order",
+      "Missing order confirmation",
+      "Slow response time"
+    ],
+    correct: 1,
+    explanation: "In the Barista agent case study, the most prevalent systemic failure was the agent applying an unjustified discount to every order it billed. This was systemic because it had a single root cause (the agent's billing behavior) and affected all billed orders consistently."
+  },
+  {
+    id: 57, module: 6,
+    text: "How do you validate an LLM-as-judge?",
+    options: [
+      "Run it once and trust the results",
+      "Measure TPR and TNR on a held-out test set, then use bias correction",
+      "Ask the judge to evaluate itself",
+      "Only use it on training data"
+    ],
+    correct: 1,
+    explanation: "To validate an LLM-as-judge, you measure its True Positive Rate (TPR) and True Negative Rate (TNR) against human-labeled ground truth on a held-out test set. If the judge has systematic bias, you apply bias correction to adjust its estimated prevalence of failures."
+  },
+  {
+    id: 58, module: 6,
+    text: "The bias correction formula for a judge with known TPR and TNR is:",
+    options: [
+      "θ = p_obs × TPR × TNR",
+      "θ = (p_obs + TNR - 1) / (TPR + TNR - 1)",
+      "θ = TPR / (TPR + TNR)",
+      "θ = 1 - p_obs"
+    ],
+    correct: 1,
+    explanation: "The bias correction formula θ = (p_obs + TNR - 1) / (TPR + TNR - 1) adjusts the observed positive rate (p_obs) from the judge to estimate the true positive rate (θ). This accounts for the judge's known false positive and false negative rates, producing an unbiased estimate."
+  },
+  {
+    id: 59, module: 6,
+    text: "What are the three checkpoints for evaluating tool calls?",
+    options: [
+      "Speed, Cost, Accuracy",
+      "Tool selection, Argument generation, Output interpretation",
+      "Input, Processing, Output",
+      "Before, During, After"
+    ],
+    correct: 1,
+    explanation: "When evaluating tool calls in agentic systems, check three stages: (1) Tool Selection -- did the agent pick the right tool? (2) Argument Generation -- did it pass correct arguments? (3) Output Interpretation -- did it correctly interpret and use the tool's response? Each stage can fail independently."
+  },
+  {
+    id: 60, module: 6,
+    text: 'What is the role of "golden datasets" in CI for LLM pipelines?',
+    options: [
+      "Training data for the model",
+      "Purpose-built test cases covering core behaviors and past bugs; every fixed failure becomes a permanent test",
+      "Benchmark leaderboard datasets",
+      "Data for hyperparameter tuning"
+    ],
+    correct: 1,
+    explanation: "Golden datasets are curated test suites used in CI/CD for LLM pipelines. They contain purpose-built test cases covering core expected behaviors and regression tests -- every bug that gets fixed becomes a permanent test case, ensuring it never regresses. They serve as automated quality gates."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',       // topics | quiz | results
+  selectedModules: [],     // which modules to quiz on
+  activeQuestions: [],      // filtered question list
+  currentIndex: 0,
+  answers: {},             // { questionId: selectedOptionIndex }
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  // compute per-module past scores from localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_scores') || '{}');
+
+  let html = '<h2>Select Topics to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Module ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1); // timeout
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Module ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>M${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

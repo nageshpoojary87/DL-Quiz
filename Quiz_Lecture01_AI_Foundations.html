@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 1 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 1 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">AI Foundations, I/O Framework &amp; Agentic AI &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "According to the formal definition presented in Lecture 1, what is Artificial Intelligence?",
+    options: [
+      "Software that can pass the Turing test",
+      "A computer program that can learn without being explicitly programmed",
+      "Any system that uses machine learning algorithms",
+      "The ability of a digital computer to perform tasks commonly associated with intelligent beings"
+    ],
+    correct: 3,
+    explanation: "The formal definition given in Lecture 1 states: 'The ability of a digital computer or computer-controlled robot to perform tasks commonly associated with intelligent beings.' This definition emphasizes that AI replicates capabilities we associate with natural intelligence, specifically the ability to acquire and apply knowledge."
+  },
+  {
+    id: 2, module: 1,
+    text: "What two verbs does the lecture emphasize when breaking down the definition of intelligence?",
+    options: [
+      "Acquire and apply",
+      "Think and reason",
+      "Learn and predict",
+      "Observe and respond"
+    ],
+    correct: 0,
+    explanation: "The lecture breaks down natural intelligence as the ability to 'acquire' (learn) and 'apply' (use in context) knowledge and skills. Artificial Intelligence is then defined as giving this same acquire-and-apply ability to computers. These two verbs capture the full cycle of intelligence."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the grading split (indicative) for the DA225o course?",
+    options: [
+      "20% / 30% / 50%",
+      "10% / 40% / 50%",
+      "15% / 35% / 50%",
+      "5% / 30% / 65%"
+    ],
+    correct: 3,
+    explanation: "The indicative grading split presented in the course logistics was approximately 5% / 30% / 65%. This weighting structure strongly emphasizes the final component, which aligns with the course's project-oriented nature where students build agentic AI systems."
+  },
+  {
+    id: 4, module: 1,
+    text: "What example of Narrow AI was given in the lecture to illustrate task-specific intelligence?",
+    options: [
+      "Self-driving cars",
+      "Language translation systems",
+      "X-ray fracture detection",
+      "Chess-playing programs"
+    ],
+    correct: 2,
+    explanation: "The lecture used X-ray fracture detection as the primary example of Narrow AI -- a system that is excellent at one specific task (reading X-rays to detect fractures) but cannot generalize to other tasks. This example was tied to the orthopedic surgeon analogy requiring approximately 15 years of human training."
+  },
+  {
+    id: 5, module: 1,
+    text: "How many databases does the Barista Bot access according to the lecture's architecture discussion?",
+    options: [
+      "2 databases",
+      "3 databases",
+      "4 databases",
+      "6 databases"
+    ],
+    correct: 2,
+    explanation: "The lecture identified at least 4 databases that the Barista Bot accesses: (1) Customer database for purchase history and preferred branch, (2) Staff database for who is serving at which branch, (3) Trends database for what is trending in the customer's region, and (4) Menu database for available items, prices, and customizations."
+  },
+  {
+    id: 6, module: 1,
+    text: "What conversion rate advantage does conversational commerce have over traditional e-commerce, according to the lecture?",
+    options: [
+      "1-2X higher conversion rates",
+      "10X higher conversion rates",
+      "3-5X higher conversion rates",
+      "Equal conversion rates but lower cost"
+    ],
+    correct: 2,
+    explanation: "The lecture cited that conversational commerce achieves 3-5X higher conversion rates compared to traditional menu-based e-commerce. This statistic was presented as evidence for why conversational commerce represents a major business opportunity, particularly in markets like India."
+  },
+  {
+    id: 7, module: 1,
+    text: "In the Three-Question AI Litmus Test, what does Question 1 ask?",
+    options: [
+      "Does a human need significant training to perform this task?",
+      "Was the system behavior learned or hard-coded?",
+      "Can the system make autonomous decisions?",
+      "Does the system use natural language processing?"
+    ],
+    correct: 0,
+    explanation: "Question 1 in the Three-Question AI Litmus Test asks: 'Does a human need significant effort/training to perform this task?' If a task requires extensive human training (like an orthopedic surgeon needing 15 years), automating it likely involves AI. If any untrained person can do it, it probably does not require AI."
+  },
+  {
+    id: 8, module: 1,
+    text: "Which movie character was used as an example of AGI in the lecture?",
+    options: [
+      "Chitti Robot from the movie Enthiran",
+      "The Terminator from The Terminator",
+      "HAL 9000 from 2001: A Space Odyssey",
+      "WALL-E from WALL-E"
+    ],
+    correct: 0,
+    explanation: "Prof. Subramani used the 'Chitti Robot' from the Tamil movie Enthiran as the example of what AGI would look like -- a robot with general human-like intelligence that can perform any task, not just one specific function. This served as a relatable pop-culture reference for students."
+  },
+  {
+    id: 9, module: 1,
+    text: "What tool was recommended for students to use throughout the DA225o course?",
+    options: [
+      "Claude Code with Cloud Pro subscription",
+      "ChatGPT Plus",
+      "GitHub Copilot",
+      "Google Colab Pro"
+    ],
+    correct: 0,
+    explanation: "The course logistics specified that Claude Code (with a Cloud Pro subscription at approximately $20/month) would be the primary tool used throughout the course. This aligns with the course's emphasis on specification-driven development and agentic AI systems built with Anthropic's tools."
+  },
+  {
+    id: 10, module: 1,
+    text: "Which GenAI use case category includes resume screening and interview scheduling?",
+    options: [
+      "Content Creation",
+      "Legal & Compliance",
+      "Customer & Marketing Insights",
+      "HR Management"
+    ],
+    correct: 3,
+    explanation: "HR Management was listed as one of the seven major GenAI use case categories, encompassing tasks like resume screening and interview scheduling. The lecture listed seven categories: Personal Assistant, Content Creation, Legal & Compliance, Interactive Entertainment, Customer & Marketing Insights, Social Media Management, and HR Management."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why does the lecture say that AI lives at the interface layer (CHI) more often than at the backend logic?",
+    options: [
+      "Because backend systems are more expensive to build",
+      "Because users prefer AI-powered interfaces over traditional ones",
+      "Because AI algorithms run faster on frontend hardware",
+      "Because the interface is where unstructured human input (voice, text, images) must be interpreted, while backend operations can often be rule-based"
+    ],
+    correct: 3,
+    explanation: "The lecture emphasized that AI is most often needed at the Computer-Human Interface (CHI) layer because that is where natural language, voice, or image inputs must be processed -- these are wide input spaces requiring AI. The backend logic (database operations, scheduling, billing) can typically remain rule-based since it deals with structured, narrow input/output spaces."
+  },
+  {
+    id: 12, module: 2,
+    text: "Explain what 'wide input space' means in the Input/Output Space Framework.",
+    options: [
+      "The system accepts data from many different geographic regions",
+      "The system can process multiple file formats simultaneously",
+      "The system has a large number of input fields on a form",
+      "The space of all possible inputs is vast, unstructured, and cannot be enumerated -- like any sentence in English or any photograph"
+    ],
+    correct: 3,
+    explanation: "In the I/O Framework, 'wide input space' means the set of all possible inputs is enormous, unstructured, and cannot be exhaustively listed. Natural language (any possible sentence in English) and images (any possible photograph) are examples of wide input spaces. Contrast this with narrow inputs like dropdown menus or radio buttons, where all possibilities can be enumerated."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does the lecture mean by saying 'natural language: usage comes first, rules are derived later'?",
+    options: [
+      "Programming languages were invented before natural languages",
+      "Natural languages evolve organically through human usage, and grammatical rules are formalized after the fact -- unlike computer languages where rules are defined first",
+      "Natural language rules are always changing and never stable",
+      "Linguists create rules that people must follow when speaking"
+    ],
+    correct: 1,
+    explanation: "The lecture contrasted natural and computer languages on a fundamental property: natural languages (English, Tamil, Hindi) evolve from human usage and grammar rules are retrospectively derived by linguists. Computer languages (C, Python, Fortran) are the opposite -- rules are defined first and usage follows. This explains why natural language is inherently ambiguous and context-dependent."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why does the lecture recommend defaulting to non-AI solutions first?",
+    options: [
+      "Because every AI/API call costs money, and if a rule-based or classical approach works, it is cheaper, faster, and more predictable",
+      "Because AI solutions are always less accurate",
+      "Because AI is not yet mature enough for production use",
+      "Because non-AI solutions are always easier to build"
+    ],
+    correct: 0,
+    explanation: "The lecture's cost-benefit thinking principle states: 'Every AI call = API call = money.' The default mindset should be to solve problems without AI/API calls first. Rule-based and classical approaches, when they work, are cheaper, faster, and more predictable. AI should be deployed when it provides genuine value, not just because it is trendy."
+  },
+  {
+    id: 15, module: 2,
+    text: "Explain what 'proactive actions' mean in the context of Agentic AI properties, using the Barista Bot example.",
+    options: [
+      "The agent logs all customer interactions for future analysis",
+      "The agent responds to whatever the customer asks",
+      "The agent initiates actions on its own without being asked, such as suggesting 'Would you like a Belgian chocolate coffee?' based on trending data",
+      "The agent sends error reports to the system administrator"
+    ],
+    correct: 2,
+    explanation: "Proactive actions are one of the three core properties of Agentic AI. Unlike reactive actions (responding to customer requests), proactive actions are initiated by the agent independently. The Barista Bot exemplified this by suggesting trending items ('Belgian chocolate coffee is trending in your area!') without being asked, demonstrating autonomous goal-directed behavior."
+  },
+  {
+    id: 16, module: 2,
+    text: "What does the lecture mean when it says the paradigm shifted from 'many specialized models' to 'one foundation model'?",
+    options: [
+      "Companies now use only one AI vendor instead of many",
+      "All AI companies merged into one organization",
+      "In 2022, different architectures (XGBoost, CNN, BERT) were needed for different data types, but by 2026 one transformer architecture handles all modalities",
+      "Students only need to learn one programming language"
+    ],
+    correct: 2,
+    explanation: "The lecture described a fundamental paradigm shift: in 2022, different problems required different specialized models -- XGBoost for tabular data, CNNs for images, BERT/RNNs for text. By 2026, the transformer architecture became the dominant approach handling all modalities (text, images, audio, video, code) through a single foundation model adapted via fine-tuning or prompting."
+  },
+  {
+    id: 17, module: 2,
+    text: "What is the significance of Meta open-sourcing their models while owning WhatsApp and Instagram?",
+    options: [
+      "They want to reduce their development costs",
+      "They are legally required to open-source AI models",
+      "They open-source models to drive adoption while monetizing through their distribution channels (WhatsApp, Instagram, Facebook)",
+      "They believe open-source is ethically superior"
+    ],
+    correct: 2,
+    explanation: "The lecture highlighted Meta's strategy: open-source their AI models to encourage widespread adoption, while owning the distribution channels (WhatsApp, Instagram, Facebook) where these models would be used. This is a strategic moat -- the models attract developers, and Meta controls the platforms where conversational commerce revenue flows."
+  },
+  {
+    id: 18, module: 2,
+    text: "Summarize why the Barista Bot's 'knowing when to stop' capability is important.",
+    options: [
+      "It saves server resources by terminating the session early",
+      "It prevents the bot from generating incorrect responses",
+      "It reduces the token count to lower API costs",
+      "It demonstrates emotional intelligence by stopping upselling once the customer has made a taste/specification decision, preventing annoyance"
+    ],
+    correct: 3,
+    explanation: "The lecture highlighted the Barista Bot's ability to stop upselling once the customer has made a specific taste or product decision. This is critical for user experience -- an agent that keeps pushing after a decision is made becomes annoying, eroding trust. Knowing when to stop demonstrates the bot's social intelligence and respect for the customer's autonomy."
+  },
+  {
+    id: 19, module: 2,
+    text: "What does the lecture mean by 'behavior emerged from learning' in Question 2 of the AI Litmus Test?",
+    options: [
+      "The system was programmed with detailed if-then rules by engineers",
+      "The system's behavior changes randomly over time",
+      "The system copies behavior from other AI systems",
+      "The system's behavior was not directly coded but arose indirectly from training on data -- the system discovered patterns itself"
+    ],
+    correct: 3,
+    explanation: "Question 2 distinguishes between rule-based systems (where engineers explicitly code behaviors like 'if SpO2 < 90, admit to ICU') and learned systems (where the behavior emerges indirectly from the model discovering patterns in data). In the learned case, the system discovers thresholds, relationships, and decision boundaries from data rather than being told what they are."
+  },
+  {
+    id: 20, module: 2,
+    text: "Why does the lecture describe most current e-commerce chatbots as 'fixed-menu systems disguised as conversational AI'?",
+    options: [
+      "Because they use natural language understanding to interpret queries",
+      "Because they are built using transformer architectures",
+      "Because they present predefined options (select from list, radio buttons) rather than understanding free-form natural language input",
+      "Because they require users to create accounts before chatting"
+    ],
+    correct: 2,
+    explanation: "The lecture pointed out that most e-commerce 'chatbots' (Swiggy, Zepto, Amazon) simply present fixed menus: 'Which order is the problem?' then 'Select: Items missing / Ordered wrong / Items rotten'. This is narrow-input, narrow-output -- no AI is needed. True conversational AI would understand free-form complaints like 'I received rotten apples' without requiring menu selection."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A university wants to build a system where students upload handwritten exam papers and receive graded feedback in natural language. Using the I/O Framework, what does this system require?",
+    options: [
+      "No AI needed -- narrow input, narrow output",
+      "AI needed only at the output stage",
+      "Only classical OCR, no AI",
+      "AI needed -- wide input (handwritten images) and wide output (natural language feedback)"
+    ],
+    correct: 3,
+    explanation: "Applying the I/O Framework: the input space is wide (any possible handwritten answer on paper -- unstructured image data) and the output space is wide (free-form natural language grading feedback). Both spaces are vast and cannot be enumerated, making AI essential at both the input processing and output generation stages."
+  },
+  {
+    id: 22, module: 3,
+    text: "A bank's loan approval system uses fixed rules: if credit score > 700 AND income > 5 lakhs, approve. Apply the Three-Question AI Test. Is this AI?",
+    options: [
+      "Yes -- it makes financial decisions autonomously",
+      "No -- the behavior is directly specified in code (hard-coded rules), failing Question 2 of the test",
+      "Yes -- loan assessment requires significant human training",
+      "It depends on the programming language used"
+    ],
+    correct: 1,
+    explanation: "Applying the Three-Question AI Test: Q1 (Does a human need training?) -- Yes, loan officers need training. Q2 (Was the behavior learned or hard-coded?) -- No, the thresholds are directly specified as rules (credit score > 700 AND income > 5 lakhs). Since Q2 fails, this is a rule-based system, not AI. For it to be AI, the system would need to learn these thresholds from historical data."
+  },
+  {
+    id: 23, module: 3,
+    text: "A restaurant chain wants to build a voice ordering system for drive-throughs. Apply the cost-benefit thinking from the lecture. What should the architect consider first?",
+    options: [
+      "Which LLM provider offers the cheapest API calls",
+      "Whether a simpler touch-screen menu system would solve the problem equally well, and only use AI for the voice interface if it provides genuine competitive advantage",
+      "How to train a custom transformer model for food ordering",
+      "Which cloud provider to deploy on"
+    ],
+    correct: 1,
+    explanation: "The lecture's cost-benefit principle says: 'Default to non-AI solutions first.' The architect should first evaluate whether a simpler touch-screen menu (narrow I/O, no AI needed) serves the purpose. If the business specifically demands voice ordering for competitive advantage or accessibility, then AI is justified -- but the architect should know both approaches to make informed tradeoffs."
+  },
+  {
+    id: 24, module: 3,
+    text: "You are building an AI customer support system like the one described in the lecture. A customer writes: 'Where is my order?' Apply the workflow from the lecture. What happens?",
+    options: [
+      "The intent detection classifies it as 'simple query,' and a direct tool call (GPS lookup) provides the response without involving a complex AI agent",
+      "The query is escalated to a human agent",
+      "The fraud detection sub-agent is activated",
+      "The image verification sub-agent requests a photo"
+    ],
+    correct: 0,
+    explanation: "Applying the Customer Support GenAI workflow from the lecture: 'Where is my order?' is classified by Intent Detection as a simple query. Simple queries follow the direct path -- a tool call retrieves the GPS/tracking data and generates a response immediately, without needing the complex AI-assisted agent, fraud detection, or image verification sub-agents."
+  },
+  {
+    id: 25, module: 3,
+    text: "A smart home company builds a system where room temperature is maintained at a user-set value using a thermostat sensor. Apply the I/O Framework. Is this AI?",
+    options: [
+      "Yes -- it makes autonomous decisions about temperature",
+      "It depends on the brand of thermostat",
+      "Yes -- it uses sensors which require AI",
+      "No -- both input (temperature reading) and output (heater on/off) are narrow; this is classical control theory (PID controller)"
+    ],
+    correct: 3,
+    explanation: "Applying the I/O Framework as demonstrated with the AC thermostat scenario in the lecture: the input space is narrow (a single temperature reading) and the output space is narrow (heater on/off). This is classical control theory -- a PID controller or simple threshold logic. The lecture explicitly classified this as NOT AI. However, adding cameras and occupancy sensors for per-person comfort optimization could make it AI."
+  },
+  {
+    id: 26, module: 3,
+    text: "Using the specification-driven development workflow from the lecture, your AI-generated code fails unit tests. What should you do?",
+    options: [
+      "Debug the code line by line",
+      "Update the specification to address the gap, then regenerate the code from the updated spec rather than patching",
+      "Ask the AI to patch the specific failing function",
+      "Remove the failing tests"
+    ],
+    correct: 1,
+    explanation: "The lecture's SDD principle states: 'When code breaks, don't debug endlessly -- scrap and regenerate from an updated specification.' Patching leads to fix-loops that consume tokens. Instead, identify what was unclear in the spec that led to the failure, update the specification, and let the AI agent regenerate the code cleanly from the improved spec."
+  },
+  {
+    id: 27, module: 3,
+    text: "A kirana store owner in India wants to take orders via WhatsApp messages like 'Send me 2 kg rice and 1 litre oil.' Apply the I/O Framework to determine if AI is needed.",
+    options: [
+      "No AI needed -- grocery orders are simple",
+      "Only a database lookup is needed, no AI",
+      "AI is needed because the input space is wide (any natural language message with varied product names, quantities, and phrasing) even though the output actions are relatively constrained",
+      "AI is needed only for payment processing"
+    ],
+    correct: 2,
+    explanation: "Applying the I/O Framework: the input is natural language via WhatsApp -- wide input space (customers can say 'basmati rice', '2 kilo chawal', 'rice 2kg' etc. in many variations). The lecture's rule states: 'Whenever natural language is an input, AI is almost certainly needed.' The output space (order processing) is narrower but still requires AI to correctly parse the wide input."
+  },
+  {
+    id: 28, module: 3,
+    text: "You are designing the Barista Bot's architecture. A customer says 'What coffee is popular near me right now?' Which databases must the agent query to respond?",
+    options: [
+      "Only the menu database",
+      "Customer database and staff database",
+      "Trends database (for regional popularity) and menu database (for available items)",
+      "All four databases simultaneously"
+    ],
+    correct: 2,
+    explanation: "Applying the Barista Bot architecture from the lecture: this query requires the Trends database (to determine what is trending in the customer's region) and the Menu database (to confirm availability and pricing). The customer database is not needed for this specific query (no purchase history required), nor is the staff database."
+  },
+  {
+    id: 29, module: 3,
+    text: "A company wants to automate contract review. The system reads legal documents and highlights risky clauses. Using the I/O Framework, classify this system.",
+    options: [
+      "Narrow input, narrow output -- no AI needed",
+      "Narrow input, wide output -- depends on context",
+      "Wide input (any legal document in natural language), relatively narrow output (highlighted clauses with risk labels) -- AI is likely needed",
+      "AI is not applicable to legal tasks"
+    ],
+    correct: 2,
+    explanation: "Applying the I/O Framework: legal documents represent a wide input space (any possible contract with varied language, clauses, and structure -- natural language). The output is relatively narrower (specific clauses flagged with risk categories). The lecture's rule that 'natural language input almost certainly requires AI' applies here. This was also listed as one of the seven GenAI use case categories (Legal & Compliance)."
+  },
+  {
+    id: 30, module: 3,
+    text: "You are architecting a multi-agent customer support system. A customer sends a photo claiming 'rotten apples.' According to the lecture's workflow, what sub-agents are involved before generating a response?",
+    options: [
+      "Only the Order Lookup Sub-Agent",
+      "Only the Image Verification Sub-Agent",
+      "The query is directly escalated to a human agent",
+      "Order Lookup, Fraud Detection, and Image Verification sub-agents work in parallel"
+    ],
+    correct: 3,
+    explanation: "According to the Customer Support GenAI workflow from the lecture, a complex complaint like 'rotten apples' with a photo triggers the AI-Assisted Agent, which activates three sub-agents: (1) Order Lookup to find the relevant order, (2) Fraud Detection to check the customer's return/complaint history, and (3) Image Verification (a CV model) to determine if the apple is actually rotten."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare the Hospital OPD Reception System with the Live Translation System using the I/O Framework. What is the fundamental difference that determines AI necessity?",
+    options: [
+      "The hospital system has narrow I/O (keyboard/form entry) while the live translation system has wide I/O (any speech in any language), making AI essential for translation but not for basic OPD registration",
+      "The hospital system is more complex than the translation system",
+      "The hospital system requires more databases",
+      "The translation system costs more to operate"
+    ],
+    correct: 0,
+    explanation: "The fundamental difference lies in I/O space width. The Hospital OPD system with keyboard/form entry has narrow input (structured fields) and narrow output (appointment confirmation) -- no AI needed for the core logic. The Live Translation has wide input (any speech in Language A) and wide output (real-time speech in Language B) -- AI is essential. The key insight is that the same hospital system WOULD need AI if a camera or voice interface were added."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between the Three-Question AI Test and the I/O Space Framework. How are they complementary?",
+    options: [
+      "They are unrelated frameworks for different purposes",
+      "The Three-Question Test determines IF something is AI, while the I/O Framework determines WHERE in a system AI is needed -- together they guide both classification and architectural placement",
+      "The I/O Framework replaces the Three-Question Test for practical use",
+      "The Three-Question Test is theoretical while the I/O Framework is practical"
+    ],
+    correct: 1,
+    explanation: "These two frameworks are complementary: the Three-Question Test is a classification tool (Is this AI? Does it require training, learning, and autonomy?), while the I/O Framework is an architectural tool (Where in the system does AI fit? Which components have wide vs. narrow I/O?). Together, they let an architect first determine if AI is genuinely involved, then identify exactly which system components require it."
+  },
+  {
+    id: 33, module: 4,
+    text: "Analyze why the lecture distinguishes between 'reactive' and 'proactive' actions as separate properties of Agentic AI, rather than treating them as one capability.",
+    options: [
+      "Because they represent fundamentally different levels of autonomy: reactive actions respond to user requests (any chatbot can do this), while proactive actions demonstrate goal-directed initiative that distinguishes an agent from a simple responder",
+      "Reactive actions are easier to implement than proactive ones",
+      "Proactive actions use more compute resources",
+      "Reactive actions work offline while proactive actions need internet"
+    ],
+    correct: 0,
+    explanation: "The distinction is critical because reactive capability alone (responding to queries) is what any chatbot does. Proactive capability -- independently initiating actions based on goals, context, and available data -- is what elevates a system to an agent. The Barista Bot's upselling ('Belgian chocolate is trending!') is proactive; taking the order is reactive. This distinction helps architects design true agents vs. simple chatbots."
+  },
+  {
+    id: 34, module: 4,
+    text: "What is the relationship between monolithic single-agent and multi-agent architectures in terms of response time, according to the lecture?",
+    options: [
+      "Monolithic is always faster because it has fewer components",
+      "Multi-agent is faster because sub-agents can execute in parallel, reducing time-to-first-token, while a monolithic agent must process everything sequentially",
+      "Both have identical response times",
+      "Multi-agent is slower because of inter-agent communication overhead"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly compared monolithic vs multi-agent architectures: monolithic agents are slower because they process all reasoning sequentially. Multi-agent architectures achieve faster response times through parallel execution of sub-agents -- each sub-agent pre-computes its part simultaneously, reducing the overall time-to-first-token. However, the tradeoff is increased architectural complexity."
+  },
+  {
+    id: 35, module: 4,
+    text: "Analyze why the Customer Support GenAI workflow places Intent Detection before the AI-Assisted Agent rather than after.",
+    options: [
+      "Intent Detection is cheaper to run",
+      "Early intent classification reduces latency for simple queries (which skip the complex agent entirely) and routes critical issues to humans immediately, avoiding unnecessary AI processing",
+      "Intent Detection was added as an afterthought",
+      "The AI-Assisted Agent cannot classify intents"
+    ],
+    correct: 1,
+    explanation: "The lecture highlighted this as a key design decision: placing Intent Detection first serves as a triage gate. Simple queries ('Where is my order?') get fast, direct responses via tool calls without invoking the expensive multi-sub-agent pipeline. Critical/unknown issues go straight to humans. Only complex queries engage the full AI-Assisted Agent. This architecture optimizes for both latency and cost."
+  },
+  {
+    id: 36, module: 4,
+    text: "Why does the lecture argue that a simple CV model (not a full transformer) is appropriate for the image verification sub-agent in the customer support system?",
+    options: [
+      "Transformer models cannot process images",
+      "CV models are more accurate than transformers for all image tasks",
+      "Because the task is narrow (binary classification: 'is this apple rotten?'), a simple, specialized ML model is cheaper and faster than calling a full LLM, and the lecture advocates mixing predictive and generative models based on task requirements",
+      "The company cannot afford transformer API costs"
+    ],
+    correct: 2,
+    explanation: "This connects to the professor's response to a student question: 'If an ML model can do a specific task, it is better than using a transformer.' The image verification task has a narrow scope (rotten or not rotten), making a simple, specialized CV model the right tool -- cheaper, faster, and more predictable than calling a full LLM. The lecture advocates mixing predictive and generative models based on task complexity."
+  },
+  {
+    id: 37, module: 4,
+    text: "Examine the relationship between 'AI Snake Oil' skepticism and the Three-Question AI Test. How does the test operationalize the skepticism?",
+    options: [
+      "The test helps identify AI Snake Oil by providing concrete criteria to verify whether a product genuinely uses AI or is just rule-based/fixed-menu systems disguised as AI",
+      "The test has nothing to do with AI Snake Oil",
+      "The test replaces the need for skepticism entirely",
+      "The test only applies to academic research, not commercial products"
+    ],
+    correct: 0,
+    explanation: "The lecture's AI Snake Oil discussion raised two critical questions: 'Is it actually using AI?' and 'Does it actually work?' The Three-Question Test operationalizes the first question by providing a concrete, repeatable framework: check if the task requires human training, if the behavior was learned (not hard-coded), and if the system makes autonomous decisions. Products failing these questions may be 'AI Snake Oil' -- rule-based systems marketed as AI."
+  },
+  {
+    id: 38, module: 4,
+    text: "Compare the roles of a software engineer in the Pre-2024 era versus the 2024-2026 era according to the lecture's specification-driven development discussion.",
+    options: [
+      "Engineers wrote code before; now they manage servers",
+      "Before 2024, the engineer's USP was writing code; after 2024, the USP shifted to writing specifications, defining unit tests, and anticipating edge cases -- while AI writes all the code",
+      "The role has not changed significantly",
+      "Engineers now only review AI-generated documentation"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly contrasted two eras: Pre-2024, engineers' primary skill was writing code (AI only helped with autocomplete). In 2024-2026, the paradigm shifted: AI agents write ALL the code, and the engineer's unique value became writing clear specifications, defining correct unit tests, anticipating edge cases, understanding business requirements, and architecting modular solutions. The irreplaceable skill is now taste and judgment, not syntax."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A startup claims their customer service chatbot is 'AI-powered' because it uses a decision tree to route customers to FAQ articles based on keyword matching. Critique this claim using the lecture's frameworks.",
+    options: [
+      "The claim is valid because decision trees are a form of machine learning",
+      "The claim is questionable: keyword matching is directly coded behavior (failing Q2 of the AI Test), and the narrow I/O (keywords in, FAQ links out) does not require AI according to the I/O Framework",
+      "The claim is valid because any software that helps customers is AI",
+      "More information is needed to evaluate the claim"
+    ],
+    correct: 1,
+    explanation: "Using the lecture's frameworks: Q2 of the AI Test asks if behavior was learned or hard-coded. Keyword matching with a decision tree is directly specified -- the mapping from keywords to FAQ articles is explicitly programmed. The I/O Framework shows narrow input (keywords) and narrow output (FAQ links). This fits the lecture's definition of 'AI Snake Oil' -- a rule-based system disguised as AI."
+  },
+  {
+    id: 40, module: 5,
+    text: "A team debates whether to add a conversational AI ordering interface to an existing e-commerce app that already has a well-functioning menu-based UI. Using the lecture's cost-benefit framework, which position is stronger?",
+    options: [
+      "Always add AI because customers prefer conversational interfaces",
+      "The decision depends on business context: if conversion rate gains (3-5X from conversational commerce) outweigh the cost of AI API calls, AND the business needs competitive differentiation, AI is justified; otherwise, the working menu-based system is preferable",
+      "Never add AI because the current system works",
+      "Add AI only if competitors have it"
+    ],
+    correct: 1,
+    explanation: "The lecture advocates nuanced cost-benefit thinking, not a blanket rule. The key considerations are: (1) the current system works, so the default is no change, (2) conversational commerce offers 3-5X conversion improvements, which is substantial, (3) every AI call costs money, so ROI must be positive, (4) business reality -- sometimes the market demands it. The architect must know both approaches and recommend based on specific business context."
+  },
+  {
+    id: 41, module: 5,
+    text: "Prof. Subramani argued that 'if you outsource the specification to Claude, everyone gets the same generic solution.' Justify why this makes specification-writing the engineer's core competitive advantage.",
+    options: [
+      "Because specifications encode unique business context, domain expertise, and edge-case awareness that only comes from deeply understanding the customer's specific needs -- generic prompts produce commodity outputs with no competitive differentiation",
+      "Because Claude generates poor-quality code from generic specifications",
+      "Because Claude cannot understand natural language specifications",
+      "Because specifications are proprietary intellectual property"
+    ],
+    correct: 0,
+    explanation: "The lecture's argument is about competitive moats: if two engineers both tell Claude 'build a customer support system,' they get identical generic solutions. The engineer's value comes from deep customer understanding, domain-specific knowledge, edge-case anticipation, and unique architectural decisions embedded in the specification. These human insights cannot be outsourced to AI because they require business context that the AI does not have."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate whether an AC thermostat that uses occupancy sensors, cameras, and per-person comfort profiles to autonomously adjust temperature would qualify as AI, according to the lecture's criteria.",
+    options: [
+      "No -- any thermostat is just a control system",
+      "Only if it connects to the internet",
+      "Only if it uses a neural network",
+      "Yes -- it passes all three questions: humans need training for comfort optimization, behavior would emerge from learned patterns (not fixed rules), and it makes autonomous decisions with flexibility based on multiple sensor inputs"
+    ],
+    correct: 3,
+    explanation: "The lecture specifically discussed this hypothetical: a basic thermostat is NOT AI (narrow I/O, hard-coded threshold). But adding cameras, occupancy sensors, and per-person comfort optimization transforms it. Q1: Comfort optimization requires training. Q2: Per-person preferences must be learned from data, not hard-coded. Q3: The system autonomously adjusts based on multiple inputs with flexibility. It passes all three tests and has wide input space."
+  },
+  {
+    id: 43, module: 5,
+    text: "A student practices 'vibe coding' by giving Claude the prompt 'build me a coffee ordering app' without a specification. Using the lecture's arguments, evaluate this approach.",
+    options: [
+      "This is an efficient way to rapidly prototype applications",
+      "This is problematic: the student gets a generic app identical to what anyone else would get, the AI has no unique business context, and there are no tests to verify correctness -- the student has outsourced both the specification and the judgment, providing zero unique value",
+      "This is acceptable for learning but not for production",
+      "This is fine as long as the student reviews the code afterward"
+    ],
+    correct: 1,
+    explanation: "The lecture was explicit about this: naive vibe coding (typing requirements and running code without reviewing) produces generic solutions. Prof. Subramani stated: 'Nobody will pay you for that.' The proper approach is writing detailed specifications with unique business context and unit tests. The student's irreplaceable value is taste, judgment, and domain understanding -- all of which are absent in a one-line prompt."
+  },
+  {
+    id: 44, module: 5,
+    text: "Which approach is better for the pizza ordering scenario described in the lecture: adding a natural language chat interface or keeping the existing menu-based system?",
+    options: [
+      "The chat interface is always better because it is more modern",
+      "The menu-based system is always better because it is cheaper",
+      "Neither approach works well for pizza ordering",
+      "Both approaches have merit: the menu-based system works well with narrow I/O and is cheaper; the chat interface adds value if the business wants to differentiate through conversational commerce but adds cost and complexity -- the choice depends on business strategy"
+    ],
+    correct: 3,
+    explanation: "The lecture used this as a nuanced example: Domino's existing system with fixed menus and radio buttons works perfectly well -- narrow I/O, no AI needed, cheap and reliable. Adding a chat interface ('I want a large pepperoni with extra cheese') requires AI (wide input) and adds cost. The lecture's position is that the architect must evaluate the business case: is the 3-5X conversion improvement worth the AI cost? The answer depends on strategic context."
+  },
+  {
+    id: 45, module: 5,
+    text: "The lecture claims that 'simpler architectures are easier to maintain and more reliable.' Evaluate this principle in the context of the multi-agent customer support system.",
+    options: [
+      "This principle works alongside the multi-agent approach: keep each sub-agent as simple as possible, use the right tool for each task (simple CV for image verification, tool calls for order lookup), and avoid adding complexity beyond what the problem requires",
+      "This principle contradicts the multi-agent architecture described in the lecture",
+      "This principle only applies to non-AI systems",
+      "Simpler is always better, so multi-agent should never be used"
+    ],
+    correct: 0,
+    explanation: "The lecture reconciles these seemingly contradictory positions: multi-agent architecture is used because the problem genuinely requires it (multiple specialized sub-tasks), but each component within the architecture should be as simple as possible. The image verification sub-agent uses a simple CV model, not a full LLM. The intent detection serves as a simplicity gate, routing simple queries away from the complex pipeline. Simplicity applies within the architecture, not as a ban on complexity."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a conversational commerce system for a chain of pharmacies using the architectural patterns from the lecture. Which components would you include?",
+    options: [
+      "A simple FAQ chatbot with predefined responses",
+      "A multi-agent system with: a main AI agent handling natural language orders via WhatsApp, sub-agents for prescription verification (image AI), inventory lookup, drug interaction checking, and a human pharmacist escalation path for controlled substances",
+      "A single monolithic AI agent that handles everything",
+      "A traditional e-commerce website with a search bar"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's architectural patterns: the pharmacy system needs wide I/O processing (natural language orders via WhatsApp, prescription images), multiple specialized sub-agents (inventory, prescription verification using CV, drug interaction database), and a critical human escalation path (pharmacist review for controlled substances). This mirrors the Barista Bot's multi-database agent architecture and the customer support system's human fallback design."
+  },
+  {
+    id: 47, module: 6,
+    text: "Using the specification-driven development workflow from the lecture, write the first three components of a specification for the Barista Bot's upselling sub-agent.",
+    options: [
+      "1. Goal: maximize revenue by suggesting relevant trending items, 2. Input: customer's current order + regional trends data + customer purchase history, 3. Behavior: suggest at most 2 items, stop suggesting once customer makes a taste decision",
+      "1. Use Python, 2. Deploy on AWS, 3. Use PostgreSQL",
+      "1. Build a neural network, 2. Train on coffee data, 3. Deploy as a microservice",
+      "1. Create a database, 2. Write API endpoints, 3. Build a frontend"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's SDD principles: specifications define WHAT and WHY, not HOW. The specification should include (1) the Goal (maximize revenue through relevant suggestions), (2) the Inputs the sub-agent receives (current order, trends data, customer history -- the three databases relevant to upselling), and (3) Behavioral constraints (limit suggestions, know when to stop). Technology choices (Python, AWS) are implementation details, not specifications."
+  },
+  {
+    id: 48, module: 6,
+    text: "Propose an architecture for a GenAI system that helps rural Indian farmers get crop disease diagnosis via WhatsApp. How would you apply the I/O Framework and agentic AI principles from the lecture?",
+    options: [
+      "Design a multi-agent WhatsApp bot: wide input (photos of diseased crops + natural language descriptions in regional languages), sub-agents for image classification (CV model for disease identification), treatment recommendation (knowledge base lookup), and local dealer contact (database query), with human agronomist escalation for complex cases",
+      "Create a monolithic LLM that answers all farming questions",
+      "Build a simple database of crop diseases with keyword search",
+      "Build a website with dropdown menus for disease selection"
+    ],
+    correct: 0,
+    explanation: "Applying lecture principles: (1) I/O Framework -- input is wide (crop photos + natural language in regional languages via WhatsApp), requiring AI. (2) Multi-agent architecture with specialized sub-agents mirrors the Barista Bot/customer support patterns. (3) Use simple CV for disease classification (like the lecture's 'right tool for the task' principle). (4) Human escalation path (agronomist) mirrors the customer support human fallback. (5) WhatsApp as the conversational commerce channel, echoing the kirana store opportunity."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design an end-to-end workflow diagram (like the Customer Support GenAI diagram from the lecture) for an AI-powered tutoring system that handles student questions about a university course.",
+    options: [
+      "Student asks question, LLM answers, done",
+      "A linear pipeline: receive question, search database, return answer",
+      "Student query enters Intent Detection (simple factual vs. conceptual vs. administrative). Simple factual queries get direct tool calls to course syllabus/FAQ. Conceptual questions go to an AI-Assisted tutor agent with sub-agents: topic classification, relevant lecture material retrieval, personalized explanation generation. Administrative queries route to a human TA. Post-response satisfaction check with TA escalation if unsatisfied.",
+      "Build a search engine over lecture notes"
+    ],
+    correct: 2,
+    explanation: "This design applies the Customer Support GenAI workflow pattern from the lecture: (1) Intent Detection as a triage gate (mirroring simple/complex/critical classification), (2) Direct tool calls for simple queries (like the 'Where is my order?' path), (3) Multi-sub-agent AI-assisted processing for complex questions (like the order lookup/fraud/image verification pattern), (4) Human escalation (like the human agent fallback), and (5) Satisfaction check with escalation loop. The architecture keeps each component as simple as possible."
+  },
+  {
+    id: 50, module: 6,
+    text: "How would you redesign the Hospital OPD Reception System from the lecture to incorporate AI, while keeping the architecture as simple as possible following the lecture's principles?",
+    options: [
+      "Replace the entire system with a large language model",
+      "Add AI only at the interface layer by introducing a voice/camera-based patient check-in (wide input requiring AI), while keeping the backend registration, appointment scheduling, and queue management as rule-based systems (narrow I/O). The AI layer handles speech recognition and patient identification, then feeds structured data to the existing backend.",
+      "Build a fully autonomous system with no human involvement",
+      "Add AI to every component of the system including the database"
+    ],
+    correct: 1,
+    explanation: "This directly applies the lecture's key insight: 'AI lives at the interface layer (CHI) more often than at the backend logic.' The redesign adds AI only where I/O is wide (voice input, camera-based patient identification) while preserving the existing rule-based backend (appointment scheduling, queue management -- narrow I/O). This follows the simplicity principle: add AI complexity only where it is genuinely needed, and keep everything else as simple as possible."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l1_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l1_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l1_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

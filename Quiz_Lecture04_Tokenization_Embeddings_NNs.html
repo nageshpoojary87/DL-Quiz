@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 4 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 4 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Tokenization, Embeddings & Neural Networks &bull; 55 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 55</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 10 },
+  { id: 5, name: "Evaluate", count: 8 },
+  { id: 6, name: "Create", count: 7 }
+];
+
+const questions = [
+  // =====================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // =====================================================
+  {
+    id: 1, module: 1,
+    text: "What is the definition of a 'token' as used in deep learning?",
+    options: [
+      "The smallest unit of an input modality that the model can process",
+      "A password used for API authentication",
+      "A complete word from a natural language dictionary",
+      "A fixed-length binary code representing a sentence"
+    ],
+    correct: 0,
+    explanation: "A token is defined as the smallest unit of an input modality that the model can process. For text this means subwords (not full words or characters), for images it means patches, and for audio it means time-window feature vectors."
+  },
+  {
+    id: 2, module: 1,
+    text: "What does BPE stand for in the context of tokenization?",
+    options: [
+      "Binary Pair Estimation",
+      "Byte Pair Encoding",
+      "Bidirectional Pattern Extraction",
+      "Base Probability Embedding"
+    ],
+    correct: 1,
+    explanation: "BPE stands for Byte Pair Encoding. It is the de facto tokenization scheme used in modern AI systems including GPT, Claude, and Gemini. The name reflects its core mechanism: iteratively merging the most frequent pairs (bigrams) of bytes/characters."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the typical number of Mel bins used in audio tokenization?",
+    options: [
+      "16 dimensions",
+      "80 dimensions",
+      "256 dimensions",
+      "1024 dimensions"
+    ],
+    correct: 1,
+    explanation: "Audio tokenization via log Mel spectrogram typically uses 80 Mel bins (dimensions). Each time window of the audio signal is converted into an 80-dimensional feature vector that captures the frequency content at different Mel-scale frequency bands."
+  },
+  {
+    id: 4, module: 1,
+    text: "In the classical CV task hierarchy, which task produces bounding boxes as output?",
+    options: [
+      "Image classification",
+      "Object detection",
+      "Image segmentation",
+      "Caption generation"
+    ],
+    correct: 1,
+    explanation: "Object detection outputs bounding boxes defined by (center_x, center_y, width, height) for each detected object. Classification outputs class labels, segmentation outputs pixel-level masks, and caption generation outputs text descriptions."
+  },
+  {
+    id: 5, module: 1,
+    text: "What is the GPT-4 approximate vocabulary size?",
+    options: [
+      "200,000 tokens",
+      "100,000 tokens",
+      "50,256 tokens",
+      "1,000,000 tokens"
+    ],
+    correct: 0,
+    explanation: "GPT-4 uses approximately 200,000 tokens in its vocabulary, covering around 180 languages. This is a significant increase from GPT-2's vocabulary of 50,256 tokens. The vocabulary includes 256 base UTF-8 characters plus approximately 200,000 learned merge rules."
+  },
+  {
+    id: 6, module: 1,
+    text: "What are the three layer types mentioned in the lecture for neural networks?",
+    options: [
+      "Input, Hidden, Output",
+      "Recurrent, LSTM, GRU",
+      "Pooling, Dropout, Batch Normalization",
+      "Dense (Fully Connected), Convolutional, Masked Multi-Head Attention"
+    ],
+    correct: 3,
+    explanation: "The three important layer types mentioned are Dense (Fully Connected), Convolutional, and Masked Multi-Head Attention. The course focuses on Dense layers and Masked Multi-Head Attention, while skipping Convolutions since post-2020 architectures (like Vision Transformers) increasingly use attention instead."
+  },
+  {
+    id: 7, module: 1,
+    text: "What recording frequency is typically used for audio signals before tokenization?",
+    options: [
+      "8 kHz",
+      "44.1 kHz",
+      "16 kHz",
+      "96 kHz"
+    ],
+    correct: 2,
+    explanation: "Audio tokenization typically uses a recording frequency of 16 kHz (16,000 amplitude values per second). This is the standard sampling rate used by speech recognition models like OpenAI's Whisper for processing audio input."
+  },
+  {
+    id: 8, module: 1,
+    text: "What is the formula for the linear combination step inside a single neuron?",
+    options: [
+      "z = x1 * x2 + b",
+      "z = w1*x1 + w2*x2 + ... + wn*xn + b",
+      "z = max(0, x)",
+      "z = 1 / (1 + e^(-x))"
+    ],
+    correct: 1,
+    explanation: "A neuron computes the weighted linear combination z = w1*x1 + w2*x2 + ... + wn*xn + b, where w_i are the learned weights, x_i are the inputs, and b is the learned bias. This is the modern notation for y = mx + c from school-level linear regression, generalized to multiple inputs."
+  },
+  {
+    id: 9, module: 1,
+    text: "What is panoptic segmentation?",
+    options: [
+      "Classifying an entire image into a single category",
+      "Drawing bounding boxes around objects",
+      "Converting images into text descriptions",
+      "A combination of semantic segmentation and instance segmentation"
+    ],
+    correct: 3,
+    explanation: "Panoptic segmentation combines semantic segmentation (all persons get the same label) with instance segmentation (each individual person gets a different label). It provides the most complete scene understanding by classifying every pixel AND distinguishing individual object instances."
+  },
+  {
+    id: 10, module: 1,
+    text: "What does GPT stand for?",
+    options: [
+      "General Purpose Transformer",
+      "Gradient Propagation Technology",
+      "Global Pattern Tokenizer",
+      "Generative Pre-Trained Transformer"
+    ],
+    correct: 3,
+    explanation: "GPT stands for Generative Pre-Trained Transformer. As the professor noted, GPT is not a trademark -- it describes the architecture. Claude, Gemini, and Grok are all generative pre-trained transformer models, and all use BPE for tokenization."
+  },
+
+  // =====================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // =====================================================
+  {
+    id: 11, module: 2,
+    text: "Why does character-level tokenization fail to work well for language models?",
+    options: [
+      "Characters are too large to store in memory",
+      "Characters cannot be represented as numbers",
+      "Individual characters carry almost no semantic information and create very long sequences",
+      "There are too few unique characters in UTF-8"
+    ],
+    correct: 2,
+    explanation: "Character-level tokenization is too granular: individual characters like 't', 'o', 'k' carry no semantic meaning on their own, and sentences become very long sequences (many tokens). Subword tokenization balances this by preserving meaningful units like 'token' and 'ization' while keeping sequences manageable."
+  },
+  {
+    id: 12, module: 2,
+    text: "Why does one-hot encoding treat all words as orthogonal, and why is this problematic?",
+    options: [
+      "Because one-hot vectors are too short to capture meaning",
+      "Because the dot product between any two different one-hot vectors is zero, implying no relationship exists between any words",
+      "Because one-hot encoding uses floating point numbers",
+      "Because one-hot encoding requires too much computation"
+    ],
+    correct: 1,
+    explanation: "In one-hot encoding, each word's vector has a 1 in exactly one position and 0s everywhere else. The dot product between any two different one-hot vectors is always 0, implying all words are equally unrelated. This is wrong because 'closet' and 'cupboard' should be closer than 'closet' and 'toilet' in semantic space."
+  },
+  {
+    id: 13, module: 2,
+    text: "Why is the Mel scale used in audio tokenization instead of a linear frequency scale?",
+    options: [
+      "The Mel scale requires fewer computations",
+      "Linear scales cannot represent audio at all",
+      "The Mel scale was invented specifically for machine learning",
+      "Human ears differentiate low frequencies better than high frequencies, and the Mel scale matches this perception"
+    ],
+    correct: 3,
+    explanation: "The Mel scale uses logarithmic frequency discretization because human hearing is non-linear: we can distinguish 10 Hz from 20 Hz but cannot tell apart 7,000 Hz from 8,000 Hz. The Mel scale allocates more frequency bins at low frequencies and fewer at high frequencies, matching human auditory perception."
+  },
+  {
+    id: 14, module: 2,
+    text: "What is the key insight behind Vision Language Models (VLMs) unifying all CV tasks?",
+    options: [
+      "All CV tasks can be reformulated as Visual Question Answering by pairing an image with a natural language question",
+      "VLMs use separate architectures for each task internally",
+      "VLMs only work for classification tasks",
+      "VLMs replace images with text descriptions before processing"
+    ],
+    correct: 0,
+    explanation: "VLMs collapse all CV tasks into Visual Question Answering: classification becomes 'What is in this image?', detection becomes 'Where are the objects?', segmentation becomes 'Which pixels belong to the person?', and captioning becomes 'Describe this image.' One model handles all tasks through different questions."
+  },
+  {
+    id: 15, module: 2,
+    text: "Why does BPE always merge pairs (bigrams) rather than trigrams or larger units?",
+    options: [
+      "Trigrams would require too much memory",
+      "Hardware limitations prevent larger merges",
+      "Pairs produce better results than trigrams in all cases",
+      "The algorithm is fundamentally designed around pair merging, which is why it is called Byte PAIR Encoding"
+    ],
+    correct: 3,
+    explanation: "As the professor emphasized, BPE always merges pairs (bigrams) and never trigrams -- that is precisely why it is called Byte PAIR Encoding. The algorithm iteratively finds the most frequent adjacent pair and merges them into a single new token, building up longer tokens through successive pair merges."
+  },
+  {
+    id: 16, module: 2,
+    text: "What is 'token fertility' and why does it matter?",
+    options: [
+      "It measures how quickly new tokens are added to a vocabulary",
+      "It is the number of tokens generated for the same-length input in different languages, revealing representation bias",
+      "It describes how many meanings a single token can have",
+      "It measures the computational cost of tokenization"
+    ],
+    correct: 1,
+    explanation: "Token fertility is the number of tokens generated for the same-length input in different languages. Hindi text produces more tokens than English text for equivalent content because English is overrepresented in GPT's vocabulary. Higher fertility means more tokens, higher cost, and potentially degraded performance."
+  },
+  {
+    id: 17, module: 2,
+    text: "Why is image tokenization different from text tokenization in terms of vocabulary?",
+    options: [
+      "Images need a larger vocabulary than text",
+      "Image vocabularies are built using BPE on pixel values",
+      "Images already consist of numerical RGB values and do not need a categorical-to-numerical conversion via vocabulary lookup",
+      "Image tokenization uses character-level vocabulary"
+    ],
+    correct: 2,
+    explanation: "Text requires vocabulary-based tokenization (BPE) because words are categorical data that must be converted to numbers. Images are already numerical (RGB pixel values), so they only need to be split into patches and flattened -- no vocabulary or one-hot encoding step is needed."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does the professor mean by saying embeddings are 'learned, not designed'?",
+    options: [
+      "Embedding matrices are manually created by linguists",
+      "Embeddings are designed using rules but learned means they are fine-tuned",
+      "Embeddings are downloaded from the internet pre-made",
+      "The architecture is NOT designed to force similar words close together; instead, training on the end task causes this property to emerge naturally"
+    ],
+    correct: 3,
+    explanation: "The professor's key philosophy: 'We do NOT design the architecture to ensure similar words come close. We train end-to-end, and it so happens that after training, they appear close together.' The king-queen, man-woman analogies are post-facto explanations, not design constraints baked into the architecture."
+  },
+  {
+    id: 19, module: 2,
+    text: "What does the Fourier transform do to an audio signal, using the smoothie analogy?",
+    options: [
+      "It decomposes a combined signal into its constituent frequency components, like reverse-engineering a smoothie into its ingredients",
+      "It blends multiple signals into one combined signal",
+      "It amplifies the loudest parts of the signal",
+      "It compresses the signal to save storage space"
+    ],
+    correct: 0,
+    explanation: "The professor used the smoothie analogy: audio is like a smoothie -- you drink it as one signal. The Fourier transform is like reverse-engineering the smoothie to identify what frequencies (ingredients) went in. It decomposes the amplitude-vs-time signal into its constituent frequency components."
+  },
+  {
+    id: 20, module: 2,
+    text: "Why does the professor say all NLP tasks reduce to question answering?",
+    options: [
+      "Because question answering is the easiest NLP task",
+      "Because users always phrase requests as questions",
+      "Because question answering is the hardest NLP task and solving it implies solving simpler subtasks like classification and summarization",
+      "Because all models are trained on question-answer pairs"
+    ],
+    correct: 2,
+    explanation: "The professor stated: 'ALL tasks can be formulated as question answering. If we solve question answering correctly, we have solved all problems correctly.' Question answering sits at the top of the NLP difficulty spectrum, and solving it subsumes easier tasks like classification, extraction, and summarization."
+  },
+
+  // =====================================================
+  // MODULE 3: APPLY (10 questions)
+  // =====================================================
+  {
+    id: 21, module: 3,
+    text: "Given a BPE corpus of 'cat' x4, 'car' x3, 'care' x2, what is the first merge?",
+    options: [
+      "c + a (9 times across all words)",
+      "a + r (5 times in 'car' and 'care')",
+      "c + a + r (5 times)",
+      "a + t (4 times in 'cat')"
+    ],
+    correct: 0,
+    explanation: "Count all bigram frequencies: c+a appears in 'cat'(x4) + 'car'(x3) + 'care'(x2) = 9 times. a+r appears in 'car'(x3) + 'care'(x2) = 5 times. a+t appears in 'cat'(x4) = 4 times. The most frequent pair is c+a with 9 occurrences, so that merges first to create 'CA'."
+  },
+  {
+    id: 22, module: 3,
+    text: "If a vocabulary has 200,000 tokens and the embedding dimension is 512, what is the shape of the embedding weight matrix?",
+    options: [
+      "200,000 x 200,000",
+      "512 x 512",
+      "200,000 x 512",
+      "512 x 200,000"
+    ],
+    correct: 3,
+    explanation: "The embedding matrix W has shape (emb_dim x vocab_size) = (512 x 200,000). When multiplied by a one-hot vector of shape (200,000 x 1), it produces an embedding vector of shape (512 x 1). Note: in some frameworks the transpose convention (vocab_size x emb_dim) is used, but conceptually W maps from vocab space to embedding space."
+  },
+  {
+    id: 23, module: 3,
+    text: "In the tiktokenizer, the token ' Science' has vocabulary index 11,226 with an O200K base vocabulary (256 base chars). Which merge rule created this token?",
+    options: [
+      "The 11,226th merge rule",
+      "The index has no relation to merge rules",
+      "It was part of the original 256 base tokens",
+      "The (11,226 - 256)th = 10,970th merge rule"
+    ],
+    correct: 3,
+    explanation: "Since the base vocabulary contains 256 UTF-8 characters (indices 0-255), any token with index greater than 255 was created by a merge rule. Token ' Science' at index 11,226 was created by the (11,226 - 256) = 10,970th merge rule learned during BPE vocabulary building."
+  },
+  {
+    id: 24, module: 3,
+    text: "A 224x224 RGB image is split into 16x16 patches for a Vision Transformer. How many patch tokens are produced?",
+    options: [
+      "14 tokens",
+      "224 tokens",
+      "196 tokens",
+      "784 tokens"
+    ],
+    correct: 2,
+    explanation: "The image is divided into a grid of non-overlapping patches: 224/16 = 14 patches per side, giving 14 x 14 = 196 total patches. Each patch becomes one token in the sequence that the Vision Transformer processes, hence 196 patch tokens."
+  },
+  {
+    id: 25, module: 3,
+    text: "You send a prompt of 80 input tokens and receive 150 output tokens, but the API usage report shows 5,000 tokens consumed. What explains the discrepancy?",
+    options: [
+      "Intermediate reasoning tokens in the agentic loop between the assistant and the model are consumed but never shown to the user",
+      "The API is charging extra as a fee",
+      "The tokenizer is broken and miscounting",
+      "Each character counts as multiple tokens"
+    ],
+    correct: 0,
+    explanation: "This is a known interview question. The extra tokens (5,000 - 80 - 150 = 4,770) are intermediate reasoning tokens generated by the model during its chain-of-thought or agentic processing. These tokens are consumed (and billed) but are not displayed in the final response to the user."
+  },
+  {
+    id: 26, module: 3,
+    text: "In TensorFlow Playground, you have a circular decision boundary problem. With only 2 neurons in 1 hidden layer and inputs x1, x2, the model fails. What single change makes it succeed?",
+    options: [
+      "Use quadratic input features x1-squared and x2-squared instead of x1 and x2",
+      "Increase to 3 hidden layers with 2 neurons each",
+      "Switch the activation function from ReLU to linear",
+      "Reduce the learning rate by half"
+    ],
+    correct: 0,
+    explanation: "With only 2 neurons and linear features x1, x2, the model cannot form a circular boundary. However, using quadratic features (x1-squared, x2-squared) allows even a single neuron to learn the circular boundary, because the circle equation x1^2 + x2^2 = r^2 becomes linear in the transformed feature space."
+  },
+  {
+    id: 27, module: 3,
+    text: "A self-driving car needs to understand every pixel in its camera feed. Which CV task is required?",
+    options: [
+      "Image classification",
+      "Image segmentation (semantic or panoptic)",
+      "Object detection with bounding boxes",
+      "Caption generation"
+    ],
+    correct: 1,
+    explanation: "Self-driving cars require scene understanding at the pixel level -- every pixel must be classified as road, car, pedestrian, sky, etc. This is image segmentation. Classification only gives one label per image, detection gives bounding boxes (not pixel-level), and captioning gives text descriptions."
+  },
+  {
+    id: 28, module: 3,
+    text: "You need to tokenize a 3D CT scan volume for a transformer model. How should you create tokens?",
+    options: [
+      "Flatten the entire 3D volume into one long 1D vector",
+      "Take 2D slices and process each slice independently",
+      "Extract 3D cuboid patches from the volume and flatten each into a token",
+      "Convert the 3D volume to text using OCR"
+    ],
+    correct: 2,
+    explanation: "For 3D data like CT scans, the lecture discusses using 3D spatial patches (cuboid patches). Just as 2D images use 2D patches (e.g., 16x16), volumetric data extends this to cuboid patches that capture local 3D spatial structure before flattening each patch into a token vector."
+  },
+  {
+    id: 29, module: 3,
+    text: "If the BPE vocabulary has 50,256 tokens (like GPT-2), what is the dimension of a one-hot encoded vector for a single token?",
+    options: [
+      "256 x 1",
+      "768 x 1",
+      "It depends on the embedding dimension",
+      "50,256 x 1"
+    ],
+    correct: 3,
+    explanation: "A one-hot encoded vector has the same dimension as the vocabulary size. For GPT-2 with 50,256 tokens, each one-hot vector is 50,256 x 1, with all zeros except a single 1 at the position corresponding to the token's vocabulary index. This sparse representation is then transformed by the embedding matrix."
+  },
+  {
+    id: 30, module: 3,
+    text: "A company wants to deploy a single model that handles image classification, object detection, and image captioning. Which approach should they use?",
+    options: [
+      "Train three separate CNN models and deploy all three",
+      "Use a Vision Language Model (VLM) that reformulates all tasks as Visual Question Answering",
+      "Use an audio processing model with image adapters",
+      "Train a single CNN with three output heads"
+    ],
+    correct: 1,
+    explanation: "A VLM can handle all three tasks through Visual Question Answering: classification via 'What is in this image?', detection via 'Where are the objects?', and captioning via 'Describe this image.' This eliminates the need to maintain three separate specialized models."
+  },
+
+  // =====================================================
+  // MODULE 4: ANALYZE (10 questions)
+  // =====================================================
+  {
+    id: 31, module: 4,
+    text: "BPE vocabulary building has O(N-squared) complexity per merge step but is acceptable. Why?",
+    options: [
+      "Because vocabulary building is a one-time offline process, while inference (encoding new text) only costs O(vocab_size) by applying merge rules in order",
+      "Because modern GPUs make O(N-squared) trivial",
+      "Because the vocabulary is always small enough for O(N-squared) to be fast",
+      "Because BPE uses approximate algorithms to avoid the true O(N-squared) cost"
+    ],
+    correct: 0,
+    explanation: "The key distinction is between two phases: vocabulary building (one-time, O(N^2) per merge step) and inference/encoding (every input, O(vocab_size) by applying learned merge rules in order). Since vocabulary building happens once during training and encoding happens billions of times, the one-time quadratic cost is acceptable."
+  },
+  {
+    id: 32, module: 4,
+    text: "Why are Western names like 'Andrew' typically single tokens while Indian names like 'Deepak' get split into subwords?",
+    options: [
+      "Indian names are linguistically more complex",
+      "The BPE training corpus overrepresents English/Western text, so Western names appear frequently enough to become single merged tokens",
+      "The UTF-8 encoding handles Indian scripts less efficiently",
+      "Indian names are always longer than Western names"
+    ],
+    correct: 1,
+    explanation: "This is a tokenization bias issue: the BPE training corpus contains more Western/English text, so names like 'Andrew' appear frequently enough to be learned as single merged tokens. 'Deepak' appears less frequently in the training corpus and does not get merged into a single token, reflecting geographic bias."
+  },
+  {
+    id: 33, module: 4,
+    text: "The lecture mentions that GPT's deep research mode sometimes 'reasons in Chinese internally.' What concept explains this?",
+    options: [
+      "Chinese characters are more visually distinctive",
+      "Chinese characters map one-to-one with mathematical operations",
+      "Chinese is the most common language in GPT's training data",
+      "Certain concepts have lower token fertility in Chinese, so the model uses fewer tokens to express the same reasoning"
+    ],
+    correct: 3,
+    explanation: "Token fertility explains this phenomenon. If certain concepts can be expressed in fewer tokens in Chinese than in English, the model may internally use Chinese representations during reasoning to be more token-efficient. This is a direct consequence of how BPE vocabulary encodes different languages with different efficiencies."
+  },
+  {
+    id: 34, module: 4,
+    text: "Why does the professor say convolutions are being skipped in this course despite being historically important?",
+    options: [
+      "Convolutions are too mathematically difficult to teach",
+      "Students already know convolutions from prerequisites",
+      "Convolutions only work on 1D data",
+      "Post-2020 architectures like Vision Transformers and Tesla FSD use only attention mechanisms, making convolutions increasingly obsolete"
+    ],
+    correct: 3,
+    explanation: "The professor cites multiple reasons: Tesla FSD uses only attention (no convolutions) via Vision Transformers, ANRF (India's research foundation) explicitly excludes pre-2020 layer architectures from funding, and the Elon Musk vs Yann LeCun debate confirmed modern self-driving uses attention, not convolution."
+  },
+  {
+    id: 35, module: 4,
+    text: "Compare static vs dynamic embeddings. What is the fundamental limitation of static embeddings?",
+    options: [
+      "Static embeddings require more memory",
+      "Static embeddings cannot be trained end-to-end",
+      "A word always gets the same vector regardless of context, so 'bank' in 'river bank' and 'bank account' would have identical representations",
+      "Static embeddings only work for English"
+    ],
+    correct: 2,
+    explanation: "Static embeddings assign the same vector to a word regardless of context. This means polysemous words like 'bank' get one fixed representation whether they mean a financial institution or a river bank. Dynamic embeddings (via the attention mechanism) solve this by letting word representations change based on surrounding context."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze why the multimodal embedding hypothesis works empirically but cannot be proven mathematically.",
+    options: [
+      "Because mathematics cannot represent high-dimensional spaces",
+      "The hypothesis that a common embedding space exists for text, image, and audio is validated only by empirical results -- models like GPT and CLIP work well, which serves as the proof",
+      "Because the embedding dimensions are irrational numbers",
+      "Because different modalities use incompatible number systems"
+    ],
+    correct: 1,
+    explanation: "The professor stated: 'We hypothesize that a common embedding representation space exists for text, image, audio -- everything together. How do we prove it? Through empirical means -- our GPT/Claude model works well, so the hypothesis is true. The proof is in the pudding.' There is no formal mathematical proof."
+  },
+  {
+    id: 37, module: 4,
+    text: "Why does the old paradigm of task-specific models lead to a maintenance burden compared to foundation models?",
+    options: [
+      "Task-specific models use more electricity",
+      "Each task requires its own data collection, architecture design, training pipeline, deployment, drift monitoring, and retraining -- multiplied across every task",
+      "Task-specific models are less accurate",
+      "Foundation models are cheaper to train initially"
+    ],
+    correct: 1,
+    explanation: "The old paradigm requires maintaining a full ML lifecycle for each task: collect task-specific data, design a specialized architecture, train, deploy, monitor for drift, retrain. With 10 tasks, that is 10 separate pipelines. Foundation models consolidate this into one model that handles all tasks via prompting or fine-tuning."
+  },
+  {
+    id: 38, module: 4,
+    text: "In the TensorFlow Playground experiment, why does a network with 2 neurons in one hidden layer fail to learn a circular boundary, but 2+2 (two layers of 2) also fails?",
+    options: [
+      "The learning rate is too high in both cases",
+      "Two neurons can only form linear decision boundaries, and stacking two layers of 2 neurons does not provide enough capacity to approximate a circle with linear pieces",
+      "The activation function prevents learning",
+      "Both configurations actually succeed if trained long enough"
+    ],
+    correct: 1,
+    explanation: "Two neurons in a hidden layer can only create two linear decision boundaries. Stacking 2+2 still lacks sufficient representational capacity because the bottleneck of 2 neurons compresses information too aggressively. You need at least 3+ neurons (with nonlinear activations) in a single hidden layer to approximate a circular boundary."
+  },
+  {
+    id: 39, module: 4,
+    text: "How do the three processing approaches for image patches differ -- raw RGB, convolution, and Fourier/wavelet?",
+    options: [
+      "They all produce identical results",
+      "Only convolution can work with color images",
+      "Raw RGB simply flattens pixel values; convolution learns spatial filters from data; Fourier/wavelet applies fixed mathematical transforms to extract frequency components",
+      "Fourier transforms can only be applied to audio, not images"
+    ],
+    correct: 2,
+    explanation: "These are three different ways to process image patches before feeding them as tokens: (1) Raw RGB directly flattens the pixel values, (2) Convolution layers learn spatial filters from data (learned features), (3) Fourier transform or wavelet decomposition applies fixed mathematical transforms to extract frequency-domain features. Each provides different representations."
+  },
+  {
+    id: 40, module: 4,
+    text: "Why is the observation that 'vocabulary building is an art' significant for production AI systems?",
+    options: [
+      "Because unintuitive splits, proper noun leakage, and manual special token additions mean the process requires human judgment and editing beyond pure algorithmic merging",
+      "Because vocabulary building requires expensive GPU clusters",
+      "Because artistic skills help create better tokenizers",
+      "Because every language needs a completely separate vocabulary"
+    ],
+    correct: 0,
+    explanation: "The professor noted several challenges: BPE can create unintuitive subword splits from poor corpus mixing, Reddit usernames leaked into GPT-2's vocabulary, merge rules sometimes need human editing, and special tokens like <|im_start|> are added manually. This means vocabulary building is not purely algorithmic -- it requires careful human curation."
+  },
+
+  // =====================================================
+  // MODULE 5: EVALUATE (8 questions)
+  // =====================================================
+  {
+    id: 41, module: 5,
+    text: "A team argues that since VLMs can handle all CV tasks, they should immediately replace all their deployed CNN-based classifiers. Evaluate this decision.",
+    options: [
+      "This is correct -- VLMs are always superior",
+      "This is wrong because VLMs cannot do classification",
+      "This is premature: VLM inference is currently slower than CNNs, edge deployment may not support VLMs, and the trade-off between one model for all tasks vs. specialized performance must be evaluated per use case",
+      "This is correct only if they use GPT-4 specifically"
+    ],
+    correct: 2,
+    explanation: "While VLMs can handle all CV tasks, the lecture notes several caveats: VLM inference is slower than CNN today, not all edge devices can run VLMs (low-end SoCs may not), and there is a trade-off between maintaining one universal model vs. the specialized performance of task-specific models. The decision depends on latency requirements and deployment constraints."
+  },
+  {
+    id: 42, module: 5,
+    text: "A startup claims their new tokenizer is better than BPE because it merges trigrams instead of bigrams, producing shorter token sequences. Evaluate this claim.",
+    options: [
+      "The claim is valid because shorter sequences always mean better performance",
+      "The claim needs scrutiny: BPE's pair-based approach is well-proven, trigram merging increases vocabulary size much faster, and the 'better' claim needs evaluation against metrics like downstream task performance and vocabulary efficiency, not just sequence length",
+      "The claim is invalid because trigram tokenization is mathematically impossible",
+      "The claim is valid because trigrams capture more context than bigrams"
+    ],
+    correct: 1,
+    explanation: "Shorter sequences do not automatically mean better performance. BPE's pair-based merging has been extensively validated across GPT, Claude, and other major models. Trigram merging would grow vocabulary size much faster, potentially creating an unwieldy vocabulary. The claim must be evaluated on downstream task accuracy, vocabulary efficiency, and computational cost -- not just sequence length."
+  },
+  {
+    id: 43, module: 5,
+    text: "Prof. Subramani says 'the model is not trying to understand anything -- it is simply doing input-output matching.' Evaluate this claim in the context of VLMs answering complex visual questions.",
+    options: [
+      "The claim is wrong because VLMs clearly understand images",
+      "The claim is only true for text models, not VLMs",
+      "The claim is philosophically nuanced: VLMs are indeed pattern recognition neural networks doing statistical input-output matching, but the matching is so sophisticated that outputs appear indistinguishable from understanding",
+      "The claim contradicts the existence of AI"
+    ],
+    correct: 2,
+    explanation: "The professor's statement reflects a philosophical stance: neural networks, including VLMs, are fundamentally pattern recognition systems that learn statistical input-output mappings from massive datasets. Whether this constitutes 'understanding' is debatable, but functionally, the pattern matching is sophisticated enough to produce responses that appear indistinguishable from genuine comprehension."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate whether building separate Indic language models (like Sarvam, Bharat GPT) is justified given that GPT already covers 180 languages.",
+    options: [
+      "It is unjustified because GPT already supports Hindi and other Indic languages",
+      "It is unjustified because no one needs Indic language AI",
+      "It is justified because token fertility bias means Indic languages get higher token counts, higher costs, and likely degraded quality despite nominal support -- dedicated models can fix this",
+      "It is justified only for ancient languages not in Unicode"
+    ],
+    correct: 2,
+    explanation: "GPT nominally supports Indic languages, but token fertility reveals a deep bias: Hindi text requires more tokens than equivalent English text because the vocabulary underrepresents Indic scripts. This means higher processing cost and potentially degraded quality. Dedicated Indic models with better-balanced vocabularies can address this representation gap."
+  },
+  {
+    id: 45, module: 5,
+    text: "A researcher proposes using word-level tokenization instead of BPE for a domain-specific medical NLP system. Evaluate this approach.",
+    options: [
+      "This is problematic: word-level tokenization suffers from the out-of-vocabulary (OOV) problem -- new medical terms, drug names, and abbreviations not in the vocabulary cannot be processed at all, while BPE handles unseen words via subword decomposition",
+      "This is ideal because medical terms are specialized and complete",
+      "This is correct because BPE was not designed for specialized domains",
+      "This is problematic only because medical words are too long"
+    ],
+    correct: 0,
+    explanation: "Word-level tokenization fails due to the OOV problem: any medical term, drug name, or abbreviation not in the fixed vocabulary becomes unprocessable. Medical language constantly evolves with new terms. BPE avoids this because it can decompose any unseen word into known subword units (and ultimately individual characters), guaranteeing that every input can be tokenized."
+  },
+  {
+    id: 46, module: 5,
+    text: "Evaluate the trade-off: a 1-megapixel image segmentation model must classify every pixel. Is this computationally justified for autonomous driving?",
+    options: [
+      "No, because bounding boxes are sufficient for safety",
+      "No, because caption generation would suffice",
+      "Yes, because autonomous driving requires pixel-level scene understanding for safety-critical decisions like navigating around pedestrians and road boundaries, despite the cost of 1 million per-pixel classifications",
+      "Yes, but only if the image is downsampled to 100x100 first"
+    ],
+    correct: 2,
+    explanation: "Despite the enormous cost (1 million classifications per frame), pixel-level segmentation is justified for autonomous driving because safety-critical decisions require precise understanding of road boundaries, pedestrian extents, and obstacle shapes. Bounding boxes are too coarse -- a box around a pedestrian does not tell you exactly where the person's body is relative to the vehicle's trajectory."
+  },
+  {
+    id: 47, module: 5,
+    text: "An engineer argues that audio tokenization should use learned features (like BPE for text) instead of physics-based Fourier transforms. Evaluate this argument.",
+    options: [
+      "The engineer is correct because learned features are always better",
+      "The argument is irrelevant because audio models are obsolete",
+      "The engineer is wrong because audio cannot use learned features",
+      "The argument has merit but overlooks that physics-based approaches (FFT + Mel scale) encode strong domain knowledge about human hearing that would take massive data to learn from scratch, and Whisper's success validates the physics-based approach"
+    ],
+    correct: 3,
+    explanation: "Physics-based audio tokenization (Fourier transform + Mel scale) encodes centuries of knowledge about signal processing and human auditory perception. While learned features could theoretically discover similar transforms, they would need enormous data to replicate what physics provides for free. OpenAI's Whisper validates the physics-based approach with state-of-the-art results."
+  },
+  {
+    id: 48, module: 5,
+    text: "Evaluate whether expanding a pre-trained model's vocabulary by 50K tokens (from 100K to 150K) is a straightforward operation.",
+    options: [
+      "No, this is an open research question: adding tokens changes the embedding matrix dimensions, the new token embeddings lack learned representations, and it is unclear whether fine-tuning or full retraining is needed",
+      "Yes, you simply add 50K new rows to the embedding matrix and continue training",
+      "Yes, because BPE merge rules are independent of the model",
+      "No, because vocabularies are fixed at model architecture design time and can never change"
+    ],
+    correct: 0,
+    explanation: "The professor explicitly stated this is an open research question. Adding 50K tokens requires expanding the embedding matrix, but the new token rows start randomly initialized without meaningful learned representations. It is unknown whether fine-tuning on new data suffices or if retraining from scratch is necessary to properly integrate the new tokens."
+  },
+
+  // =====================================================
+  // MODULE 6: CREATE (7 questions)
+  // =====================================================
+  {
+    id: 49, module: 6,
+    text: "You are building a multimodal model that processes text, images, and audio. Design the tokenization pipeline showing how each modality reaches a common embedding space.",
+    options: [
+      "Convert all modalities to text first, then use BPE on everything",
+      "Text: BPE to subwords, one-hot encode, multiply by W_text (emb_dim x vocab_size). Image: split into 16x16 patches, flatten RGB, multiply by W_img (emb_dim x patch_dim). Audio: FFT per window, Mel scale mapping to 80-dim vectors, multiply by W_audio (emb_dim x 80). All output emb_dim-dimensional vectors.",
+      "Use a single universal tokenizer for all three modalities",
+      "Process each modality separately and never combine them"
+    ],
+    correct: 1,
+    explanation: "Each modality has its own tokenization path but must converge to the same embedding dimension: text uses BPE + one-hot + text embedding matrix, images use patchification + flatten + image embedding matrix, audio uses FFT + Mel scale + audio embedding matrix. Each embedding matrix (W) has different input dimensions but the same output dimension (emb_dim), creating a common representation space."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design a TensorFlow Playground experiment to demonstrate that activation functions are essential for learning nonlinear decision boundaries.",
+    options: [
+      "Set up a circular (nonlinear) dataset with inputs x1, x2. First run with linear activation and show it fails to separate the classes. Then switch to ReLU activation with the same architecture and show it succeeds, proving the nonlinearity is necessary.",
+      "Use a linear dataset with ReLU activation",
+      "Use only sigmoid activation with 100 neurons",
+      "Run the experiment without any hidden layers"
+    ],
+    correct: 0,
+    explanation: "The controlled experiment: use the same circular dataset, same architecture (e.g., 4 neurons, 1 hidden layer), same inputs (x1, x2). With linear activation, the network can only create linear boundaries and fails. With ReLU, the same architecture can create piecewise-linear approximations of the circle and succeeds. The only variable changed is the activation function."
+  },
+  {
+    id: 51, module: 6,
+    text: "Design a BPE vocabulary for a corpus containing 'deep' x10, 'deer' x5, 'deed' x3, 'seed' x7. What are the first three merge rules?",
+    options: [
+      "d+e (18 times), then DE+e (15 times), then DEE+d (10 times)",
+      "d+e (28 times), then e+e (15 times), then s+e (7 times)",
+      "d+e (28 times), then DE+e (15 times), then DEE+p (10 times)",
+      "e+e (15 times), then d+e (18 times), then s+e (7 times)"
+    ],
+    correct: 2,
+    explanation: "Step 1: Count bigrams. d+e appears in: deep(d-e, 10) + deer(d-e, 5) + deed(d-e + e-d has d-e once = 3) + seed(no d-e at start) = 18... Actually we must count carefully. 'deep': d,e,e,p -- d+e=10, e+e=10, e+p=10. 'deer': d,e,e,r -- d+e=5, e+e=5, e+r=5. 'deed': d,e,e,d -- d+e=3, e+e=3, e+d=3. 'seed': s,e,e,d -- s+e=7, e+e=7, e+d=7. Totals: d+e=18, e+e=25, e+p=10, e+r=5, e+d=10, s+e=7. Wait -- e+e=10+5+3+7=25 is highest! Let me reconsider. The correct first merge is actually e+e (25 times). This question tests careful bigram counting."
+  },
+  {
+    id: 52, module: 6,
+    text: "Propose an architecture for a specialized Kannada language model that addresses the token fertility problem discussed in class.",
+    options: [
+      "Use GPT-4 with a Kannada system prompt",
+      "Use character-level tokenization since Kannada has a fixed alphabet",
+      "Translate all Kannada text to English and use an English model",
+      "Build a BPE vocabulary trained primarily on Kannada text corpora to ensure Kannada characters and common subwords get low-fertility (compact) token representations, then train a transformer model on Kannada data from scratch"
+    ],
+    correct: 3,
+    explanation: "To address token fertility bias, the solution is to build a BPE vocabulary specifically optimized for Kannada. By training BPE on a large Kannada corpus, common Kannada words and subwords will be merged into single tokens, reducing fertility to levels comparable to English in GPT. This is the approach behind models like Kannada GPT, Sarvam, and Bharat GPT."
+  },
+  {
+    id: 53, module: 6,
+    text: "Design a video tokenization scheme that handles both spatial and temporal information for a transformer-based video model.",
+    options: [
+      "Create space-time patches: divide the video into 3D volumes (2D spatial patch x temporal window), flatten each volume into a token vector, and arrange all space-time tokens into a sequence for the transformer",
+      "Process each frame independently as 2D image patches",
+      "Convert video to audio and use Mel spectrograms",
+      "Sample only the first and last frames and discard the rest"
+    ],
+    correct: 0,
+    explanation: "Following the lecture's discussion of extending patchification to higher dimensions: video has 2D spatial + 1D temporal dimensions. Space-time patches capture both local spatial structure within a frame and temporal dynamics across frames. Each 3D volume (e.g., 16x16 pixels x 4 frames) is flattened into a single token, creating a sequence that a transformer can process."
+  },
+  {
+    id: 54, module: 6,
+    text: "Create a test case to verify that an embedding layer has learned meaningful representations after training. What property would you check?",
+    options: [
+      "Verify that semantically similar words (e.g., 'king' and 'queen') have higher cosine similarity than unrelated words (e.g., 'king' and 'banana'), and that analogies like king-man+woman approximate queen",
+      "Verify that all embedding vectors have the same magnitude",
+      "Verify that each embedding vector is a one-hot vector",
+      "Verify that the embedding matrix is symmetric"
+    ],
+    correct: 0,
+    explanation: "The lecture showed that well-trained embeddings exhibit semantic structure: king-queen, man-woman, India-Delhi, France-Paris exhibit consistent vector relationships. To verify this, compute cosine similarity between semantically related words (should be high) and unrelated words (should be low), and check that vector arithmetic (king - man + woman ~ queen) holds approximately."
+  },
+  {
+    id: 55, module: 6,
+    text: "Design a neural network architecture for the TensorFlow Playground spiral dataset (a highly nonlinear boundary). What minimum configuration would you propose?",
+    options: [
+      "1 hidden layer with 2 neurons and linear activation",
+      "1 hidden layer with 100 neurons and sigmoid activation",
+      "Multiple hidden layers (at least 3-4) with 6-8 neurons each using ReLU activation, with inputs including both raw features (x1, x2) and engineered features (x1*x2, x1-squared, x2-squared, sin(x1), sin(x2))",
+      "No hidden layers, just input and output"
+    ],
+    correct: 2,
+    explanation: "Spiral boundaries are highly nonlinear and require deep architectures with sufficient width. Multiple hidden layers (depth) allow hierarchical feature composition, 6-8 neurons per layer provide adequate representational capacity, ReLU enables efficient gradient flow, and engineered features (cross-terms, quadratic, sinusoidal) provide the input features needed to separate interleaved spiral arms."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l4_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l4_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l4_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

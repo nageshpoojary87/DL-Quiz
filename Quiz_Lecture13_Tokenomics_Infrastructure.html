@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 13 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 13 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Tokenomics, Infrastructure &amp; Sovereign AI &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "According to the lecture, how should teams submit their projects?",
+    options: [
+      "Each member submits individually with their own contribution",
+      "One group submission per team, with scope scaling by team size",
+      "Only the team leader submits on behalf of the group",
+      "Each member submits the full project independently for cross-validation"
+    ],
+    correct: 1,
+    explanation: "The professor stated that teams submit as a group, NOT individually. Larger teams (e.g., 5 people) are expected to have proportionally larger scope (5x individual project scope). Individual submissions for 140 projects would require ~70 hours of evaluation, which is not feasible."
+  },
+  {
+    id: 2, module: 1,
+    text: "What is the approximate cost of a single A100 GPU server mentioned in the lecture?",
+    options: [
+      "Around 1 crore rupees (approximately 100,000 euros)",
+      "Around 10 lakh rupees (approximately 10,000 euros)",
+      "Around 5 crore rupees (approximately 500,000 euros)",
+      "Around 50 lakh rupees (approximately 50,000 euros)"
+    ],
+    correct: 0,
+    explanation: "The lecture stated that a single A100 server costs approximately 1 crore rupees (~100,000 euros). This was contrasted with H100 clusters (64 GPUs + InfiniBand) costing 50-100 crore, illustrating the massive capital requirements for AI infrastructure."
+  },
+  {
+    id: 3, module: 1,
+    text: "What does A2A stand for in the context of multi-agent architectures?",
+    options: [
+      "Application-to-Application protocol for cloud services",
+      "API-to-API bridge for microservice orchestration",
+      "Agent-to-Agent protocol for inter-framework communication",
+      "Adapter-to-Adapter interface for model compatibility"
+    ],
+    correct: 2,
+    explanation: "A2A stands for Agent-to-Agent protocol. The lecture clarified that A2A is only needed when agents use different frameworks (e.g., LangGraph agent communicating with an OpenAI SDK agent). Agents within the same framework should use internal communication mechanisms."
+  },
+  {
+    id: 4, module: 1,
+    text: "What percentage split does the lecture describe for production AI agent architecture choices in industry (June 2026)?",
+    options: [
+      "80% custom harness, 20% frameworks like LangGraph",
+      "50% custom harness, 50% frameworks like LangGraph/LangSmith",
+      "30% custom harness, 70% frameworks like LangGraph",
+      "10% custom harness, 90% frameworks like LangGraph"
+    ],
+    correct: 1,
+    explanation: "The lecture described an approximately 50/50 split: about 50% of production developers write their own orchestration harness, and about 50% use frameworks like LangGraph and LangSmith. A valid hybrid approach uses a custom orchestrator at the top level with LangGraph locally within individual services."
+  },
+  {
+    id: 5, module: 1,
+    text: "What is the estimated cost to train a foundational AI model, as mentioned in the sovereign AI discussion?",
+    options: [
+      "Approximately 500 million dollars total",
+      "Approximately 5 billion dollars in compute alone",
+      "Approximately 500 billion dollars over a decade",
+      "Approximately 50 billion dollars estimated"
+    ],
+    correct: 3,
+    explanation: "The lecture estimated the cost to train a foundational model at approximately $50 billion. This staggering figure was cited to explain why India faces severe fiscal constraints in achieving sovereign AI, given that 25-30% of India's budget is borrowed money."
+  },
+  {
+    id: 6, module: 1,
+    text: "Which Anthropic model was mentioned as being banned from export by the US government?",
+    options: [
+      "Claude Opus 5 due to its coding capabilities",
+      "Anthropic's Titan model due to its size requirements",
+      "Claude Sonnet 4 due to its reasoning abilities",
+      "Anthropic's Mythos model due to national security concerns"
+    ],
+    correct: 3,
+    explanation: "The lecture discussed Anthropic's Mythos model, which claimed AGI-level capabilities. The US government banned its export due to national security concerns, as it reportedly could generate cyber attack tools from natural language specifications."
+  },
+  {
+    id: 7, module: 1,
+    text: "What year was the backpropagation algorithm developed, according to the AI history timeline?",
+    options: [
+      "1975, alongside the first personal computers",
+      "1986, enabling gradient flow through neural layers",
+      "1992, after the first commercial internet services",
+      "2001, coinciding with early GPU computing research"
+    ],
+    correct: 1,
+    explanation: "The lecture's AI history timeline placed the backpropagation algorithm in 1986. This was a critical breakthrough that allowed gradients to flow through layers, solving the training problem that had kept neural networks impractical during the 'AI Winter' of the 1960s-80s."
+  },
+  {
+    id: 8, module: 1,
+    text: "What is the approximate break-even period for on-premise GPU infrastructure mentioned in the lecture?",
+    options: [
+      "Around 24 months with steady utilization rates",
+      "Around 50 months based on typical cloud cost comparison",
+      "Around 36 months assuming full capacity deployment",
+      "Around 72 months factoring in maintenance overhead"
+    ],
+    correct: 1,
+    explanation: "The lecture calculated: on-premise setup at approximately 100,000 euros divided by 2,000 euros/month cloud cost equals about 50 months payback. Since GPUs last approximately 4 years (~48 months), on-premise is only marginally cost-effective for continuous heavy use."
+  },
+  {
+    id: 9, module: 1,
+    text: "What is a 'Golden Dataset' as defined in the lecture?",
+    options: [
+      "A curated collection of previously-failed prompts serving as a regression test suite",
+      "A large labeled dataset used for initial model pre-training",
+      "A benchmark dataset published by leading AI research labs",
+      "A dataset of high-quality examples for few-shot prompt engineering"
+    ],
+    correct: 0,
+    explanation: "The lecture defined a Golden Dataset as a curated collection of previously-failed prompts that serves as a permanent regression test suite. It grows monotonically (never shrinks) and is run against every new artifact version to detect regressions before deployment."
+  },
+  {
+    id: 10, module: 1,
+    text: "In what year were GPUs first shown to work for deep neural networks, according to the lecture's timeline?",
+    options: [
+      "2001, when NVIDIA released the GeForce 3 series",
+      "2010, coinciding with the growth of cloud computing",
+      "2006, adapting hardware originally designed for gaming ray tracing",
+      "2012, in the same year as AlexNet's breakthrough"
+    ],
+    correct: 2,
+    explanation: "The lecture's timeline placed GPUs being shown to work for DNNs in 2006. The key insight was that GPUs were originally designed for gaming ray tracing but their parallel architecture made them excellent for neural network computations. This predated AlexNet (2012) by six years."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Explain the difference between 'Token BURN' and 'Token USE' as described in the lecture's tokenomics framework.",
+    options: [
+      "Token burn refers to wasted API calls, while token use refers to cached responses that reduce costs",
+      "Token burn is spending tokens in production pipelines requiring continuous LLM calls, while token use is spending tokens to produce deterministic software that runs without further tokens",
+      "Token burn means exceeding rate limits on API providers, while token use means staying within allocated quotas",
+      "Token burn refers to training costs of foundation models, while token use refers to inference-time computation"
+    ],
+    correct: 1,
+    explanation: "The professor's key insight distinguished Token USE (high value: tokens spent in agentic coding that produce deterministic software running forever with zero additional tokens) from Token BURN (low value: tokens spent in production pipelines where every user request requires more LLM calls, creating continuous linear cost scaling)."
+  },
+  {
+    id: 12, module: 2,
+    text: "Why does the lecture recommend writing the first draft of system prompts yourself rather than asking an LLM?",
+    options: [
+      "Because LLMs generate system prompts that are too long and consume excessive context window space",
+      "Because LLMs cannot understand the syntax required for valid system prompts",
+      "Because the system prompt encodes your domain expertise and business logic, and outsourcing it means outsourcing your competitive advantage",
+      "Because system prompts must be written in a specific programming language that LLMs do not support"
+    ],
+    correct: 2,
+    explanation: "The lecture stated: 'The system prompt IS the product. It encodes your domain expertise, your edge cases, your business logic. Outsourcing this to AI means outsourcing your competitive advantage.' You should write the first draft yourself, then iterate with the LLM to refine language and edge cases."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does 'progressive disclosure' mean in the context of managing LLM context windows?",
+    options: [
+      "Loading only relevant context sections on demand rather than everything upfront, since context windows are finite and expensive",
+      "Gradually revealing AI capabilities to users over multiple sessions to avoid overwhelming them",
+      "Progressively increasing the context window size as the conversation becomes more complex",
+      "Disclosing to users that they are interacting with an AI system before the conversation begins"
+    ],
+    correct: 0,
+    explanation: "Progressive disclosure means selectively loading only relevant context rather than loading everything upfront. Examples include hierarchical CLAUDE.md files, SpecKit for hierarchical specs, and MCP tools that expose only relevant tools per conversation. This strategy conserves the finite and expensive context window."
+  },
+  {
+    id: 14, module: 2,
+    text: "What does the lecture mean by saying AI has become a 'systems problem' rather than a 'model problem'?",
+    options: [
+      "AI models now require specialized operating systems to run efficiently at scale",
+      "Foundation models are commoditized and competitive, so the differentiating value lies in application engineering: orchestration, evaluation, tooling, and deployment",
+      "Systems engineers have replaced machine learning researchers as the primary workforce in AI",
+      "AI model architectures have become too complex for individual researchers to understand"
+    ],
+    correct: 1,
+    explanation: "The lecture explained that foundation models (GPT, Claude, Gemini) are all competitive and essentially commoditized. The value has shifted to the application layer: orchestration, evaluation, tooling, and deployment. This is why the course focuses on agents, MCP, and evals rather than model architecture research."
+  },
+  {
+    id: 15, module: 2,
+    text: "Explain why the professor argues that SLMs occupy an 'awkward middle ground' in the agentic spectrum.",
+    options: [
+      "SLMs are too expensive for small companies but too weak for large enterprises to justify licensing",
+      "SLMs require the same training data as frontier models but produce significantly lower quality outputs",
+      "SLMs lack the hardware optimization needed for edge deployment but are too small for cloud infrastructure",
+      "If a task can be solved by an SLM in an agentic flow, it can likely be solved by deterministic code; high-agency tasks still require frontier models"
+    ],
+    correct: 3,
+    explanation: "The professor's thesis was: 'If a task is solvable by an SLM in an agentic flow, it can likely be solved by deterministic software WITHOUT any LLM.' Low-agency tasks should use deterministic code (cheaper, faster), and high-agency tasks need frontier models (GPT-5, Claude Opus). SLMs sit awkwardly between these two, rarely being the optimal choice."
+  },
+  {
+    id: 16, module: 2,
+    text: "What is the 'air-gap problem' discussed in the context of sovereign AI?",
+    options: [
+      "The latency gap between cloud-hosted models and real-time application requirements",
+      "Defense and sensitive applications need AI in environments with no external network access, but frontier capabilities currently require cloud APIs",
+      "The performance gap between open-source models and proprietary closed-source alternatives",
+      "The physical gap between data centers needed to ensure redundancy in disaster recovery"
+    ],
+    correct: 1,
+    explanation: "For defense and sensitive applications, AI must work in air-gapped environments with NO external network access. This means cloud APIs cannot be used, requiring on-premise models. The dilemma is that frontier capabilities currently require cloud access, creating a security vs. capability tradeoff."
+  },
+  {
+    id: 17, module: 2,
+    text: "Why does the lecture describe the environmental cost chain of token usage as an important consideration?",
+    options: [
+      "Because token usage directly generates toxic electronic waste from GPU hardware that is difficult to recycle",
+      "Because token usage requires rare earth minerals for GPU manufacturing, depleting natural resources globally",
+      "Because token usage increases network bandwidth consumption, which leads to more undersea cable installations",
+      "Because token usage drives GPU compute, which requires electricity from power plants, producing CO2 that affects climate, monsoons, agriculture, and food prices"
+    ],
+    correct: 3,
+    explanation: "The lecture outlined the environmental cost chain: Token usage leads to GPU compute, which requires electricity from power plants, which produces CO2, which affects climate and monsoon patterns, which impacts agriculture, which raises food prices. This chain illustrates why 'token burn efficiency' is an important metric, though no good measurement exists yet."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does 'Chinchilla scaling laws' refer to in the history of AI?",
+    options: [
+      "A mathematical law governing the minimum number of parameters needed for a model to be commercially viable",
+      "A hardware scaling rule predicting GPU performance improvements over successive chip generations",
+      "A pricing model that determines the cost-per-token based on model size and training data volume",
+      "The insight that with sufficient compute and data, models develop emergent abilities not explicitly trained for"
+    ],
+    correct: 3,
+    explanation: "The Chinchilla scaling laws revealed that with sufficient compute and data, models develop emergent abilities -- capabilities not explicitly trained for. For example, training on next-token prediction can lead to emergent translation, summarization, reasoning, and coding abilities."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is a 'forward-deployed engineer' as discussed in the lecture?",
+    options: [
+      "An engineer deeply embedded at a client organization who builds custom AI solutions with domain expertise",
+      "An engineer who specializes in deploying AI models to edge devices and forward-positioned servers",
+      "An engineer who works on the forward pass optimization of neural network inference pipelines",
+      "An engineer stationed at cloud provider data centers to manage on-premise GPU deployments"
+    ],
+    correct: 0,
+    explanation: "Forward-deployed engineers are deeply embedded in client organizations for AI integration. They live at the client site, understand the client's domain deeply (finance, healthcare, manufacturing), and build custom AI solutions. The lecture described this as one of the most valuable emerging roles in AI because AI value comes from domain-specific application."
+  },
+  {
+    id: 20, module: 2,
+    text: "Explain the paradigm shift from ANI (Artificial Narrow Intelligence) to Foundation Models described in the lecture.",
+    options: [
+      "ANI models required less data but more hand-tuning, while foundation models need massive data but no human oversight",
+      "ANI was focused on academic research, while foundation models are exclusively for commercial applications",
+      "ANI required one specialized model per task trained from scratch, while foundation models handle many tasks via prompting after a single pre-training phase",
+      "ANI used supervised learning exclusively, while foundation models rely entirely on unsupervised reinforcement learning"
+    ],
+    correct: 2,
+    explanation: "Before foundation models (ANI era), each task needed its own specialized model: YOLO for detection, ResNet for classification, BERT for NLP. Foundation models changed this: one model, pre-trained once, handles many tasks via prompting or fine-tuning. Building an application went from months of training to hours of prompting."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A startup uses an LLM to generate personalized marketing emails for each customer in real-time. Using the tokenomics framework, classify this as token burn or token use.",
+    options: [
+      "Token use, because the emails create lasting customer relationships that generate future revenue",
+      "Token use, because marketing emails are deterministic templates with variable insertion",
+      "Token burn, because every email requires a new LLM call and tokens scale linearly with the customer base",
+      "Neither burn nor use, because marketing is outside the scope of the tokenomics framework"
+    ],
+    correct: 2,
+    explanation: "This is token BURN: every customer email requires a fresh LLM call, and costs scale linearly with the number of customers. The lecture's strategy recommends using tokens to produce deterministic software (e.g., a template engine or code that generates emails) rather than calling the LLM repeatedly for each user."
+  },
+  {
+    id: 22, module: 3,
+    text: "A team has one agent built with LangGraph and another built with the OpenAI SDK. They need these agents to communicate. What protocol should they use?",
+    options: [
+      "LangGraph's internal messaging system extended to the OpenAI agent",
+      "A custom REST API wrapper around both agents' native interfaces",
+      "OpenAI's function calling interface adapted for cross-framework use",
+      "A2A protocol, since the agents use different frameworks requiring inter-framework communication"
+    ],
+    correct: 3,
+    explanation: "The lecture was explicit: A2A protocol is needed ONLY when agents use different frameworks. A LangGraph agent communicating with an OpenAI SDK agent is exactly this scenario. Agents within the same framework (e.g., LangGraph to LangGraph) should use internal communication mechanisms."
+  },
+  {
+    id: 23, module: 3,
+    text: "A company is deciding between buying on-premise GPUs and using cloud computing. They run ML workloads 8 hours per week. Apply the lecture's economics framework to advise them.",
+    options: [
+      "Buy on-premise because it provides better long-term value regardless of utilization",
+      "Use cloud computing since the 50-month break-even only works for continuous heavy use, and 8 hours/week is far below that threshold",
+      "Buy on-premise because cloud costs are unpredictable and could spike unexpectedly",
+      "Split the workload half on-premise and half on cloud for balanced cost optimization"
+    ],
+    correct: 1,
+    explanation: "The lecture calculated ~50 months break-even for on-premise at continuous use. At 8 hours/week, the GPU would be idle ~95% of the time. Cloud pay-per-use ($3-4/hour per GPU) would cost far less. On-premise only makes sense for continuous heavy use or compliance-heavy industries (finance, defense, telecom)."
+  },
+  {
+    id: 24, module: 3,
+    text: "An engineer uses Claude to write a data validation library that runs in production without any LLM calls. Apply the tokenomics framework to classify the value of tokens spent.",
+    options: [
+      "Low value, because the tokens were spent on a task that could be done manually",
+      "Medium value, because the library still needs periodic LLM-powered updates",
+      "No value, because data validation is too simple to warrant LLM assistance",
+      "High value token USE, because a one-time token cost produced deterministic software that runs forever with zero additional tokens"
+    ],
+    correct: 3,
+    explanation: "This is the ideal 'Token USE' pattern from the lecture: tokens spent in agentic coding produce deterministic software as output. The data validation library runs forever with zero additional token cost. The lecture specifically used 'using Claude to write a parser that runs forever' as the canonical example of high-value token usage."
+  },
+  {
+    id: 25, module: 3,
+    text: "A defense contractor needs to deploy an AI system for classified document analysis. Apply the lecture's infrastructure guidance. What deployment model is required?",
+    options: [
+      "On-premise GPU infrastructure in an air-gapped environment with no external network access",
+      "Public cloud with end-to-end encryption and government compliance certifications",
+      "Hybrid cloud with sensitive data processed locally and non-sensitive tasks offloaded to the cloud",
+      "GCP private cloud where Google manages hardware installed on the contractor's premises"
+    ],
+    correct: 0,
+    explanation: "The lecture identified defense as one of the compliance-heavy industries where on-premise investment IS justified. For classified workloads, the system must work in air-gapped environments with NO external network access. Cloud APIs cannot be used, requiring on-premise models despite the high capital cost."
+  },
+  {
+    id: 26, module: 3,
+    text: "A developer wants to write a system prompt for a novel medical triage chatbot. Apply the lecture's prompt engineering best practices. What should they do first?",
+    options: [
+      "Ask Claude to generate the system prompt since medical knowledge is well-represented in training data",
+      "Copy a system prompt template from an existing medical chatbot repository online",
+      "Search for academic papers on medical AI and compile findings into a system prompt",
+      "Write the first draft themselves encoding their domain expertise, then iterate with the LLM to refine edge cases"
+    ],
+    correct: 3,
+    explanation: "The lecture's best practices state: write the first draft yourself, then iterate with the LLM. For real-world unique products (like a novel medical triage bot), you MUST craft your own system prompt because the LLM hasn't seen your specific domain requirements. The system prompt encodes your business logic and competitive advantage."
+  },
+  {
+    id: 27, module: 3,
+    text: "An evaluator discovers that a new version of their AI agent fails on a prompt that previously worked. Apply the Golden Dataset workflow. What should happen?",
+    options: [
+      "Roll back to the previous version and abandon the new changes entirely",
+      "Remove the failing prompt from the golden dataset since it is now outdated",
+      "Deploy the new version anyway since one failing prompt is statistically insignificant",
+      "Deployment should be blocked because a regression was detected; the issue must be fixed and the entire golden dataset re-run before deploying"
+    ],
+    correct: 3,
+    explanation: "The lecture's Golden Dataset workflow states: run all golden dataset prompts on every new artifact version, compare outputs against expected behavior, and any regression blocks deployment until fixed. The golden dataset grows monotonically (never shrink it), so removing prompts is not an option."
+  },
+  {
+    id: 28, module: 3,
+    text: "A small Indian MSME wants to use cloud GPU services but lacks technical expertise. Apply the GCP deployment models discussed in the lecture. What option fits best?",
+    options: [
+      "Direct GCP public cloud subscription managed entirely by the MSME's internal team",
+      "On-premise installation with GCP hardware to maintain full operational control",
+      "A GCP reseller who provides expertise along with cloud services at a reasonable margin",
+      "Building their own private data center with co-location facilities"
+    ],
+    correct: 2,
+    explanation: "The lecture described the GCP Reseller Model as ideal for MSMEs: certified resellers sell cloud services to small/medium businesses that don't know how to use cloud. The reseller provides technical expertise along with the services. This is a lucrative business model with 30-40% margins for the reseller."
+  },
+  {
+    id: 29, module: 3,
+    text: "A team is building a context-heavy agentic AI system with a large specification document. Apply the progressive disclosure strategy from the lecture. How should they organize the spec?",
+    options: [
+      "Use hierarchical markdown with a main spec file referencing sub-files, and use grep-based selective loading to load only relevant sections",
+      "Keep everything in one large file and load it entirely at the start of each agent session",
+      "Split the spec into individual sentences stored in a vector database for semantic retrieval",
+      "Compress the spec using summarization models before loading into the context window"
+    ],
+    correct: 0,
+    explanation: "The lecture recommended hierarchical organization: a main spec.md (overview + references) with sub-files per feature or phase (e.g., phase1-order-agent.md, phase2-inventory-agent.md). The agent loads only the relevant section based on the current task using grep-based selective loading, conserving the finite context window."
+  },
+  {
+    id: 30, module: 3,
+    text: "A company wants to build a simple data format converter using an agentic SLM pipeline. Apply the professor's SLM thesis. What is the better approach?",
+    options: [
+      "Deploy a fine-tuned 7B parameter SLM optimized for format conversion tasks",
+      "Use a frontier model API for maximum accuracy on the conversion task",
+      "Write deterministic code since format conversion is a low-agency task solvable without any LLM",
+      "Run the SLM on CPU with caching to minimize infrastructure costs"
+    ],
+    correct: 2,
+    explanation: "The professor's key thesis states: 'If a task is solvable by an SLM in an agentic flow, it can likely be solved by deterministic software WITHOUT any LLM.' Format conversion is a low-agency task. Deterministic code is cheaper, faster, and more predictable. Don't build complex agentic systems around SLMs for tasks that code can handle."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare the 'token burn' pattern of a real-time chatbot with the 'token use' pattern of using an LLM for agentic coding. What is the fundamental economic difference?",
+    options: [
+      "Chatbots have linear cost scaling because every interaction needs fresh tokens, while agentic coding has a one-time cost producing reusable deterministic software",
+      "Chatbots require more expensive frontier models while agentic coding can use cheaper SLMs for equivalent results",
+      "Chatbots process simpler prompts requiring fewer tokens, while agentic coding uses complex multi-turn prompts consuming significantly more",
+      "Chatbots generate revenue directly from users, while agentic coding produces internal tools with no direct monetary return"
+    ],
+    correct: 0,
+    explanation: "The fundamental economic difference is scaling behavior: a chatbot (token burn) requires LLM calls for EVERY user request, meaning costs scale linearly with usage. Agentic coding (token use) incurs a one-time token cost to produce deterministic software that then runs forever with zero additional tokens. The lecture's strategy: use tokens to develop code, not to serve users directly."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze why the lecture presents India's L1 (lowest bidder) tender system as a cybersecurity vulnerability.",
+    options: [
+      "The lowest bidder wins government contracts, leading to poor security implementations where cost-cutting compromises protection",
+      "The L1 system excludes international firms that have stronger cybersecurity expertise and certifications",
+      "The L1 system requires all bids to be submitted electronically, creating attack surfaces during the procurement process",
+      "The L1 system mandates open-source solutions which lack the security features of proprietary enterprise software"
+    ],
+    correct: 0,
+    explanation: "The lecture identified India's L1 tender system as a vulnerability because the lowest bidder wins government contracts. This incentivizes cost-cutting, which directly compromises security implementations. Quality cybersecurity is expensive; the cheapest vendor is unlikely to deliver robust security, leaving government systems vulnerable."
+  },
+  {
+    id: 33, module: 4,
+    text: "Examine the relationship between the Chinchilla scaling laws and the emergence of foundation models. How are they connected?",
+    options: [
+      "Chinchilla scaling laws proved that smaller models are more cost-effective, directly causing the shift away from large foundation models",
+      "Chinchilla scaling laws established pricing formulas that made foundation model APIs commercially viable for the first time",
+      "Chinchilla scaling laws showed that sufficient compute and data produce emergent abilities, which explained why single large models could replace many specialized ones",
+      "Chinchilla scaling laws demonstrated that model architecture matters more than scale, pushing research toward transformer improvements"
+    ],
+    correct: 2,
+    explanation: "The Chinchilla scaling laws revealed that with sufficient compute and data, models develop emergent abilities not explicitly trained for (e.g., translation, reasoning, coding from next-token prediction). This explained the paradigm shift: one large foundation model could handle tasks that previously required many specialized models, because scale itself produces new capabilities."
+  },
+  {
+    id: 34, module: 4,
+    text: "Compare the reasons for on-premise GPU deployment in finance versus defense industries as discussed in the lecture.",
+    options: [
+      "Finance requires on-premise for regulatory data residency compliance, while defense requires it for classified workloads in air-gapped environments",
+      "Finance needs faster inference speed, while defense needs larger model capacity for complex reasoning",
+      "Finance uses on-premise for cost savings on high-volume transactions, while defense uses it to avoid cloud provider lock-in",
+      "Finance and defense have identical requirements centered around intellectual property protection"
+    ],
+    correct: 0,
+    explanation: "The lecture distinguished the motivations: finance needs on-premise for regulatory data residency (compliance laws require data to stay within jurisdiction), while defense needs on-premise for classified workloads that must operate in air-gapped environments with NO external network access. Both justify the high capital cost, but for fundamentally different reasons."
+  },
+  {
+    id: 35, module: 4,
+    text: "Analyze how the 'democratization of cyber threats' through frontier AI parallels the democratization of photo manipulation discussed in the lecture.",
+    options: [
+      "Both cases involve AI replacing expensive enterprise software with free consumer-grade alternatives",
+      "Both lowered the skill barrier dramatically: photo morphing once needed Photoshop expertise while cyber attacks once needed deep technical knowledge, but AI makes both accessible to anyone",
+      "Both examples show how AI improves productivity for legitimate professional use cases across different industries",
+      "Both cases demonstrate that AI tools are inherently dual-use but can be fully controlled through proper content filtering"
+    ],
+    correct: 1,
+    explanation: "The lecture drew a direct parallel: photo morphing previously required Photoshop expertise (high barrier), but now anyone can create deepfakes. Similarly, cyber attacks previously required sophisticated hacking skills (high barrier), but frontier AI can generate exploit code from natural language specifications (low barrier). Both represent a democratization of capability that creates security risks."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze the hidden costs of on-premise GPU infrastructure beyond the hardware purchase. What categories does the lecture identify?",
+    options: [
+      "Software licensing, employee training, and ongoing vendor support contracts for GPU management",
+      "Cloud migration costs, legacy system integration, and compliance certification expenses",
+      "Data center space, cooling (HVAC), structural reinforcement, spring dampeners, continuous electricity, 24/7 maintenance staff, and InfiniBand networking",
+      "GPU depreciation, insurance premiums, and technology refresh cycles every eighteen months"
+    ],
+    correct: 2,
+    explanation: "The lecture listed seven hidden cost categories: (1) Space/rent for data center floor, (2) Cooling/HVAC since GPUs generate enormous heat, (3) Structural reinforcement because servers are heavy, (4) Spring dampeners for vibration control, (5) Continuous 24/7 electricity, (6) 24/7 maintenance staff, and (7) InfiniBand networking backbone (~5-10 crore). These costs often exceed the hardware cost itself."
+  },
+  {
+    id: 37, module: 4,
+    text: "Compare the custom harness approach versus the framework approach (LangGraph) for building AI agents. What trade-offs does the lecture identify?",
+    options: [
+      "Custom harnesses are cheaper to build but frameworks provide better model performance and accuracy",
+      "Custom harnesses provide deeper learning and industry-valued internals understanding, while frameworks offer faster development with pre-built components and community support",
+      "Custom harnesses are only viable for large enterprises, while frameworks are designed exclusively for startups",
+      "Custom harnesses require specialized hardware, while frameworks are optimized to run on standard cloud instances"
+    ],
+    correct: 1,
+    explanation: "The lecture identified a key trade-off: custom harnesses require more effort but provide deeper understanding of internals, which industry values highly for career growth. Frameworks like LangGraph offer faster development with pre-built components. The professor recommended writing your own harness for learning. A valid hybrid uses a custom orchestrator at the top level with LangGraph locally within services."
+  },
+  {
+    id: 38, module: 4,
+    text: "Examine why the lecture argues that India's private sector will not fund sovereign AI development. What is the underlying constraint?",
+    options: [
+      "Private sector investment requires near-term profit and clear ROI, but training a foundational model costs ~$50 billion with uncertain commercial returns",
+      "Indian private companies lack the engineering talent needed to compete with US and Chinese AI labs",
+      "Indian regulations prevent private companies from developing AI models that could be used for defense",
+      "Indian private companies prefer to license existing frontier models rather than invest in R&D"
+    ],
+    correct: 0,
+    explanation: "The lecture explained that India's private sector won't fund sovereign AI because there's no immediate profit or clear ROI. Training a foundational model costs approximately $50 billion, and the commercial returns are uncertain and long-term. This means the government must fund it, but India's fiscal reality (25-30% of budget is borrowed money) makes this extremely challenging."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A company claims their SLM-based agentic pipeline is more cost-effective than using frontier model APIs. Evaluate this claim using the professor's SLM thesis.",
+    options: [
+      "The claim is valid because SLMs always cost less per token than frontier models in production",
+      "The claim is valid because SLMs can run on consumer-grade hardware without cloud dependency",
+      "The claim is questionable: if the tasks are low-agency enough for an SLM, deterministic code would be even cheaper; if tasks need high agency, the SLM will underperform and require costly retries",
+      "The claim is invalid because SLMs lack the training data needed for enterprise applications"
+    ],
+    correct: 2,
+    explanation: "The professor's thesis challenges SLM economics at both ends: low-agency tasks solvable by SLMs can usually be solved by deterministic code (zero token cost), and high-agency tasks genuinely requiring LLMs need frontier models for adequate quality. SLMs sit in an awkward middle ground where complexity costs often outweigh savings. The lecture also noted no production-grade pipelines successfully running on open-source models even at 70B parameters."
+  },
+  {
+    id: 40, module: 5,
+    text: "Evaluate the professor's recommendation to 'write your own harness' for AI agent development against the argument that frameworks reduce time-to-market.",
+    options: [
+      "The professor is wrong because framework adoption is the industry standard and custom harnesses are obsolete",
+      "Both positions have merit: frameworks accelerate development, but custom harness experience builds deeper understanding that industry values; the optimal path may be a hybrid approach",
+      "The professor is right because frameworks are inherently unreliable and poorly maintained",
+      "The time-to-market argument is irrelevant because AI agents are still in early research phases"
+    ],
+    correct: 1,
+    explanation: "The lecture acknowledged both sides: ~50% of production developers use frameworks, ~50% write custom harnesses. The professor recommended custom harnesses for learning and career growth because industry values developers who understand internals deeply. However, a valid hybrid exists: custom orchestrator at top level + LangGraph locally within services. The evaluation is context-dependent."
+  },
+  {
+    id: 41, module: 5,
+    text: "A government proposes regulating AI API providers like telecom companies with spectrum allocation. Evaluate this proposal using the lecture's discussion.",
+    options: [
+      "This is a reasonable approach because AI API costs may eventually become commoditized utilities like telecom rates, and regulation could ensure fair access and pricing",
+      "This is impractical because AI APIs are fundamentally different from telecom services in their delivery model",
+      "This would destroy innovation because telecom-style regulation always stifles competition and technological progress",
+      "This only works if the government also controls the underlying GPU hardware supply chain"
+    ],
+    correct: 0,
+    explanation: "The lecture discussed regulating AI API providers like telecom (spectrum allocation model) as a proposed solution for sovereign AI challenges. The reasoning is that AI API costs may eventually become commoditized utilities, similar to how telecom rates became accessible. Regulation could ensure fair access for developing nations while building indigenous capabilities."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate whether the US export ban on frontier AI models strengthens or weakens global AI security, based on the lecture's analysis.",
+    options: [
+      "It strengthens security by keeping dangerous capabilities away from potential adversaries permanently",
+      "It weakens security by driving adversarial nations to develop independent capabilities without safety guardrails",
+      "It has no meaningful impact because frontier capabilities can be replicated from published research papers",
+      "The ban creates a paradox: it addresses immediate proliferation risk but drives the need for sovereign AI development, which could lead to less-controlled capabilities emerging elsewhere"
+    ],
+    correct: 3,
+    explanation: "The lecture presented this as a complex situation: the export ban addresses immediate national security risks (preventing democratized cyber attack tools), but it also drives the need for countries like India to develop sovereign AI capabilities independently. This could lead to less-controlled frontier capabilities emerging globally, potentially with weaker safety measures than the banned models."
+  },
+  {
+    id: 43, module: 5,
+    text: "A team argues that running SLMs on CPUs using caching and DLM is a viable cost-reduction strategy. Evaluate this using the professor's perspective.",
+    options: [
+      "This is the optimal approach for companies that want to avoid cloud vendor lock-in and maintain data sovereignty",
+      "This is a strong strategy because CPU infrastructure costs a fraction of GPU infrastructure",
+      "The professor thinks it is better to just pay for frontier model API calls, since API costs are dropping rapidly and the SLM approach adds complexity without sufficient benefit",
+      "This approach is ideal for latency-sensitive applications where local inference eliminates network round trips"
+    ],
+    correct: 2,
+    explanation: "The professor's perspective was clear: running SLMs on CPUs via caching and DLM to reduce costs is adding complexity for marginal gain. Frontier model API costs are dropping rapidly, making the simpler approach of paying for API calls increasingly attractive. The added complexity of managing SLM infrastructure rarely justifies the savings."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate the claim that 'every LLM call should have an evaluator' from a practical engineering standpoint.",
+    options: [
+      "This is overly strict because many LLM calls produce simple outputs that do not need quality evaluation",
+      "This is a sound engineering principle because LLM outputs are non-deterministic, and evaluators serve as the extension of unit tests into the probabilistic LLM world, preventing regressions",
+      "This is impractical because building evaluators doubles the development time for every feature",
+      "This only applies to customer-facing LLM calls, not internal development or tooling usage"
+    ],
+    correct: 1,
+    explanation: "The lecture was emphatic: every LLM call should have an evaluator, no exceptions. This principle treats evaluators as the extension of unit tests into the LLM world. Since LLM outputs are non-deterministic, evaluators combined with golden datasets provide the regression testing framework necessary to maintain production quality. Domain expertise is crucial for building good evaluators."
+  },
+  {
+    id: 45, module: 5,
+    text: "Evaluate whether India can realistically achieve sovereign AI given the constraints discussed in the lecture.",
+    options: [
+      "Yes, India has sufficient talent and private sector investment to achieve sovereign AI within five years",
+      "India faces severe constraints: ~$50B training cost, 25-30% borrowed budget, private sector unwillingness, and limited frontier researchers, making quick achievement unrealistic without global cooperation",
+      "No, sovereign AI is only achievable by countries with semiconductor manufacturing capabilities",
+      "Yes, India's open-source developer community can replicate frontier capabilities through collaborative development"
+    ],
+    correct: 1,
+    explanation: "The lecture outlined severe constraints: training cost ~$50B, India's fiscal reality (25-30% budget borrowed), private sector won't fund (no immediate ROI), limited frontier-level researchers, and government resource limitations. The proposed path forward involves regulation of AI APIs, gradual capacity building through education, and global cooperation, but quick achievement is unrealistic."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a token-efficient architecture for a customer support system using the lecture's tokenomics principles. How would you minimize token burn?",
+    options: [
+      "Use agentic coding to produce deterministic handling for common queries, cache LLM results in a database for retrieval, and reserve live LLM calls only for truly novel complex cases",
+      "Replace the entire system with a rule-based decision tree that handles all customer interactions without AI",
+      "Use the cheapest available LLM provider and batch all customer queries into fewer API calls",
+      "Deploy an on-premise SLM to eliminate API costs entirely and process all queries locally"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's tokenomics strategy: (1) Use frontier models + agentic coding to produce deterministic software that handles common patterns (token USE), (2) Cache LLM results in databases for retrieval (store results for reuse), (3) Minimize LLM calls in the UX/UI pipeline (avoid token BURN), (4) Reserve live LLM calls only for novel cases. This architecture converts ongoing token burn into one-time token use wherever possible."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a multi-agent system for an Indian government ministry that handles citizen queries across multiple languages. Apply the lecture's framework selection and A2A guidance.",
+    options: [
+      "Build all agents in a single framework to avoid the complexity of A2A protocol entirely",
+      "Use separate frameworks per language with A2A connecting everything for maximum flexibility",
+      "Deploy one monolithic frontier model agent that handles all languages and queries in a single context",
+      "Use a custom harness as the top-level orchestrator with LangGraph locally for specialized sub-agents; apply A2A only if integrating with external ministry systems using different frameworks"
+    ],
+    correct: 3,
+    explanation: "Applying the lecture's guidance: (1) The hybrid approach (custom orchestrator + LangGraph locally) matches the professor's recommendation and the ~50/50 industry split. (2) A2A is only needed when different frameworks must communicate, so apply it only at external integration points. (3) A monolithic approach would have poor response time (sequential processing). This design balances control, learning value, and practical framework use."
+  },
+  {
+    id: 48, module: 6,
+    text: "Propose an evaluation strategy for an AI agent using the lecture's golden dataset and evaluator principles. What components would you build?",
+    options: [
+      "An automated evaluator for every LLM call, a monotonically growing golden dataset of past failures, regression testing on every new version, and domain-expert-curated test dimensions",
+      "A single end-to-end accuracy metric computed monthly from a random sample of production queries",
+      "A manual review process where domain experts check every LLM output before it reaches users",
+      "A/B testing between the new and old model versions using live production traffic split equally"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's evaluation principles: (1) Every LLM call needs an evaluator (no exceptions), (2) Golden dataset grows monotonically from previously-failed prompts, (3) Run the entire golden dataset on every new artifact version to detect regressions, (4) Domain expertise is crucial for building evaluators and sampling user dimensions. This creates the 'extended unit testing' framework for LLM applications."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design an AI infrastructure strategy for a mid-size Indian fintech company processing sensitive financial data. Apply the lecture's deployment model guidance.",
+    options: [
+      "Use public cloud exclusively with standard encryption to minimize upfront capital expenditure",
+      "Build a full on-premise data center with 64 H100 GPUs and InfiniBand networking",
+      "Use GCP private cloud (Google-managed hardware on company premises) for compliance with data residency requirements while avoiding full on-premise operational burden",
+      "Partner with a co-location facility and share GPU resources with other fintech companies"
+    ],
+    correct: 2,
+    explanation: "Applying the lecture's deployment models: (1) Finance is a compliance-heavy industry requiring data residency, ruling out standard public cloud. (2) Full on-premise (50-100 crore for H100 cluster + hidden costs) is excessive for a mid-size company. (3) GCP's private cloud model (Google-managed hardware on premises) provides compliance-grade data residency while offloading operational burden to Google. This balances regulatory compliance with cost efficiency."
+  },
+  {
+    id: 50, module: 6,
+    text: "Synthesize the lecture's insights to propose a national AI strategy for India addressing sovereign AI, infrastructure, and talent development.",
+    options: [
+      "Focus exclusively on building one frontier model to match US capabilities within three years",
+      "Abandon sovereign AI ambitions and license frontier models from US companies at negotiated government rates",
+      "Prioritize hardware manufacturing by building semiconductor fabrication plants before investing in AI research",
+      "Regulate AI APIs like telecom, build gradual capacity through education and research, invest in green data centers, establish GCP-style partnerships, and pursue global cooperation for capability building"
+    ],
+    correct: 3,
+    explanation: "Synthesizing the lecture's multiple threads: (1) Regulate AI API providers like telecom for fair access (spectrum allocation model), (2) Build capacity gradually through education and research (human capital), (3) Leverage green data centers and co-location facilities for infrastructure, (4) Use GCP partnership models (public, private, reseller) to bootstrap capability, (5) Pursue global cooperation since $50B training cost exceeds India's fiscal capacity alone. This addresses the identified constraints while building toward long-term sovereign capability."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l13_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l13_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l13_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

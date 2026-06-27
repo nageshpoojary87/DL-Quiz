@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture Quiz Index</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  font-size: 2rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.header .subtitle {
+  color: var(--accent-light);
+  font-size: 0.95rem;
+  margin-top: 8px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+.quiz-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.quiz-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108,60,225,0.2);
+}
+
+.quiz-number {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.quiz-info h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.quiz-info .topic {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.quiz-info .questions {
+  color: var(--accent-light);
+  font-size: 0.8rem;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.other-quizzes {
+  margin-top: 40px;
+}
+
+.other-quizzes .quiz-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.other-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.25s ease;
+}
+
+.other-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-light);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.15);
+}
+
+.other-card h3 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.other-card .topic {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 500px) {
+  .quiz-grid {
+    grid-template-columns: 1fr;
+  }
+  .header h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture Quizzes</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">13 Lecture Quizzes &bull; 660+ Questions</div>
+</div>
+
+<div class="container">
+  <div class="section-title">Lecture Quizzes</div>
+  <div class="quiz-grid">
+
+    <a class="quiz-card" href="Quiz_Lecture01_AI_Foundations.html">
+      <div class="quiz-number">1</div>
+      <div class="quiz-info">
+        <h3>AI Foundations</h3>
+        <div class="topic">AI Foundations, I/O Framework &amp; Agentic AI</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture02_Predictive_vs_Generative_AI.html">
+      <div class="quiz-number">2</div>
+      <div class="quiz-info">
+        <h3>Predictive vs Generative AI</h3>
+        <div class="topic">Predictive vs Generative AI, Autoregressive Generation &amp; Foundation Models</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture03_SDD_Agentic_AI.html">
+      <div class="quiz-number">3</div>
+      <div class="quiz-info">
+        <h3>SDD &amp; Agentic AI</h3>
+        <div class="topic">Specification-Driven Development, Agentic AI &amp; Claude Code</div>
+        <div class="questions">55 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture04_Tokenization_Embeddings_NNs.html">
+      <div class="quiz-number">4</div>
+      <div class="quiz-info">
+        <h3>Tokenization &amp; Embeddings</h3>
+        <div class="topic">Tokenization, Embeddings &amp; Neural Networks</div>
+        <div class="questions">55 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture05_Training_Gradient_Descent.html">
+      <div class="quiz-number">5</div>
+      <div class="quiz-info">
+        <h3>Training &amp; Gradient Descent</h3>
+        <div class="topic">Training Neural Networks &amp; Gradient Descent</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture06_Transformer_Architecture.html">
+      <div class="quiz-number">6</div>
+      <div class="quiz-info">
+        <h3>Transformer Architecture</h3>
+        <div class="topic">The Transformer Architecture &mdash; Self-Attention &amp; GPT</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture07_Full_Transformer_Training_Inference.html">
+      <div class="quiz-number">7</div>
+      <div class="quiz-info">
+        <h3>Full Transformer Pipeline</h3>
+        <div class="topic">Full Transformer Architecture, Training &amp; Inference</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture08_RLHF_RAG_Context_Engineering.html">
+      <div class="quiz-number">8</div>
+      <div class="quiz-info">
+        <h3>RLHF &amp; RAG</h3>
+        <div class="topic">Post-Training (RLHF) &amp; Context Engineering (RAG)</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture09_Agentic_AI_Patterns.html">
+      <div class="quiz-number">9</div>
+      <div class="quiz-info">
+        <h3>Agentic AI Patterns</h3>
+        <div class="topic">Agentic AI &mdash; Patterns &amp; Architecture</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture10_MCP_A2A_Implementation.html">
+      <div class="quiz-number">10</div>
+      <div class="quiz-info">
+        <h3>MCP &amp; A2A Protocol</h3>
+        <div class="topic">MCP, A2A Protocol &amp; Agentic Implementation</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture11_Exam_Review_Concepts.html">
+      <div class="quiz-number">11</div>
+      <div class="quiz-info">
+        <h3>Exam Review Concepts</h3>
+        <div class="topic">Exam Review &amp; Core Deep Learning Concepts</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture12_LLM_Evaluation.html">
+      <div class="quiz-number">12</div>
+      <div class="quiz-info">
+        <h3>LLM Evaluation</h3>
+        <div class="topic">LLM Application Evaluation (Evals)</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+    <a class="quiz-card" href="Quiz_Lecture13_Tokenomics_Infrastructure.html">
+      <div class="quiz-number">13</div>
+      <div class="quiz-info">
+        <h3>Tokenomics &amp; Infrastructure</h3>
+        <div class="topic">Tokenomics, Infrastructure &amp; Sovereign AI</div>
+        <div class="questions">50 Questions</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="other-quizzes">
+    <div class="section-title">Comprehensive Quizzes</div>
+    <div class="quiz-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+      <a class="other-card" href="Exam_Quiz.html">
+        <h3>Exam Quiz</h3>
+        <div class="topic">General exam preparation quiz</div>
+      </a>
+      <a class="other-card" href="Exam_Quiz_Comprehensive.html">
+        <h3>Comprehensive Exam Quiz</h3>
+        <div class="topic">Full comprehensive exam preparation</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

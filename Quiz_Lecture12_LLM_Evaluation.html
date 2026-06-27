@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 12 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 12 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">LLM Application Evaluation (Evals) &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "What does the 'A' in the AMI loop stand for in the LLM evaluation framework presented in the lecture?",
+    options: [
+      "Automate -- automating evaluation pipelines",
+      "Audit -- auditing deployed model performance",
+      "Analyse -- reading traces and naming failure modes",
+      "Annotate -- labeling data for supervised fine-tuning"
+    ],
+    correct: 2,
+    explanation: "The AMI loop stands for Analyse-Measure-Improve. The Analyse phase involves reading traces manually, naming failure modes, and building a failure taxonomy. This is the foundational step from which all measurement and improvement decisions follow."
+  },
+  {
+    id: 2, module: 1,
+    text: "What date was the US AI export ban announced, as discussed in the lecture?",
+    options: [
+      "June 10, 2026, at 3:00 PM ET",
+      "June 14, 2026, at 9:00 AM ET",
+      "June 11, 2026, at 12:00 PM ET",
+      "June 12, 2026, at 5:21 PM ET"
+    ],
+    correct: 3,
+    explanation: "The professor discussed breaking news: the US government announced an export ban on frontier AI models on June 12, 2026, at 5:21 PM ET. This was discussed in the context of India needing to develop indigenous foundational model capabilities."
+  },
+  {
+    id: 3, module: 1,
+    text: "According to the lecture, what are the three gulfs in the mental model for understanding why LLM evaluation is hard?",
+    options: [
+      "Gulf of Training, Gulf of Inference, Gulf of Deployment",
+      "Gulf of Accuracy, Gulf of Precision, Gulf of Recall",
+      "Gulf of Data, Gulf of Compute, Gulf of Latency",
+      "Gulf of Comprehension, Gulf of Specification, Gulf of Generalization"
+    ],
+    correct: 3,
+    explanation: "The Three Gulfs mental model, attributed to Prof. Shreya Shankar (Stanford/Princeton), identifies: Gulf of Comprehension (developer cannot read every trace), Gulf of Specification (prompts are inherently ambiguous), and Gulf of Generalization (works on dev examples but fails on production inputs)."
+  },
+  {
+    id: 4, module: 1,
+    text: "In the lecture's failure taxonomy for the AI Barista application, what was the 'Unjustified Discount' failure mode?",
+    options: [
+      "The system failed to apply any discount codes at checkout",
+      "Expired promotional codes were accepted by the billing agent",
+      "The discount calculation logic produced arithmetic errors",
+      "A 10% discount was given to everyone because the system had no loyalty verification"
+    ],
+    correct: 3,
+    explanation: "The Unjustified Discount was a systemic failure where a 10% discount was given to every customer. The root cause was that the system prompt said 'offer 10% to loyal customers' but had no mechanism to verify loyalty status. The fix involved rewriting the billing agent prompt and adding a loyalty check tool."
+  },
+  {
+    id: 5, module: 1,
+    text: "What is a 'trace' in the context of LangSmith observability, as defined in the lecture?",
+    options: [
+      "The complete record of one user request as a tree of spans from input to final output",
+      "A log file recording all API errors during a session",
+      "A debugging breakpoint inserted into the agent code",
+      "A performance benchmark score for the deployed model"
+    ],
+    correct: 0,
+    explanation: "In LangSmith, a trace is the complete record of one user request, structured as a tree of spans from input to final output. Each trace contains nested spans representing individual units of work: LLM calls, tool calls, and routing decisions. A 'run' is synonymous with a trace in LangSmith."
+  },
+  {
+    id: 6, module: 1,
+    text: "What formula does the lecture give for prioritizing which failure modes to fix first?",
+    options: [
+      "Priority = Precision multiplied by Recall",
+      "Priority = Frequency multiplied by Impact",
+      "Priority = Latency divided by Throughput",
+      "Priority = Severity multiplied by Probability of Detection"
+    ],
+    correct: 1,
+    explanation: "The lecture states that Priority = Frequency x Impact. High frequency combined with high impact means fix first, while low frequency combined with low impact goes to the backlog. This simple formula helps teams triage which failure modes to address in the Improve phase."
+  },
+  {
+    id: 7, module: 1,
+    text: "What social science metric does the lecture reference for validating whether a failure taxonomy is well-defined?",
+    options: [
+      "Pearson's correlation coefficient for taxonomy consistency",
+      "Cronbach's alpha for taxonomy internal reliability",
+      "Fisher's exact test for category significance",
+      "Cohen's Kappa for measuring inter-rater agreement"
+    ],
+    correct: 3,
+    explanation: "Cohen's Kappa is a metric from social science for measuring inter-rater agreement. Multiple people independently classify the same traces. High Kappa means the taxonomy is well-defined and consistent; low Kappa means definitions need refinement."
+  },
+  {
+    id: 8, module: 1,
+    text: "According to the lecture, what is 'benchmaxing'?",
+    options: [
+      "Achieving maximum performance on production workloads",
+      "Setting the highest possible temperature parameter during inference",
+      "Using multiple benchmarks simultaneously to get comprehensive evaluation",
+      "Training on leaked or contaminated benchmark data to inflate scores without genuine capability improvement"
+    ],
+    correct: 3,
+    explanation: "Benchmaxing is the industry-controversial practice of training on leaked or contaminated benchmark data to inflate scores without genuine capability improvement. This makes benchmark scores meaningless if training data includes benchmark questions. The lecture warns against relying solely on benchmarks."
+  },
+  {
+    id: 9, module: 1,
+    text: "What book did the professor recommend for understanding HPC aspects relevant to AI development in India?",
+    options: [
+      "Deep Learning by Ian Goodfellow, Yoshua Bengio, and Aaron Courville",
+      "Programming Massively Parallel Processors for GPU architecture",
+      "Artificial Intelligence: A Modern Approach by Stuart Russell",
+      "Pattern Recognition and Machine Learning by Christopher Bishop"
+    ],
+    correct: 1,
+    explanation: "In the context of the US AI export ban and India's need for indigenous AI capabilities, the professor recommended 'Programming Massively Parallel Processors' for understanding HPC and GPU architecture aspects. He emphasized that understanding GPU architecture is essential for the next phase of AI development."
+  },
+  {
+    id: 10, module: 1,
+    text: "What are the three checkpoints for evaluating tool calls, as described in the lecture?",
+    options: [
+      "Latency, throughput, and error rate of each tool invocation",
+      "Selection of the correct tool, correctness of arguments, and interpretation of results",
+      "Authentication, authorization, and rate limiting of tool access",
+      "Input validation, output formatting, and state persistence of tools"
+    ],
+    correct: 1,
+    explanation: "The lecture describes three checkpoints for tool call evaluation: (1) Selection -- did the LLM pick the right tool? (2) Arguments -- were the parameters passed correctly? (3) Interpretation -- did the LLM correctly understand and use the tool's returned results? Each checkpoint can be evaluated independently."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why does the lecture say LLM evaluation is fundamentally harder than traditional software testing?",
+    options: [
+      "Because LLMs are non-deterministic, fail silently without exceptions, produce subjective outputs, and have many moving parts",
+      "Because LLMs require more compute resources than traditional software systems",
+      "Because LLMs cannot be deployed in production environments easily",
+      "Because LLMs require specialized hardware that is difficult to procure"
+    ],
+    correct: 0,
+    explanation: "The lecture identifies four challenges making LLM evaluation fundamentally hard: non-determinism (same input produces different outputs), subjective quality (no clear pass/fail), silent failure (no exceptions or stack traces -- the model is confidently wrong), and many moving parts (multiple LLM calls, tools, prompts, MCP servers). Traditional software has deterministic outputs, binary correctness, and exceptions."
+  },
+  {
+    id: 12, module: 2,
+    text: "Explain what the Gulf of Specification means in the Three Gulfs model.",
+    options: [
+      "Natural language prompts are inherently ambiguous, so the developer's intent cannot be precisely conveyed to the LLM pipeline",
+      "The specification documents are incomplete because of poor project management practices",
+      "The LLM cannot generate code that matches the architectural specification document",
+      "Hardware specifications are insufficient to run large language models at scale"
+    ],
+    correct: 0,
+    explanation: "The Gulf of Specification exists because natural language prompts are inherently ambiguous -- unlike programming languages that force specificity, prompts do not. For example, 'make it professional' means different things to different people. The solution is iterative prompt refinement through failure analysis, not trying to write the perfect prompt upfront."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does the lecture mean by 'open coding' in the context of failure analysis?",
+    options: [
+      "Manually reading 20-50 traces with free-form note-taking, inventing your own vocabulary for what went wrong",
+      "Writing open-source evaluator code and sharing it with the community",
+      "Using an open-ended LLM prompt to automatically classify all system failures",
+      "Opening the source code of the LLM to inspect internal weight patterns"
+    ],
+    correct: 0,
+    explanation: "Open coding, borrowed from social science research methodology, means manually reading 20-50 traces with free-form note-taking. You invent your own vocabulary at this stage -- no structure is required. The goal is to identify patterns in what went wrong and what was unexpected. This feeds into axial coding, where notes are merged into named categories."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why does even temperature=0 not guarantee deterministic LLM outputs, according to the lecture?",
+    options: [
+      "Because temperature=0 is not a valid parameter setting for most LLM APIs",
+      "Because GPU parallel floating-point operations are non-associative in IEEE 754, and thread scheduling varies between runs",
+      "Because the model weights are randomly re-initialized before each inference call",
+      "Because network latency introduces random noise into the token probabilities"
+    ],
+    correct: 1,
+    explanation: "The lecture explains that even with temperature=0, outputs can vary because GPU parallel floating-point addition is non-associative in IEEE 754: (a+b)+c does not equal a+(b+c). Thread scheduling on GPUs varies between runs, so operations execute in different orders. Additionally, different PyTorch versions, CUDA versions, and GPU architectures produce different results."
+  },
+  {
+    id: 15, module: 2,
+    text: "What is the difference between systemic and sporadic failures in the lecture's failure classification?",
+    options: [
+      "Systemic failures occur only in testing while sporadic failures occur only in production",
+      "Systemic failures have high frequency with a single root cause, while sporadic failures are input-dependent edge cases",
+      "Systemic failures affect the entire system while sporadic failures affect individual components",
+      "Systemic failures are caused by hardware while sporadic failures are caused by software"
+    ],
+    correct: 1,
+    explanation: "Systemic failures have high frequency and typically a single root cause -- one fix resolves many failures (e.g., fixing one prompt line). Sporadic failures are input-dependent and represent edge cases, requiring case-by-case handling or guardrails. This distinction determines the fix strategy: systemic failures give high ROI per fix, sporadic ones need different approaches."
+  },
+  {
+    id: 16, module: 2,
+    text: "Explain why the lecture describes LLM-as-Judge as 'asking yourself to grade your own homework.'",
+    options: [
+      "Because using another LLM to evaluate output quality introduces its own biases and non-determinism, so it cannot be fully trusted without human calibration",
+      "Because the judge LLM uses the same training data as the system being evaluated",
+      "Because the LLM-as-Judge always gives passing grades to avoid negative feedback",
+      "Because the judge LLM and the system LLM share the same API endpoint"
+    ],
+    correct: 0,
+    explanation: "The lecture highlights that LLM-as-Judge uses another LLM to evaluate output quality, but this judge is subject to its own biases and non-determinism. You cannot fully trust automated judgment without human calibration. The metaphor 'grading your own homework' captures the circular problem: an LLM evaluating LLM output may share the same blind spots."
+  },
+  {
+    id: 17, module: 2,
+    text: "What does the 'Cheapest Oracle Wins' principle mean in the context of building evaluators?",
+    options: [
+      "Always choose the LLM provider with the lowest token pricing",
+      "Hire the least expensive human annotators to reduce evaluation costs",
+      "Use the simplest and least expensive evaluation method that works: code checks before LLM-as-Judge before human review",
+      "Deploy the smallest possible model to minimize GPU compute costs"
+    ],
+    correct: 2,
+    explanation: "The Cheapest Oracle Wins principle means using the simplest, least expensive evaluation method that can detect a given failure mode. The hierarchy is: (1) Code/assert checks (free, instant), (2) Code + reference data lookup (low cost, fast), (3) LLM-as-Judge (medium cost, seconds), (4) Human review (highest cost, hours/days). Only escalate when simpler methods cannot express the judgment needed."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does the lecture mean by saying the AMI loop 'never stops'?",
+    options: [
+      "The evaluation software runs continuously without any maintenance windows",
+      "The loop runs faster than real-time so it cannot be interrupted",
+      "Each improvement may introduce new failure modes, requiring continuous re-analysis in a perpetual cycle",
+      "The development team must work in continuous shifts without breaks"
+    ],
+    correct: 2,
+    explanation: "The AMI loop never stops because each improvement (fixing a prompt, changing a tool, modifying architecture) may introduce new failure modes that did not exist before. After deploying a fix, the Analyse phase begins again on new production traces. This is a continuous quality improvement process, not a one-time testing phase."
+  },
+  {
+    id: 19, module: 2,
+    text: "What does axial coding accomplish in the failure analysis process?",
+    options: [
+      "It automatically generates evaluation code from failure descriptions",
+      "It merges free-form notes from open coding into named categories, each with a name, definition, and frequency count",
+      "It rotates the analysis perspective by 90 degrees to find hidden patterns",
+      "It assigns numerical severity scores to each individual failure instance"
+    ],
+    correct: 1,
+    explanation: "Axial coding is the step after open coding where you merge your free-form notes into structured, named categories. Each failure mode gets: a short memorable name, a one-line definition, and a count (frequency). This creates the failure taxonomy that drives all subsequent measurement and improvement decisions."
+  },
+  {
+    id: 20, module: 2,
+    text: "Why does the lecture say 'taxonomy is THE deliverable' of the analysis phase?",
+    options: [
+      "Because everything downstream -- evaluators, fixes, priorities, golden datasets -- depends on having well-defined, named failure modes",
+      "Because taxonomies are required by regulatory compliance for AI systems",
+      "Because the taxonomy document is submitted as the final course assignment",
+      "Because machine learning models require taxonomic labels for supervised training"
+    ],
+    correct: 0,
+    explanation: "The taxonomy is the central deliverable because all downstream work depends on it: evaluators are built per failure mode, fixes target specific named failures, priorities are calculated from failure frequencies and impacts, and golden datasets capture examples of each failure type. Without a clear taxonomy, measurement and improvement become unfocused and ad hoc."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "You discover that your LLM-powered travel agent always recommends the most expensive hotels regardless of user budget. Using the failure classification from the lecture, what type of failure is this?",
+    options: [
+      "A systemic failure because it has high frequency and likely a single root cause in the system prompt or ranking logic",
+      "A design limitation that cannot be classified as a failure mode",
+      "A sporadic failure because it only affects high-budget travelers",
+      "A generalization failure unrelated to the failure taxonomy"
+    ],
+    correct: 0,
+    explanation: "This is a systemic failure: it occurs consistently (high frequency) across all users and likely has a single root cause -- the system prompt may instruct the agent to prioritize premium options, or the ranking logic may sort by price descending. One fix (updating the prompt to respect budget constraints) would resolve many failures at once."
+  },
+  {
+    id: 22, module: 3,
+    text: "Your AI chatbot works perfectly during internal testing but fails frequently with real users in production. Which gulf from the Three Gulfs model best describes this problem?",
+    options: [
+      "Gulf of Comprehension, because the team cannot read the production traces",
+      "Gulf of Specification, because the prompts are poorly written",
+      "Gulf of Validation, because the test suite is too small",
+      "Gulf of Generalization, because the system works on development examples but fails on new, unseen production inputs"
+    ],
+    correct: 3,
+    explanation: "The Gulf of Generalization exists precisely between the LLM pipeline and real users/data. The system works on development examples but fails on new, unseen user inputs in production due to distribution shift, edge cases, and input diversity that testing could not anticipate. The solution is diverse golden datasets and continuous monitoring."
+  },
+  {
+    id: 23, module: 3,
+    text: "You are building an evaluator for an LLM that generates SQL queries. The evaluator should check if the generated query returns the same result as a reference query. Applying the 'Cheapest Oracle Wins' principle, what evaluator type should you use?",
+    options: [
+      "LLM-as-Judge to semantically compare the two SQL queries",
+      "Code check that executes both queries and compares the result sets directly",
+      "Human expert review of every generated SQL query",
+      "A separate fine-tuned model trained specifically on SQL evaluation"
+    ],
+    correct: 1,
+    explanation: "Applying the Cheapest Oracle Wins principle: if you can compare result sets programmatically by executing both queries, a code check is the cheapest and fastest option (free, instant). There is no need for an LLM-as-Judge or human review when a deterministic code comparison can definitively answer whether the outputs match."
+  },
+  {
+    id: 24, module: 3,
+    text: "Your team has identified 8 failure modes through open and axial coding. Three have high frequency and high impact, two have high frequency but low impact, and three have low frequency and low impact. Apply the priority formula to decide the fix order.",
+    options: [
+      "Fix all eight failure modes simultaneously to maximize coverage",
+      "Fix the two high-frequency low-impact modes first since they affect many users",
+      "Fix the three low-frequency low-impact ones first since they are easiest",
+      "Fix the three high-frequency high-impact modes first, then the high-frequency low-impact ones, and backlog the low-frequency low-impact ones"
+    ],
+    correct: 3,
+    explanation: "Applying Priority = Frequency x Impact: high frequency multiplied by high impact yields the highest priority -- fix these three first. High frequency multiplied by low impact yields medium priority -- fix these second. Low frequency multiplied by low impact yields the lowest priority -- backlog these. This maximizes the quality improvement per engineering effort invested."
+  },
+  {
+    id: 25, module: 3,
+    text: "After fixing the Unjustified Discount failure in the Barista app, you deploy the fix. Applying the regression prevention process from the lecture, what must you do next?",
+    options: [
+      "Move on to fixing the next failure mode immediately",
+      "Wait for user complaints before validating the fix",
+      "Delete the old test cases since they are no longer relevant",
+      "Re-run the entire golden dataset, verify the discount fix works, confirm no new failures were introduced, and add the fixed case permanently"
+    ],
+    correct: 3,
+    explanation: "The lecture's regression prevention process requires four steps after every fix: (1) Re-run the entire golden dataset, (2) Verify the specific failure is resolved, (3) Verify NO new failures were introduced, (4) Add the fixed case to the golden dataset permanently. This ensures fixes do not create new problems."
+  },
+  {
+    id: 26, module: 3,
+    text: "A customer support LLM sometimes provides overly empathetic responses that sound insincere. Apply the evaluator design principles from the lecture. What type of evaluator should you build for this?",
+    options: [
+      "LLM-as-Judge, because judging tone sincerity is subjective and cannot be expressed as a code check",
+      "A code check that counts the number of empathetic phrases used",
+      "A regex-based evaluator that filters certain emotional words",
+      "No evaluator is needed since tone is a matter of personal preference"
+    ],
+    correct: 0,
+    explanation: "Applying the Cheapest Oracle Wins hierarchy: judging whether empathy sounds sincere requires subjective judgment that code cannot express. A code check counting phrases would miss context and nuance. LLM-as-Judge is appropriate here because the evaluation requires understanding tone, context, and appropriateness -- exactly the kind of somewhat-objective judgment it handles well."
+  },
+  {
+    id: 27, module: 3,
+    text: "You are setting up CI/CD for an LLM application. A developer pushes a prompt change. Applying the CI/CD/CT framework from the lecture, what should happen automatically?",
+    options: [
+      "Code changes trigger evaluator runs on the golden dataset; if all evaluators pass, the change is deployed automatically",
+      "The change is deployed directly to production without any automated checks",
+      "The change is held indefinitely until a human reviewer approves every trace",
+      "Only unit tests for non-LLM code components are executed automatically"
+    ],
+    correct: 0,
+    explanation: "Applying the CI/CD/CT framework: CI (Continuous Integration) means code changes trigger evaluator runs against the golden dataset. CD (Continuous Deployment) means if all evaluators pass, deploy automatically. CT (Continuous Testing) means monitoring production traces and detecting new failure modes post-deployment. The golden dataset acts as the automated quality gate."
+  },
+  {
+    id: 28, module: 3,
+    text: "An LLM agent correctly selects the 'check_inventory' tool but passes the item name as 'latte' instead of 'cafe_latte' (the correct database key). Which tool call evaluation checkpoint has failed?",
+    options: [
+      "The arguments checkpoint, because the parameters passed to the tool were incorrect",
+      "The interpretation checkpoint, because the result was misunderstood",
+      "The selection checkpoint, because the wrong tool was chosen",
+      "All three checkpoints have failed simultaneously in this scenario"
+    ],
+    correct: 0,
+    explanation: "The three checkpoints for tool call evaluation are: selection, arguments, and interpretation. In this case, the selection was correct (check_inventory was the right tool), but the arguments checkpoint failed because 'latte' was passed instead of 'cafe_latte'. The interpretation checkpoint was not reached since the tool returned wrong results due to the bad argument."
+  },
+  {
+    id: 29, module: 3,
+    text: "You have 10,000 production traces per day from your LLM application. Applying the Gulf of Comprehension solution from the lecture, how should you approach analysis?",
+    options: [
+      "Use observability tools like LangSmith for systematic sampling, and manually review a representative subset of 20-50 traces",
+      "Read all 10,000 traces manually every day to ensure complete coverage",
+      "Ignore production traces and only test with synthetic examples",
+      "Hire enough analysts so each person reads exactly 100 traces daily"
+    ],
+    correct: 0,
+    explanation: "The Gulf of Comprehension acknowledges that a developer cannot manually read every trace in production. The lecture's solution is to use observability tools (LangSmith, Phoenix) for systematic sampling and then manually read 20-50 traces for open coding. This balances thoroughness with practicality, using tooling to identify interesting traces to review."
+  },
+  {
+    id: 30, module: 3,
+    text: "Your LLM application has a billing agent that occasionally charges customers twice for the same item. Apply the evaluator mapping approach from the lecture. What evaluator type should you use?",
+    options: [
+      "Code check that asserts each item appears exactly once in the final bill",
+      "LLM-as-Judge to assess whether the billing looks reasonable",
+      "Human review of every billing transaction for duplicate charges",
+      "A fine-tuned classification model trained on billing anomalies"
+    ],
+    correct: 0,
+    explanation: "Applying the Cheapest Oracle Wins principle and the Barista case study: checking for duplicate billing is a deterministic check that code can handle perfectly. An assert statement verifying each item appears exactly once in the bill is free, instant, and definitive. No LLM-as-Judge or human review is needed for this binary, objective check."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare systemic and sporadic failures in terms of their fix strategies. Why does the lecture treat them differently?",
+    options: [
+      "Systemic failures require more expensive fixes, while sporadic failures are cheap to resolve",
+      "Systemic failures can be resolved with a single targeted fix that addresses many instances, while sporadic failures require case-by-case guardrails because they lack a common root cause",
+      "Sporadic failures are always more severe than systemic failures in impact",
+      "The distinction only matters for academic analysis, not practical engineering"
+    ],
+    correct: 1,
+    explanation: "Systemic failures have a single root cause (e.g., a bad prompt instruction) and high frequency, so one fix resolves many failures -- high ROI. Sporadic failures are input-dependent edge cases without a common root cause, requiring individual guardrails or case-by-case handling. The lecture treats them differently because the engineering approach, cost, and expected impact differ fundamentally."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between the Three Gulfs and the three phases of the AMI loop. How do they connect?",
+    options: [
+      "Each gulf maps exactly to one phase: Comprehension to Analyse, Specification to Measure, Generalization to Improve",
+      "The Three Gulfs replace the AMI loop in advanced evaluation scenarios",
+      "The Three Gulfs explain WHY evaluation is hard, while the AMI loop provides the HOW -- the systematic process to bridge all three gulfs iteratively",
+      "The AMI loop was developed first and the Three Gulfs were derived from it"
+    ],
+    correct: 2,
+    explanation: "The Three Gulfs (Comprehension, Specification, Generalization) diagnose WHY LLM evaluation is fundamentally difficult -- they frame the problem. The AMI loop (Analyse, Measure, Improve) provides the systematic process for HOW to address these challenges iteratively. The Analyse phase addresses Comprehension, the Measure phase tackles Specification, and the Improve phase addresses Generalization through golden datasets."
+  },
+  {
+    id: 33, module: 4,
+    text: "Analyze why the lecture positions open coding before axial coding rather than starting with predefined categories.",
+    options: [
+      "Open coding is faster to execute so it saves time in the pipeline",
+      "Open coding produces more detailed documentation for regulatory compliance",
+      "Starting with predefined categories biases the analysis; open coding ensures failures are discovered from actual data rather than assumed, preventing blind spots from preconceptions",
+      "Axial coding requires software tools that need time to configure"
+    ],
+    correct: 2,
+    explanation: "The lecture borrows this methodology from social science for a reason: starting with predefined categories forces the analyst to see only what they expect. Open coding (free-form notes, inventing vocabulary) ensures failure modes are discovered from actual trace data. This bottom-up approach prevents blind spots from preconceptions and allows truly novel failure modes to surface before being organized via axial coding."
+  },
+  {
+    id: 34, module: 4,
+    text: "Examine the relationship between the Barista case study's 'Dropped Constraint' failure and the state schema design. What does this reveal about multi-agent architectures?",
+    options: [
+      "Multi-agent architectures are inherently unreliable and should be avoided",
+      "The Dropped Constraint failure was caused by the LLM hallucinating quantities",
+      "Data loss can occur at agent transition boundaries when the shared state schema does not preserve all necessary fields, revealing that state management is a critical design concern",
+      "Agent-to-agent communication always preserves data fidelity automatically"
+    ],
+    correct: 2,
+    explanation: "The Dropped Constraint failure ('2 lattes' became 1 billed) occurred because the LangGraph state schema did not preserve quantity through transitions between agents. This reveals that in multi-agent architectures, the shared state schema is a critical design concern -- data can silently disappear at agent boundaries if the schema is not carefully designed to carry all necessary fields."
+  },
+  {
+    id: 35, module: 4,
+    text: "Compare LLM-as-Judge evaluation with code-based evaluation along the dimensions of cost, speed, and reliability discussed in the lecture.",
+    options: [
+      "LLM-as-Judge is cheaper, faster, and more reliable than code-based evaluation in all cases",
+      "Code-based evaluation is free and instant but limited to objective checks; LLM-as-Judge handles subjective judgments but costs tokens, takes seconds, and introduces its own non-determinism",
+      "Both methods have identical cost, speed, and reliability characteristics",
+      "Code-based evaluation is slower because it must compile and execute test suites"
+    ],
+    correct: 1,
+    explanation: "The lecture's Cheapest Oracle Wins hierarchy makes the tradeoffs explicit: Code checks are free and instant but can only express objective, deterministic checks (e.g., discount > 0?). LLM-as-Judge costs tokens, takes seconds, and introduces its own biases and non-determinism, but it can handle subjective quality judgments that code cannot express. The key is using each method where it is most appropriate."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze why the lecture places human review at the bottom of the evaluator hierarchy rather than at the top, despite humans being the 'ground truth' evaluators.",
+    options: [
+      "Human review is at the bottom because humans are less accurate than automated methods",
+      "Human review is the most expensive and slowest option; it serves as the final arbiter and calibration source, but using it for every evaluation is impractical at production scale",
+      "Human review is placed last because it is only needed for regulatory compliance",
+      "Humans are biased, so the lecture recommends avoiding human review entirely"
+    ],
+    correct: 1,
+    explanation: "Human review is the ground truth and final arbiter, but it is the most expensive (labor cost) and slowest (hours to days). At production scale with thousands of daily traces, human review of everything is impractical. The lecture's hierarchy uses humans for calibration (validating LLM-as-Judge with Cohen's Kappa) and for subjective judgments that no automated method can handle, not as the default evaluator."
+  },
+  {
+    id: 37, module: 4,
+    text: "Analyze the 'Silent Default' failure in the Barista case study. Why does the lecture classify it differently from other failures?",
+    options: [
+      "It is classified as a critical security vulnerability requiring immediate patching",
+      "It is classified as sporadic and possibly a design decision rather than a clear bug, because assuming default size and milk may be acceptable user experience",
+      "It is classified as the highest priority failure because it affects all users",
+      "It is classified as a training data problem requiring model retraining"
+    ],
+    correct: 1,
+    explanation: "The Silent Default failure (size/milk assumed without asking) is classified as sporadic/design because it is not clearly a bug -- it may be an acceptable UX decision. Some customers prefer speed (quick defaults) over being asked every time. This nuance reveals that not all failure modes are clear-cut defects; some require product judgment about acceptable tradeoffs."
+  },
+  {
+    id: 38, module: 4,
+    text: "Examine the four challenges of LLM evaluation and explain which one is most unique to LLMs compared to traditional software.",
+    options: [
+      "Many moving parts, because traditional software never has multiple interacting components",
+      "Subjective quality, because traditional software never has quality metrics",
+      "Silent failure, because traditional software always crashes visibly with exceptions and stack traces when something goes wrong, while LLMs are confidently wrong with no error signals",
+      "Non-determinism, because traditional software always produces identical outputs"
+    ],
+    correct: 2,
+    explanation: "While non-determinism and subjective quality also challenge LLMs, silent failure is the most uniquely problematic. Traditional software throws exceptions and stack traces when things go wrong -- you know something broke. LLMs produce confident, fluent, wrong answers with no error signals. The model does not know it is wrong, and the output looks perfectly formatted. This makes failures invisible unless you specifically look for them with evaluators."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A team claims their LLM application is 'fully evaluated' because it scores 95% on MMLU. Using the lecture's arguments about benchmarks and benchmaxing, critique this claim.",
+    options: [
+      "The claim is valid because MMLU is the industry-standard comprehensive benchmark",
+      "The claim is valid as long as the MMLU score is above 90 percent",
+      "The claim needs to be verified by running additional standard benchmarks",
+      "The claim is questionable: MMLU scores may be inflated by benchmaxing, and benchmark performance does not guarantee the system works on the team's specific use case with their data"
+    ],
+    correct: 3,
+    explanation: "The lecture warns against relying solely on benchmarks for two reasons: (1) benchmaxing can inflate scores through training on leaked benchmark data, making them meaningless, and (2) even legitimate high benchmark scores do not guarantee the system works on YOUR specific use case with YOUR data. The lecture's framework insists on evaluating with domain-specific failure taxonomies and golden datasets, not just generic benchmarks."
+  },
+  {
+    id: 40, module: 5,
+    text: "A startup proposes using LLM-as-Judge for 100% of their evaluation pipeline with no human oversight. Evaluate this approach using the lecture's principles.",
+    options: [
+      "This is efficient and cost-effective for a resource-constrained startup",
+      "This is the recommended approach for production-scale evaluation systems",
+      "This is acceptable if they use a different LLM provider for the judge",
+      "This is risky: the lecture warns that LLM-as-Judge is 'grading your own homework' and requires human calibration to validate, so removing human oversight eliminates the ground truth needed to trust the judge"
+    ],
+    correct: 3,
+    explanation: "The lecture explicitly warns against full automation of evaluation. LLM-as-Judge is subject to its own biases and non-determinism. Without human calibration (using Cohen's Kappa to measure agreement), there is no way to know if the judge is actually correct. The lecture states that humans remain essential -- removing human oversight means there is no ground truth to validate the automated judgments."
+  },
+  {
+    id: 41, module: 5,
+    text: "A developer argues that since their LLM application uses temperature=0, they do not need to worry about non-determinism in evaluation. Justify why this reasoning is flawed.",
+    options: [
+      "Temperature=0 eliminates sampling randomness but GPU-level floating-point non-associativity and thread scheduling still cause variation across runs",
+      "Temperature=0 is not supported by most modern LLM APIs and will cause errors",
+      "Temperature=0 makes the model produce lower-quality outputs that are harder to evaluate",
+      "Temperature=0 only affects the final token selection, not the internal model computation"
+    ],
+    correct: 0,
+    explanation: "The lecture is explicit: even with temperature=0, non-determinism persists due to hardware-level causes. IEEE 754 floating-point addition is non-associative ((a+b)+c is not equal to a+(b+c)), and GPU thread scheduling varies between runs, changing the order of parallel operations. Different PyTorch versions, CUDA versions, and GPU architectures also produce different results. Evaluation must account for this inherent variability."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate whether the Barista case study's 'Unverified Modifier' failure (oat milk stock never checked) should be considered a bug in the LLM or a gap in the system architecture.",
+    options: [
+      "It is purely an LLM hallucination problem that requires better prompt engineering",
+      "It is a training data problem that requires fine-tuning the model",
+      "It is an architectural gap: modifier types were not in the inventory database, so even a perfect LLM could not check what the system does not track -- the fix requires updating the DB schema and inventory agent",
+      "It is a user interface issue that should be resolved by limiting menu options"
+    ],
+    correct: 2,
+    explanation: "The lecture classifies this as a systemic failure with a scope gap. The LLM is not at fault -- modifier types (oat milk, almond milk) were simply not present in the inventory database. Even a perfect LLM cannot check stock for items the system does not track. The fix requires updating the database schema to include modifiers and updating the inventory agent to query them. This illustrates that many 'LLM failures' are actually architectural gaps."
+  },
+  {
+    id: 43, module: 5,
+    text: "A team spent three weeks building a comprehensive evaluation framework before deploying their LLM application. They have zero production data. Critique their approach using the AMI loop principles.",
+    options: [
+      "This is the ideal approach -- thorough evaluation before deployment prevents all production failures",
+      "Three weeks is too short -- they should spend at least six weeks on evaluation",
+      "This approach is flawed: the AMI loop requires production traces for the Analyse phase; without real user data, the team is guessing at failure modes rather than discovering them from actual usage patterns",
+      "The approach is correct but they should use synthetic data to simulate production"
+    ],
+    correct: 2,
+    explanation: "The AMI loop begins with the Analyse phase, which requires reading real traces from real users. Without production data, the team is building evaluators for failure modes they imagine rather than ones that actually occur. The Gulf of Generalization teaches that development assumptions diverge from real-world usage. The lecture advocates deploying early, monitoring traces, and building the taxonomy from actual failures rather than hypothetical ones."
+  },
+  {
+    id: 44, module: 5,
+    text: "The US AI export ban was discussed as having major implications for India. Evaluate the professor's recommendation for India's response in the context of the lecture's themes.",
+    options: [
+      "India should negotiate for exemptions from the export ban to maintain access",
+      "India should develop indigenous foundational model capabilities, which requires understanding GPU architecture and HPC -- connecting the technical content of the course to strategic national priorities",
+      "India should switch entirely to open-source models to avoid dependency",
+      "The export ban will have minimal impact because India does not use frontier models"
+    ],
+    correct: 1,
+    explanation: "The professor connected the export ban directly to the course content: India needs to develop indigenous foundational model capabilities, which requires deep understanding of GPU architecture and HPC (hence the book recommendation 'Programming Massively Parallel Processors'). This evaluation connects the geopolitical reality to the technical education -- understanding the full stack from GPU operations to LLM evaluation is a strategic necessity."
+  },
+  {
+    id: 45, module: 5,
+    text: "Evaluate whether CI/CD/CT for LLM applications can ever fully replace the human element in the AMI loop.",
+    options: [
+      "Yes, with enough golden dataset coverage, CI/CD/CT can fully automate evaluation",
+      "Yes, if the LLM-as-Judge achieves 99 percent agreement with human evaluators",
+      "No, because CI/CD/CT automates the Measure and Improve phases, but the Analyse phase requires human judgment for open coding, recognizing novel failures, and making product decisions about acceptable tradeoffs",
+      "No, because CI/CD pipelines cannot run LLM evaluators fast enough"
+    ],
+    correct: 2,
+    explanation: "CI/CD/CT automates the mechanical parts of the loop: running evaluators (Measure) and deploying verified fixes (Improve). But the Analyse phase -- open coding on traces, recognizing truly novel failure modes, deciding whether a 'Silent Default' is a bug or acceptable UX -- requires human judgment that cannot be automated. The lecture emphasizes that humans remain essential in the loop."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a failure taxonomy for an LLM-powered legal contract review system, applying the open coding to axial coding methodology from the lecture.",
+    options: [
+      "Use standard software bug categories: syntax errors, runtime errors, logic errors, and performance issues",
+      "Skip open coding and adopt a pre-made legal AI failure taxonomy from an industry report",
+      "Read 30 contract review traces, note failures like missed liability clauses, hallucinated legal precedents, misidentified parties, and incorrect jurisdiction references, then group into named modes with definitions and frequency counts",
+      "Train a classifier on labeled legal data to automatically generate the taxonomy"
+    ],
+    correct: 2,
+    explanation: "Applying the lecture's methodology: start with open coding (read 30+ traces with free-form notes), identify domain-specific failures (missed clauses, hallucinated precedents, party misidentification, jurisdiction errors), then use axial coding to merge into named categories with definitions and counts. The key is starting from actual traces, not predefined categories, to avoid blind spots from assumptions about what will go wrong."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a golden dataset and CI/CD pipeline for the Barista application, incorporating the five failure modes identified in the lecture's case study.",
+    options: [
+      "Create 5 test cases, one per failure mode, and run them manually before each deployment",
+      "Create a single end-to-end test that checks the entire order flow once",
+      "Use production traffic replay as the only test strategy without curated examples",
+      "Build a dataset with multiple examples per failure mode: discount verification cases, quantity preservation cases, modifier stock checks, pricing edge cases, and default assumption scenarios, with automated evaluators that run on every code push and block deployment on failure"
+    ],
+    correct: 3,
+    explanation: "Applying the lecture's CI/CD/CT framework and regression prevention process: the golden dataset needs multiple examples per failure mode (not just one) to catch regressions. Automated evaluators (code checks for discount, quantity, and modifier; LLM-as-Judge for pricing) run on every push (CI). Deployment is blocked if any evaluator fails (CD). New failures discovered in production are added permanently to the dataset, ensuring the test suite grows over time."
+  },
+  {
+    id: 48, module: 6,
+    text: "Propose an observability architecture for a multi-agent customer service system with 50,000 daily interactions, applying the LangSmith concepts from the lecture.",
+    options: [
+      "Log only final outputs to minimize storage costs and review them monthly",
+      "Instrument each agent and tool call as spans within traces, store all traces in an observability platform, run automated evaluators on a systematic sample, flag anomalies for human review, and use the trace tree structure to diagnose which agent or tool caused each failure",
+      "Record every interaction in full but rely on manual review by a large analyst team",
+      "Sample 1% of interactions randomly and discard the rest permanently"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's LangSmith concepts: each agent span (Order, Inventory, Billing) and tool call should be recorded as nested spans within traces, preserving the tree structure. At 50,000 daily interactions, systematic sampling with automated evaluators addresses the Gulf of Comprehension. The trace tree structure enables pinpointing which specific agent or tool caused a failure, and flagged anomalies go to human review. This balances thoroughness with scalability."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design an evaluation strategy for an LLM application that generates personalized workout plans. Synthesize the AMI loop, evaluator hierarchy, and failure taxonomy approaches from the lecture.",
+    options: [
+      "Use a single LLM-as-Judge to rate every workout plan on a 1-10 quality scale",
+      "Deploy without evaluation and rely on user feedback to identify problems",
+      "Compare outputs against a fixed database of pre-approved workout plans",
+      "Run the AMI loop: analyse traces to discover failure modes (unsafe exercises for injuries, ignored fitness level, wrong calorie targets, missing warm-ups), build evaluators per mode (code checks for calorie math, LLM-as-Judge for exercise safety, human review for personalization quality), then fix root causes and verify with golden datasets"
+    ],
+    correct: 3,
+    explanation: "This synthesizes all key lecture concepts: (1) AMI loop structure with continuous iteration, (2) failure taxonomy from actual traces (not assumed categories), (3) Cheapest Oracle Wins hierarchy applied per failure mode -- code checks for objective math, LLM-as-Judge for subjective safety assessments, human review for personalization quality, (4) golden datasets for regression prevention, and (5) the understanding that this process never stops."
+  },
+  {
+    id: 50, module: 6,
+    text: "Create a comprehensive evaluation plan for an LLM agent that handles insurance claims, integrating all the evaluation concepts from the lecture: the Three Gulfs, AMI loop, failure taxonomy, evaluator hierarchy, and CI/CD/CT.",
+    options: [
+      "Write comprehensive unit tests for all code components and deploy when they pass",
+      "Hire a team of insurance adjusters to manually review every LLM decision",
+      "Address each gulf systematically: use LangSmith traces to bridge Comprehension, iterative prompt refinement for Specification, diverse claim scenarios for Generalization. Run the AMI loop: build taxonomy from 50 claim traces, map evaluators per failure mode using the cheapest-oracle hierarchy, fix causes, and embed evaluators in CI/CD with golden datasets that grow from production failures.",
+      "Use MMLU and HumanEval benchmark scores to certify the agent's quality"
+    ],
+    correct: 2,
+    explanation: "This question requires synthesizing the entire lecture framework: (1) Three Gulfs addressed through observability (Comprehension), prompt iteration (Specification), and diverse scenarios (Generalization), (2) AMI loop with taxonomy built from real traces, (3) evaluator hierarchy with code checks for claim amounts, LLM-as-Judge for reasoning quality, and human review for edge cases, (4) CI/CD/CT with growing golden datasets. This is the complete evaluation methodology the lecture teaches."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l12_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l12_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l12_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

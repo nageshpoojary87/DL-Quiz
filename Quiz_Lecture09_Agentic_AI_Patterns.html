@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 9 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 9 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Agentic AI &mdash; Patterns &amp; Architecture &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "According to Russell & Norvig's AI textbook, how is AI defined?",
+    options: [
+      "AI is the simulation of human brain processes by computer systems",
+      "AI is the science of making machines that can pass the Turing test",
+      "AI is the development of algorithms that can learn from data autonomously",
+      "AI is the study of intelligent agents that perceive and act in environments"
+    ],
+    correct: 3,
+    explanation: "Russell & Norvig's textbook defines AI as 'the study of intelligent agents.' The lecture emphasized that we are returning to this original definition, since LLMs now control loops of perception, reasoning, action, and observation -- precisely what intelligent agents do."
+  },
+  {
+    id: 2, module: 1,
+    text: "What example did the lecture use to illustrate a classical agent with deterministic, fixed rules?",
+    options: [
+      "A self-driving car navigating city streets",
+      "A spam email filter using Bayesian classification",
+      "An AC thermostat that perceives temperature and acts accordingly",
+      "A chess-playing program that evaluates board positions"
+    ],
+    correct: 2,
+    explanation: "The lecture used the AC thermostat as the example of a classical agent: it perceives temperature, reasons (compares to setpoint), acts (turns heating/cooling on or off), and observes the result. However, this agent is deterministic with fixed rules, unlike modern LLM-based agents where reasoning is dynamic."
+  },
+  {
+    id: 3, module: 1,
+    text: "In the spectrum of agency presented in the lecture, what sits at the leftmost position (lowest autonomy)?",
+    options: [
+      "An augmented LLM with tool access and memory retrieval",
+      "A workflow-based system using orchestrated multi-step calls",
+      "An autonomous agent pursuing open-ended goals independently",
+      "A fixed prompt with a single LLM call, like early ChatGPT"
+    ],
+    correct: 3,
+    explanation: "The spectrum of agency places a fixed prompt / single LLM call at the leftmost (lowest autonomy) position, exemplified by ChatGPT in 2022. Moving right, the spectrum progresses through augmented LLM, workflow patterns, and finally autonomous agents at the highest autonomy level."
+  },
+  {
+    id: 4, module: 1,
+    text: "What are the three capabilities that enhance an LLM in a Level 1 Augmented LLM system?",
+    options: [
+      "Planning, execution, and self-evaluation of complex tasks",
+      "Pre-training, fine-tuning, and reinforcement learning from feedback",
+      "Tools, memory, and structured output for reliable data extraction",
+      "Routing, parallelization, and orchestration of multiple calls"
+    ],
+    correct: 2,
+    explanation: "A Level 1 Augmented LLM is enhanced with three capabilities: (1) Tools -- API calls, web search, code execution; (2) Memory -- in-context working memory, external stores like vector DBs, conversation history; and (3) Structured Output -- JSON and reliable data extraction. It still responds to a single prompt but can reach beyond its context."
+  },
+  {
+    id: 5, module: 1,
+    text: "How many workflow patterns were named in the lecture under Level 2?",
+    options: [
+      "Three patterns: chaining, routing, and parallelization",
+      "Five patterns: prompt chaining, routing, parallelization, orchestrator-worker, and evaluator-optimizer",
+      "Four patterns: chaining, routing, parallelization, and orchestration",
+      "Seven patterns including gating, branching, and aggregation"
+    ],
+    correct: 1,
+    explanation: "The lecture named five workflow patterns under Level 2: (1) Prompt Chaining, (2) Routing, (3) Parallelization, (4) Orchestrator-Worker, and (5) Evaluator-Optimizer. The first three handle 70-80% of use cases, while the latter two are for more complex scenarios."
+  },
+  {
+    id: 6, module: 1,
+    text: "What percentage of production use cases can be handled by chaining, routing, and parallelization alone?",
+    options: [
+      "Approximately 40-50% of production use cases",
+      "Approximately 90-95% of production use cases",
+      "Approximately 55-65% of production use cases",
+      "Approximately 70-80% of production use cases"
+    ],
+    correct: 3,
+    explanation: "The lecture stated that '70-80% of your work can be done by just knowing these 3 patterns: chaining, routing, and parallelization.' The remaining cases require the more complex patterns like orchestrator-worker and evaluator-optimizer."
+  },
+  {
+    id: 7, module: 1,
+    text: "What is the key design principle stated in the lecture regarding choosing an autonomy level?",
+    options: [
+      "Always use the highest autonomy level to maximize system flexibility",
+      "Match the autonomy level to the size of the development team",
+      "Use multi-agent architectures by default for better scalability",
+      "Start at the lowest level that solves your problem and do not skip steps"
+    ],
+    correct: 3,
+    explanation: "The lecture's critical design principle is: 'Start at the lowest level that solves your problem. Don't skip steps. Don't start with 6 autonomous agents when Level 1 would suffice.' Jumping to Level 3 multi-agent systems when a simple augmented LLM with tools would work is explicitly called out as an anti-pattern."
+  },
+  {
+    id: 8, module: 1,
+    text: "In tool calling mechanics, what happens to LLM generation when a tool is called?",
+    options: [
+      "Generation pauses until the tool returns its result to the context",
+      "Generation continues in parallel while the tool executes",
+      "Generation switches to a secondary model for faster processing",
+      "Generation is terminated and restarts from scratch with tool output"
+    ],
+    correct: 0,
+    explanation: "The lecture explained that tool calling is synchronous: 'The language model generates a token that says call calculator with 3, comma 3. Then generation pauses, the harness runs the tool, and the result enters the context.' The LLM waits for the tool result before continuing generation."
+  },
+  {
+    id: 9, module: 1,
+    text: "Which component of the 7-part LLM call structure represents a fixed cost that is always present?",
+    options: [
+      "The user prompt containing the actual task input",
+      "The system prompt defining identity, behavior, and constraints",
+      "The retrieved context from external knowledge stores",
+      "The chain-of-thought prefix that primes reasoning style"
+    ],
+    correct: 1,
+    explanation: "The system prompt is described as having 'fixed cost' behavior -- it is always present in every LLM call. This is why the lecture recommends specialist agents with focused system prompts rather than one bloated agent: the system prompt is a sunk cost sent with every call, so packing all specialist contexts into one agent wastes context."
+  },
+  {
+    id: 10, module: 1,
+    text: "What frameworks were listed in the lecture for building autonomous agents (Level 3)?",
+    options: [
+      "LangGraph, AutoGPT, Claude Agents API, and OpenAI SDK",
+      "Flask, Django, FastAPI, and Express for web-based agents",
+      "TensorFlow, PyTorch, JAX, and Hugging Face Transformers",
+      "Kubernetes, Docker, Terraform, and cloud deployment tools"
+    ],
+    correct: 0,
+    explanation: "The lecture listed four frameworks for building autonomous agents: LangGraph (graph-based agent orchestration), AutoGPT (early autonomous agent system), Claude Agents API (Anthropic's SDK for autonomous agents), and OpenAI SDK (OpenAI's agent development kit)."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Explain why modern AI agents are fundamentally different from an AC thermostat, according to the lecture.",
+    options: [
+      "Modern agents use more electricity and computing power than thermostats",
+      "Modern agents use an LLM for dynamic reasoning where steps are not predetermined, while thermostats follow fixed deterministic rules",
+      "Thermostats cannot connect to the internet, while modern agents require connectivity",
+      "Modern agents have graphical user interfaces, whereas thermostats have simple displays"
+    ],
+    correct: 1,
+    explanation: "The lecture drew a clear distinction: both the thermostat and a modern AI agent follow the perception-reasoning-action-observation loop. However, the thermostat's reasoning is deterministic and fixed (if temp > X, turn off). In a modern AI agent, 'a language model comes in as a control in this loop and can dynamically perceive, reason, and act in steps that were not predetermined.' This dynamic reasoning is the key differentiator."
+  },
+  {
+    id: 12, module: 2,
+    text: "What does the lecture mean by the 'token economy' trade-off at higher autonomy levels?",
+    options: [
+      "The more autonomous an agent, the more tokens it consumes for reasoning, which directly increases computational cost",
+      "Higher autonomy agents require fewer tokens because they use cached responses",
+      "Token economy refers to the cryptocurrency payment system for AI services",
+      "Higher autonomy reduces cost because the agent optimizes its own token usage"
+    ],
+    correct: 0,
+    explanation: "The lecture's trade-off table shows that as autonomy increases, cost increases due to the 'token economy.' The less specified the intention and goal, the more tokens and more agentic reasoning are needed. Autonomous agents must plan, act, observe, and replan dynamically -- each step consuming tokens. This is why SDD (Specification-Driven Development) matters: it brings predictability and reduces cost per task."
+  },
+  {
+    id: 13, module: 2,
+    text: "Why does the lecture recommend using multiple specialist agents rather than one large agent with all capabilities?",
+    options: [
+      "Multiple agents are easier to deploy across different cloud regions for latency optimization",
+      "Multiple agents allow the system to handle more concurrent users simultaneously",
+      "The system prompt is a sunk cost sent with every call, so packing all specialist contexts into one agent wastes context and increases cost unnecessarily",
+      "A single agent would exceed the maximum context window limit of current models"
+    ],
+    correct: 2,
+    explanation: "The lecture explained that the system prompt has 'fixed cost' behavior -- it is always sent with every call. If you pack all specialist contexts into one agent, too much context is consumed on every single call, even when only one specialty is needed. It is better to have specialist agents with focused system prompts and route to the right one, keeping each agent's fixed cost manageable."
+  },
+  {
+    id: 14, module: 2,
+    text: "Explain what 'gates' or 'guardrails' are in the context of prompt chaining.",
+    options: [
+      "They are programmatic checks between LLM calls that verify output meets requirements such as ethical, legal, or schema validation criteria",
+      "They are security firewalls that prevent unauthorized access to the LLM",
+      "They are hardware acceleration modules that speed up token generation",
+      "They are user interface elements that display intermediate results to end users"
+    ],
+    correct: 0,
+    explanation: "The lecture defined gates (guardrails) as programmatic checks in the harness between LLM calls to verify whether output satisfies application requirements. Types include ethical checks, legal compliance, hallucination detection, and schema validation. Importantly, guardrails are 'not a separate pattern' -- they can be inserted anywhere in any workflow pattern."
+  },
+  {
+    id: 15, module: 2,
+    text: "What does the lecture mean by the 'priming' analogy for chain-of-thought prefixes?",
+    options: [
+      "Like priming a groundwater motor with water so it can start pumping, you give the LLM a reasoning prefix to kickstart its thought process",
+      "It means pre-loading the model weights with domain-specific knowledge before inference",
+      "It refers to applying a base coat of paint before the final layer for better adhesion",
+      "It refers to the process of caching frequently used responses for faster retrieval"
+    ],
+    correct: 0,
+    explanation: "The lecture used the analogy of priming a groundwater motor: 'You give it some water from the outlet side so the machinery has water inside and starts working. Similarly, you kickstart the LLM's reasoning by saying think step by step before answering.' The CoT prefix is the 7th component of the LLM call structure and serves to prime the model's reasoning style."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why does the lecture emphasize that workflow patterns are 'Lego blocks' and not mutually exclusive?",
+    options: [
+      "Because each pattern requires the same underlying hardware infrastructure to operate",
+      "Because learning one pattern automatically teaches you all the other patterns",
+      "Because all patterns were invented by the same research team at the same time",
+      "Because the patterns can be freely combined -- a router can lead to chaining on one branch and parallelization on another, creating flexible composite architectures"
+    ],
+    correct: 3,
+    explanation: "The lecture stressed that the five workflow patterns are 'Lego blocks you can mix and match.' They are not mutually exclusive. For example, a routing pattern can lead to a chaining pattern on one branch and a parallelization pattern on another. This composability is what makes them powerful: you design by combining patterns based on the problem's needs."
+  },
+  {
+    id: 17, module: 2,
+    text: "Explain the distinction between an aggregator and a synthesizer in the orchestrator-worker pattern.",
+    options: [
+      "An aggregator uses more computational resources, while a synthesizer is lightweight and efficient",
+      "An aggregator simply combines outputs with minimal processing, while a synthesizer reasons about how the pieces connect, requiring more agency and cost",
+      "An aggregator works with structured data only, while a synthesizer handles unstructured data exclusively",
+      "An aggregator processes outputs sequentially, while a synthesizer processes all outputs in parallel"
+    ],
+    correct: 1,
+    explanation: "The lecture made a clear distinction: an aggregator simply combines outputs (less agency, cheaper) -- like YouTube compilations that just stitch clips together. A synthesizer reasons about how pieces connect (more agency, more expensive) -- like the lecture itself, which connects patterns into a coherent framework. The choice between them affects both cost and output quality."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does it mean that in Level 2 workflows, control flow is 'defined by the engineer' rather than the LLM?",
+    options: [
+      "Engineers manually approve every LLM output before it proceeds to the next step",
+      "Engineers write all the prompts but the LLM decides the execution order dynamically",
+      "The engineer designs the sequence and structure of LLM calls in advance, and the system follows that predetermined structure at runtime",
+      "The engineer monitors the system in real time and redirects flow manually"
+    ],
+    correct: 2,
+    explanation: "In Level 2 workflows, the engineer pre-defines the control flow: which LLM calls happen, in what order, and how outputs flow between them. The LLM performs the reasoning within each call, but the overall orchestration -- chaining sequence, routing logic, parallelization structure -- is determined at design time, not at runtime by the agent. This is what distinguishes Level 2 from Level 3."
+  },
+  {
+    id: 19, module: 2,
+    text: "Why does the lecture say that the evaluator-optimizer pattern is 'close to Level 3 but still Level 2'?",
+    options: [
+      "Because the generate-critique loop introduces iterative refinement, but the workflow structure remains fixed with predetermined generator, evaluator, and threshold steps",
+      "Because it uses the same LLM models as Level 3 autonomous agents use",
+      "Because it can only run for a limited number of iterations before requiring human input",
+      "Because it uses more tokens than other Level 2 patterns on average"
+    ],
+    correct: 0,
+    explanation: "The lecture noted that evaluator-optimizer introduces a feedback loop (generate, evaluate, refine) which looks agentic. However, the workflow is still fixed: there is always a generator, always an evaluator, and a fixed threshold for acceptance. The loop structure is predetermined by the engineer. In Level 3, the agent would dynamically decide whether to evaluate, what criteria to use, and when to stop."
+  },
+  {
+    id: 20, module: 2,
+    text: "What does the lecture mean when it says 'no training happens' in agentic applications?",
+    options: [
+      "Developers do not need any training to build agentic applications",
+      "Pre-training and post-training of the models are already complete; agentic applications use pre-trained models to build an application layer without updating model parameters",
+      "The agents cannot learn from their mistakes during execution",
+      "Users do not need training because the interfaces are intuitive"
+    ],
+    correct: 1,
+    explanation: "The lecture was explicit: 'Pre-training and post-training are complete. We're using pre-trained models (Claude Sonnet 4, Opus 4) to build an application layer. No parameter updates.' Agentic AI is about orchestrating pre-trained models through prompts, tools, and workflows -- not about training or fine-tuning. This is a fundamentally different activity from model development."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A company wants to build a customer service system that classifies incoming emails (billing, technical, shipping) and routes each to a specialized handler. Which Level 2 pattern should they use?",
+    options: [
+      "Prompt chaining, where each email passes through sequential processing stages",
+      "Parallelization, where the email is processed by all handlers simultaneously",
+      "Routing, where an LLM classifier determines intent and directs to the appropriate specialist",
+      "Evaluator-optimizer, where a generator drafts responses and a critic evaluates them"
+    ],
+    correct: 2,
+    explanation: "This is a textbook routing pattern: the user query (email) must be classified to determine which specialist handles it. An LLM router performs intent classification (billing vs. technical vs. shipping), and only one branch runs per query. Each specialist has its own system prompt optimized for that task -- exactly matching the credit card example from the lecture."
+  },
+  {
+    id: 22, module: 3,
+    text: "A marketing team needs to generate an article, then translate it into three languages, then create social media summaries for each. Which pattern should they apply?",
+    options: [
+      "Routing, since each language represents a different path through the system",
+      "Orchestrator-worker, where an orchestrator dynamically decomposes the translation task",
+      "Prompt chaining, where each step refines or transforms the output from the previous step sequentially",
+      "Evaluator-optimizer, where each translation is critiqued and refined iteratively"
+    ],
+    correct: 2,
+    explanation: "This is prompt chaining: each step refines or transforms the output from the previous step. The lecture gave a similar example: marketing copy -> translate -> summarize -> format for different channels. The sequential dependency (you need the article before translating, and translations before summarizing) makes this a natural fit for chaining."
+  },
+  {
+    id: 23, module: 3,
+    text: "A legal firm needs to review a contract from three independent perspectives: compliance, financial risk, and intellectual property. Apply the appropriate Level 2 pattern.",
+    options: [
+      "Prompt chaining, processing each perspective one after another in sequence",
+      "Routing, since only one perspective matters for any given contract type",
+      "Evaluator-optimizer, having each perspective critique the findings of the others",
+      "Parallelization, running all three independent analyses simultaneously and aggregating the results"
+    ],
+    correct: 3,
+    explanation: "The three analyses (compliance, financial risk, IP) are independent subtasks that can run simultaneously. This matches the parallelization pattern perfectly: the same input goes to all branches, all run concurrently, and results are aggregated. The lecture describes this as 'sectioning' -- dividing a task into independent parallel subtasks where latency matters."
+  },
+  {
+    id: 24, module: 3,
+    text: "A user submits a complex research query: 'Compare the economic policies of three countries over the last decade.' The system needs to dynamically decide which countries to research and how to structure the comparison. Which pattern fits best?",
+    options: [
+      "Routing, since each country represents a different classification category",
+      "Orchestrator-worker, where the orchestrator dynamically decomposes the task and a synthesizer combines the findings",
+      "Prompt chaining, processing each country analysis sequentially with gates",
+      "Parallelization, where pre-defined country analysts run simultaneously"
+    ],
+    correct: 1,
+    explanation: "This requires dynamic task decomposition -- the system must decide which countries to research and how to structure the comparison. The orchestrator-worker pattern fits because the handler list is dynamic (not fixed at build time), the orchestrator uses reasoning to decompose the task, and a synthesizer combines results with reasoning about how pieces connect. Simple routing or parallelization would require pre-defined handlers."
+  },
+  {
+    id: 25, module: 3,
+    text: "A company building a code review tool wants the system to generate code suggestions, have them evaluated against a quality rubric, and iterate until the suggestions meet a minimum quality score. Which pattern should they apply?",
+    options: [
+      "Evaluator-optimizer, where a generator produces suggestions and an evaluator scores them against a rubric in a refinement loop",
+      "Routing, where code is classified by language and sent to appropriate reviewers",
+      "Parallelization, where multiple reviewers examine the code simultaneously",
+      "Prompt chaining, where code passes through sequential review checkpoints"
+    ],
+    correct: 0,
+    explanation: "This is the evaluator-optimizer pattern: a generator LLM produces code suggestions, an evaluator scores them against a quality rubric, and if the score is below threshold, structured feedback goes back to the generator for refinement. The loop continues until the quality threshold is met, matching the generate-critique loop described in the lecture."
+  },
+  {
+    id: 26, module: 3,
+    text: "An engineer is building a Level 1 augmented LLM system and needs to address the 'stale information' problem from the model's knowledge cutoff. Which capability should they implement?",
+    options: [
+      "Structured output to format responses in machine-readable JSON",
+      "Chain-of-thought prompting to improve the model's reasoning accuracy",
+      "Tool calling to access web search, APIs, and external databases for current information",
+      "Fine-tuning the model on the most recent data available"
+    ],
+    correct: 2,
+    explanation: "The lecture identified the 'stale information' problem (knowledge cutoff) as one that Level 1 augmented LLMs solve through tools. By adding tool calling capabilities (web search, API calls, database access), the LLM can reach beyond its static training data to get current information. This is one of the three key capabilities (tools, memory, structured output) that define the augmented LLM."
+  },
+  {
+    id: 27, module: 3,
+    text: "A developer has a credit card support system where a customer says 'I find an entry I don't recognize on my credit card.' Apply the routing pattern to determine what happens next.",
+    options: [
+      "The system chains through balance check, transaction history, and dispute filing sequentially",
+      "The system parallelizes by checking all transaction categories simultaneously",
+      "The router classifies the intent as a fraud report and routes to the fraud specialist, which may itself use chaining or parallelization internally",
+      "The orchestrator dynamically decides which specialists to involve based on reasoning"
+    ],
+    correct: 2,
+    explanation: "The lecture used this exact example: a customer reporting an unrecognized charge gets classified by the router as a 'fraud report' intent. The system routes to the fraud specialist handler. Importantly, the lecture noted that this specialist may itself use chaining or parallelization -- demonstrating that patterns are composable Lego blocks."
+  },
+  {
+    id: 28, module: 3,
+    text: "A team is structuring an LLM call and wants to include few-shot examples showing the desired output style. According to the 7-component framework, which component is this?",
+    options: [
+      "Assistant turns, which are optional examples demonstrating the desired output format",
+      "Retrieved context, which provides external knowledge from vector stores",
+      "System prompt, which defines the agent's identity and behavior rules",
+      "CoT prefix, which primes the model's reasoning chain approach"
+    ],
+    correct: 0,
+    explanation: "In the 7-component framework, few-shot examples are 'Assistant Turns' (component 3). These are optional and show the desired output style. They are distinct from the system prompt (component 1, which defines identity/behavior) and the CoT prefix (component 7, which primes reasoning style). The assistant turns have variable cost behavior."
+  },
+  {
+    id: 29, module: 3,
+    text: "A startup wants to build a fully autonomous coding agent similar to Claude Code. Using the lecture's coding agent architecture, what core loop should they implement?",
+    options: [
+      "Receive code, compile it, return errors to the user for manual fixing",
+      "Parse requirements, generate code once, deploy to production automatically",
+      "Train a model on the codebase, fine-tune for the specific project, then generate output",
+      "Plan what to do, execute a tool, observe the result, then replan based on what happened"
+    ],
+    correct: 3,
+    explanation: "The lecture described the coding agent architecture as: the agent loop is plan -> execute tool -> observe result -> replan. The human provides a query, the harness has autonomous agency to pursue the goal using a language model for reasoning, and it operates in an environment (file system, terminal, web). This plan-execute-observe-replan loop is the core of Level 3 autonomous agents."
+  },
+  {
+    id: 30, module: 3,
+    text: "An engineer wants to use the evaluator-optimizer pattern but needs to choose an evaluator type. The task is checking whether generated JSON output matches a specific schema. Which evaluator type should they choose?",
+    options: [
+      "LLM-as-judge with a detailed rubric for open-ended quality assessment",
+      "Human-in-the-loop review for high-stakes validation of each output",
+      "An ensemble of multiple LLMs that vote on whether the output is valid",
+      "A rule-based evaluator like a schema validator, which is fast and incurs no LLM cost"
+    ],
+    correct: 3,
+    explanation: "The lecture listed three evaluator options in order of increasing cost: rule-based (test runner, schema validator) is fast with no LLM cost and best for fixed format checks; LLM-as-judge is for open-ended quality; human-in-the-loop is for high-stakes situations. Schema validation is a fixed-format check, making the rule-based evaluator the appropriate and most cost-effective choice."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare routing and parallelization patterns. What is the fundamental structural difference between them?",
+    options: [
+      "Routing uses LLMs while parallelization uses only rule-based tools for processing",
+      "Routing is faster because it processes fewer branches than parallelization does",
+      "Routing handles structured data while parallelization is designed for unstructured data",
+      "In routing only one branch executes per query with no aggregation; in parallelization all branches execute simultaneously and results are combined through aggregation"
+    ],
+    correct: 3,
+    explanation: "The lecture provided a clear comparison table: routing uses one branch per query with no aggregation (terminal paths), while parallelization uses all branches simultaneously with results aggregated. In routing, the classifier selects one handler; in parallelization, the developer pre-determines that all tasks are independent and should run concurrently for reduced latency."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between routing and orchestrator-worker patterns. What key dimensions differentiate them?",
+    options: [
+      "They are essentially the same pattern applied at different scales of complexity",
+      "Routing is a Level 2 pattern while orchestrator-worker belongs to Level 3 autonomy",
+      "Routing uses fixed handlers with simple classification and terminal paths, while orchestrator-worker allows dynamic handler lists, uses a reasoning LLM, and includes synthesis of combined results",
+      "Routing handles text inputs while orchestrator-worker is designed for multimodal inputs"
+    ],
+    correct: 2,
+    explanation: "The lecture detailed six dimensions of comparison: handler list (fixed vs. dynamic), decision maker (simple classifier vs. reasoning LLM), after dispatch (terminal paths vs. synthesizer combines), plan changes (no vs. yes), cost (lower vs. higher), and coordination complexity (low vs. high). The orchestrator-worker adds dynamic decomposition and synthesis capabilities that routing lacks."
+  },
+  {
+    id: 33, module: 4,
+    text: "Examine the trade-off between predictability and flexibility across the spectrum of agency. Why does higher autonomy reduce predictability?",
+    options: [
+      "Higher autonomy agents have bugs in their code that make outputs inconsistent",
+      "Higher autonomy agents rely on older model versions with more variability",
+      "Higher autonomy agents use stochastic sampling methods that lower-level systems avoid",
+      "When the agent dynamically decides its own reasoning steps, the exact execution path becomes non-deterministic and varies across runs, unlike fixed workflows with predetermined control flow"
+    ],
+    correct: 3,
+    explanation: "The lecture's trade-off table shows predictability decreases as autonomy increases. In fixed workflows (Level 2), the engineer pre-defines control flow, making execution predictable. In autonomous agents (Level 3), the agent dynamically decides its plan, which tools to call, and when to replan based on observations. Since these decisions emerge from LLM reasoning, the exact path is non-deterministic and varies across runs."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze why the lecture states that SDD (Specification-Driven Development) is particularly important for high-autonomy environments.",
+    options: [
+      "SDD provides the agent with clear navigation instructions, bringing predictability and reducing per-task token cost in systems where vague goals would cause expensive open-ended exploration",
+      "SDD reduces the number of developers needed for high-autonomy projects",
+      "SDD eliminates the need for testing in autonomous agent systems",
+      "SDD automatically converts high-autonomy systems into more efficient low-autonomy ones"
+    ],
+    correct: 0,
+    explanation: "The lecture explained that 'the less specified your intention and goal is, the more tokens and more agentic requirements are there.' SDD brings predictability to high-autonomy environments by telling the agent how to navigate, reducing the cost per task. This is why the course emphasized SDD from the beginning -- it is the bridge between high autonomy and manageable cost."
+  },
+  {
+    id: 35, module: 4,
+    text: "Break down the differences between who decides parallel tasks in Level 2 versus Level 3 systems.",
+    options: [
+      "In both levels, the developer decides which tasks execute in parallel at design time",
+      "In both levels, the LLM dynamically determines which tasks can be parallelized at runtime",
+      "In Level 2 the developer pre-decides which tasks are independent and parallel, while in Level 3 the autonomous agent dynamically determines parallelization at runtime",
+      "In Level 2 the user specifies parallel tasks, while in Level 3 the system administrator does"
+    ],
+    correct: 2,
+    explanation: "The lecture addressed this directly in the class Q&A: 'In Level 2 (workflows), the developer pre-decides. In Level 3, the agent decides.' In Level 2, the developer knows from the business problem which tasks are independent and designs the parallelization at build time. In Level 3, the autonomous agent dynamically determines what can be parallelized based on its runtime reasoning."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze the cost implications of using an LLM-as-judge evaluator versus a rule-based evaluator in the evaluator-optimizer pattern.",
+    options: [
+      "Both evaluator types have identical cost profiles since they process the same outputs",
+      "Rule-based evaluators cost more because they require custom engineering and maintenance effort",
+      "LLM-as-judge incurs LLM inference cost per evaluation cycle and is suited for open-ended quality; rule-based evaluators have no LLM cost and are fast but only handle fixed format checks",
+      "LLM-as-judge is cheaper because it reuses the same model already loaded for generation"
+    ],
+    correct: 2,
+    explanation: "The lecture's evaluator options table shows a clear cost progression: rule-based evaluators (schema validators, test runners) are fast with no LLM cost but only work for fixed format checks. LLM-as-judge evaluators have moderate speed with LLM cost per evaluation but handle open-ended quality assessment. Each evaluation cycle in the generate-critique loop multiplies the cost difference."
+  },
+  {
+    id: 37, module: 4,
+    text: "Compare Level 1 (Augmented LLM) and Level 3 (Autonomous Agents) in terms of control flow and how they handle a user request.",
+    options: [
+      "Level 1 responds to a single prompt with tool-assisted reasoning, while Level 3 pursues open-ended goals through self-directed planning, acting, observing, and replanning loops",
+      "Level 1 uses multiple model calls while Level 3 uses only a single optimized call",
+      "Level 1 has no access to tools while Level 3 has access to all available tools",
+      "Level 1 requires human approval for every step while Level 3 operates with no oversight"
+    ],
+    correct: 0,
+    explanation: "Level 1 (Augmented LLM) still responds to a single prompt -- it can use tools and memory but does not autonomously loop. Level 3 (Autonomous Agents) pursues open-ended goals through dynamic plan-act-observe-replan loops where control flow is not pre-specified. Level 3 agents are appropriate for long-horizon tasks, ambiguous requirements, and dynamic discovery scenarios."
+  },
+  {
+    id: 38, module: 4,
+    text: "Examine why the lecture states that current workflow patterns may 'disappear' as models become more capable.",
+    options: [
+      "Newer models will be too expensive to use in multi-step workflow configurations",
+      "These patterns exist because of current model limitations; as models improve, they may handle complex tasks in a single call that currently require multi-step orchestration",
+      "Future regulations will prohibit the use of multi-model orchestration patterns",
+      "Models will become specialized for single tasks and lose their general-purpose abilities"
+    ],
+    correct: 1,
+    explanation: "The lecture addressed a student question directly: 'Yes -- as models become more capable, some patterns will disappear. These patterns exist because of current model limitations (as of May 2026).' The implication is that a sufficiently capable model might handle tasks in one call that currently require chaining, routing, or other multi-step patterns. The patterns are engineering solutions to present-day model constraints."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A team wants to build a waste segregation app and proposes a Level 3 multi-agent architecture with six autonomous agents. Evaluate this architectural decision using the lecture's principles.",
+    options: [
+      "This is a reasonable approach since waste segregation involves complex decision-making",
+      "This is an anti-pattern: waste segregation is a classification task solvable with a Level 1 augmented LLM, and jumping to Level 3 with six agents violates the principle of starting at the lowest sufficient level",
+      "This is acceptable if the team has enough budget for the additional token costs",
+      "This needs more agents because waste segregation has many subcategories to handle"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly called out this exact scenario as an anti-pattern: 'Don't start with 6 autonomous agents when Level 1 would suffice.' Waste segregation (classify an image into categories) is a narrow task solvable with a simple augmented LLM or even a basic CV model. Jumping to Level 3 violates the critical design principle: 'Start at the lowest level that solves your problem.'"
+  },
+  {
+    id: 40, module: 5,
+    text: "A developer argues that the evaluator prompt in the evaluator-optimizer pattern is less important than the generator prompt because the generator does the 'real work.' Critique this claim.",
+    options: [
+      "The claim is valid because the generator creates the actual output while the evaluator merely judges it",
+      "The claim is incorrect: the lecture states that the evaluator prompt matters as much as the generator prompt, because vague rubrics produce useless feedback that prevents improvement",
+      "The claim is partially correct since the generator requires more tokens per invocation",
+      "The claim depends on whether the evaluator is rule-based or uses an LLM for judging"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly stated: 'Evaluator prompt matters as much as generator prompt.' If the evaluator has vague rubrics, it produces useless feedback, which leads to no improvement in the refinement loop. The feedback must be actionable -- not just a score. A poorly designed evaluator defeats the entire purpose of the pattern."
+  },
+  {
+    id: 41, module: 5,
+    text: "Evaluate whether a single LLM model can act as multiple specialists in a routing-based system. What does the lecture say about this?",
+    options: [
+      "Yes, the same model can serve as multiple specialists by using different system prompts tailored as experts in different areas",
+      "No, each specialist must be a separately trained model with domain-specific fine-tuning",
+      "Only models above a certain parameter count can handle multiple specialist roles",
+      "It depends entirely on whether the model supports parallel processing capabilities"
+    ],
+    correct: 0,
+    explanation: "The lecture addressed this student question directly: 'Yes -- use the same model with different system prompts as experts in different areas.' A single model like Claude Sonnet 4 can act as a fraud specialist, a billing specialist, and a technical support specialist -- the differentiation comes from the system prompt, not from separate models. This keeps costs manageable while maintaining specialization."
+  },
+  {
+    id: 42, module: 5,
+    text: "A product manager proposes using human-in-the-loop evaluation for every output in a high-volume customer service system processing 10,000 queries per day. Evaluate this proposal.",
+    options: [
+      "This is impractical: human-in-the-loop is the slowest and most expensive evaluator type, best suited for high-stakes low-volume scenarios, not high-volume systems where rule-based or LLM-as-judge evaluators are more appropriate",
+      "This is the safest approach and should be implemented regardless of query volume",
+      "This is ideal because humans are always more accurate than automated evaluators",
+      "This could work if enough human reviewers are hired to maintain throughput"
+    ],
+    correct: 0,
+    explanation: "The lecture's evaluator options table shows that human-in-the-loop is the slowest with the highest cost, making it best for 'high-stakes, low-volume' scenarios. A system processing 10,000 queries daily is high-volume, making human review of every output impractical. Rule-based evaluators (for fixed-format checks) or LLM-as-judge (for open-ended quality) would be appropriate, with human escalation only for edge cases."
+  },
+  {
+    id: 43, module: 5,
+    text: "Justify why autonomous agents (Level 3) require human oversight checkpoints despite being designed for open-ended goals.",
+    options: [
+      "Human checkpoints are only required by AI safety regulations and have no practical value",
+      "Human checkpoints slow down autonomous agents and should be minimized for efficiency",
+      "Human checkpoints are only needed during the initial setup phase of autonomous agents",
+      "Because autonomous agents have non-deterministic behavior and may pursue suboptimal plans, human oversight ensures alignment with goals, catches errors early, and maintains accountability for high-stakes decisions"
+    ],
+    correct: 3,
+    explanation: "The lecture listed 'human oversight checkpoints' as a requirement for autonomous agents alongside robust error handling and state awareness. Since Level 3 agents have low predictability (the trade-off table), their dynamic planning and replanning can lead to unexpected paths. Human oversight checkpoints ensure the agent stays aligned with the intended goal and provide a safety net for high-stakes decisions."
+  },
+  {
+    id: 44, module: 5,
+    text: "A colleague claims that since patterns are Lego blocks, the best architecture always combines all five patterns together. Evaluate this reasoning.",
+    options: [
+      "This is correct because using all patterns maximizes the system's capabilities and flexibility",
+      "The claim is invalid because patterns cannot actually be combined with each other",
+      "This is correct only for enterprise-scale applications with large engineering teams",
+      "This reasoning is flawed: patterns should be combined based on the problem's specific needs, and using unnecessary patterns adds complexity and cost without benefit, contradicting the principle of starting simple"
+    ],
+    correct: 3,
+    explanation: "While the lecture emphasized that patterns are composable Lego blocks, it also stressed starting simple: '70-80% of your work can be done by just knowing chaining, routing, and parallelization.' Combining all five patterns would add unnecessary complexity and cost. The right approach is to select and combine only the patterns that the specific problem requires, following the principle of starting at the lowest sufficient level."
+  },
+  {
+    id: 45, module: 5,
+    text: "Evaluate whether the lecture's claim that 'tool calling is where agency begins' is justified, considering that tool selection is made by the LLM.",
+    options: [
+      "The claim is unjustified because tools are pre-defined by developers, so no real agency exists",
+      "The claim is justified because the LLM autonomously decides which tool to call and when, demonstrating independent decision-making that goes beyond simply generating text in response to prompts",
+      "The claim is overstated since tool calling is just another form of text generation",
+      "The claim is only valid for Level 3 agents, not for Level 1 augmented LLMs"
+    ],
+    correct: 1,
+    explanation: "The lecture stated: 'The LLM decides which tool to call -- this is where agency begins.' This is justified because tool selection represents autonomous decision-making: the model independently determines that it needs external information, chooses the appropriate tool, formats the call, and integrates the result. This goes beyond passive text generation into active environment interaction -- the fundamental characteristic of an agent."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a content moderation system for a social media platform using the workflow patterns from the lecture. Which architecture would be most appropriate?",
+    options: [
+      "A routing layer that classifies content type (text, image, video), followed by parallel specialist moderators for each content type, with an evaluator-optimizer loop for borderline cases and human escalation for appeals",
+      "A prompt chaining pipeline where each post goes through sequential moderation stages one after another",
+      "A single monolithic LLM that reads every post and decides whether to approve or remove it",
+      "A basic keyword filter that blocks posts containing prohibited words from a static list"
+    ],
+    correct: 0,
+    explanation: "This design combines multiple patterns as Lego blocks: routing (classify content type first), parallelization (run independent moderation checks simultaneously), evaluator-optimizer (iterate on borderline cases), and human-in-the-loop (for appeals). This matches the lecture's principle that patterns are composable and should be selected based on the problem's specific needs."
+  },
+  {
+    id: 47, module: 6,
+    text: "You are tasked with building a medical diagnosis assistant. Using the three levels of autonomy, design the appropriate architecture level and justify your choice.",
+    options: [
+      "Level 3 autonomous agent that independently diagnoses and prescribes treatment without any constraints",
+      "Level 1 augmented LLM with access to medical databases, drug interaction tools, and structured output for diagnosis reports, with mandatory human doctor review before any diagnosis is shared",
+      "Level 2 workflow using prompt chaining to sequentially process symptoms, lookup conditions, and generate prescriptions automatically",
+      "A simple rule-based decision tree that maps symptoms to diagnoses without any LLM involvement"
+    ],
+    correct: 1,
+    explanation: "Following the lecture's principle of starting at the lowest sufficient level: Level 1 augmented LLM provides tool access (medical databases, drug interactions), memory (patient history), and structured output (formatted reports). Medical diagnosis is high-stakes, requiring human doctor oversight -- Level 3 autonomy would be inappropriate. The system augments the doctor's capabilities rather than replacing their judgment."
+  },
+  {
+    id: 48, module: 6,
+    text: "Design a 7-component LLM call structure for a financial advisor agent that helps users with investment decisions. Specify the system prompt and tool descriptions.",
+    options: [
+      "System prompt: 'You are an AI assistant.' Tools: 'general search engine.' No other components needed for financial advice.",
+      "System prompt: 'You are a financial advisor. Provide investment guidance based on user risk profile and market data. Always include disclaimers. Never guarantee returns.' Tool descriptions: 'market_data_api for real-time prices, portfolio_analyzer for risk assessment, news_search for market sentiment.' Plus retrieved context from user's portfolio history.",
+      "System prompt: 'Maximize user profits by recommending the highest-return investments available.' Tools: 'stock_trading_api for automatic buying and selling of securities.' No retrieved context needed.",
+      "System prompt: 'Answer financial questions briefly.' Tools: 'calculator for arithmetic operations.' Use few-shot examples from generic Q&A datasets for training."
+    ],
+    correct: 1,
+    explanation: "This design applies the 7-component framework properly: (1) System prompt with identity, behavior constraints, and safety guardrails (disclaimers, no guarantees); (4) Tool descriptions with specific, relevant tools (market data, portfolio analysis, news); (6) Retrieved context from user portfolio history. The system prompt is a fixed cost, so it should be focused on financial advising -- not generic -- following the lecture's specialist agent principle."
+  },
+  {
+    id: 49, module: 6,
+    text: "Create an architecture for a coding agent similar to Claude Code. Based on the lecture's description, what key components should the architecture include?",
+    options: [
+      "A code autocomplete engine that suggests the next line of code as the developer types",
+      "A harness interface providing the agent loop (plan, execute tool, observe, replan) with access to a language model for reasoning, an environment with file system and terminal access, and human oversight through the interface",
+      "A batch processing system that takes a specification file and outputs complete code without interaction",
+      "A pre-trained code generation model that outputs complete projects from a single prompt without tool use"
+    ],
+    correct: 1,
+    explanation: "The lecture described coding agent architecture with these components: (1) Interface/harness (terminal, VS Code) providing autonomous agency, (2) Language model for reasoning, (3) Environment (file system, terminal, web) for tool execution, (4) The agent loop: plan -> execute tool -> observe result -> replan. This is a Level 3 autonomous agent where the harness enables open-ended goal pursuit with human oversight through the interface."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design a customer support system that handles three query types: simple order tracking, complex complaints with photo evidence, and fraud reports. Apply the appropriate combination of workflow patterns.",
+    options: [
+      "A single autonomous agent that handles all three query types with the same processing pipeline",
+      "Three completely separate systems with no shared infrastructure or routing between them",
+      "A routing layer for intent classification, with prompt chaining for order tracking (lookup then format), parallelization for complex complaints (order lookup, image verification, and fraud check running simultaneously), and an evaluator-optimizer loop for fraud reports requiring iterative investigation with human escalation",
+      "A simple FAQ database that matches keywords to pre-written responses for all three types"
+    ],
+    correct: 2,
+    explanation: "This design composes multiple patterns as Lego blocks based on each query type's needs: routing classifies intent first (saving cost for simple queries), chaining handles sequential order tracking, parallelization enables concurrent processing for complex complaints (mirroring the lecture's sub-agent architecture with order lookup, image verification, and fraud detection), and evaluator-optimizer handles iterative fraud investigation. Human escalation provides oversight for high-stakes decisions."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l9_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l9_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l9_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

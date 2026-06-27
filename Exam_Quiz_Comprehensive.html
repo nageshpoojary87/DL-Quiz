@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Comprehensive Exam Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a0533 0%,#0d1b3e 50%,#0a0f2c 100%);color:#e0e0e0;min-height:100vh;padding-bottom:40px}
+.header{background:linear-gradient(90deg,#6a0dad,#3a0ca3,#4361ee);padding:20px 30px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(106,13,173,0.5)}
+.header h1{font-size:1.6em;color:#fff;margin-bottom:4px}
+.header .subtitle{font-size:0.9em;color:#c9b8ff;margin-bottom:10px}
+.progress-bar-container{background:rgba(255,255,255,0.15);border-radius:12px;height:18px;width:100%;max-width:700px;margin:0 auto;overflow:hidden;position:relative}
+.progress-bar{height:100%;background:linear-gradient(90deg,#00c9ff,#92fe9d);border-radius:12px;transition:width 0.4s ease;width:0%}
+.progress-text{position:absolute;top:0;left:0;right:0;text-align:center;font-size:0.75em;line-height:18px;color:#fff;font-weight:bold;text-shadow:0 0 4px rgba(0,0,0,0.5)}
+.container{max-width:900px;margin:0 auto;padding:20px}
+.controls-panel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;margin-bottom:24px}
+.controls-panel h2{color:#b388ff;margin-bottom:16px;font-size:1.2em}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:20px}
+.module-checkbox{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,0.05);border-radius:10px;cursor:pointer;transition:all 0.2s}
+.module-checkbox:hover{background:rgba(255,255,255,0.1)}
+.module-checkbox input{accent-color:#b388ff;width:18px;height:18px;cursor:pointer}
+.module-checkbox label{cursor:pointer;font-size:0.9em;flex:1}
+.module-checkbox .mod-tag{background:linear-gradient(135deg,#6a0dad,#4361ee);padding:2px 8px;border-radius:6px;font-size:0.75em;font-weight:bold;color:#fff;white-space:nowrap}
+.toggle-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px;align-items:center}
+.toggle-btn{padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);color:#ccc;cursor:pointer;font-size:0.85em;transition:all 0.2s;user-select:none}
+.toggle-btn:hover{background:rgba(255,255,255,0.12)}
+.toggle-btn.active{background:linear-gradient(135deg,#6a0dad,#4361ee);color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(106,13,173,0.4)}
+.start-btn{display:inline-block;padding:14px 48px;background:linear-gradient(135deg,#6a0dad,#4361ee);color:#fff;border:none;border-radius:12px;font-size:1.1em;cursor:pointer;font-weight:bold;transition:all 0.3s;box-shadow:0 4px 20px rgba(106,13,173,0.4)}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(106,13,173,0.6)}
+.start-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.score-bar{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px 20px;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.score-item{text-align:center}
+.score-item .label{font-size:0.75em;color:#999;text-transform:uppercase}
+.score-item .value{font-size:1.3em;font-weight:bold;color:#b388ff}
+.timer-display{font-size:1.4em;font-weight:bold;color:#ff6b6b;font-variant-numeric:tabular-nums}
+.timer-display.warning{animation:pulse 0.5s ease-in-out infinite alternate}
+@keyframes pulse{from{color:#ff6b6b}to{color:#ff0000}}
+.question-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:28px;margin-bottom:20px;transition:all 0.3s}
+.question-card .q-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.question-card .q-number{font-size:0.85em;color:#b388ff;font-weight:bold}
+.question-card .q-module{font-size:0.75em;background:linear-gradient(135deg,#6a0dad,#4361ee);padding:3px 10px;border-radius:8px;color:#fff}
+.question-card .q-text{font-size:1.05em;line-height:1.6;margin-bottom:18px;color:#fff}
+.options-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.option-btn{width:100%;text-align:left;padding:14px 18px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;color:#e0e0e0;cursor:pointer;font-size:0.95em;transition:all 0.2s;line-height:1.4}
+.option-btn:hover:not(.disabled){background:rgba(255,255,255,0.1);border-color:rgba(179,136,255,0.4)}
+.option-btn.correct{background:rgba(76,175,80,0.2);border-color:#4CAF50;color:#81C784}
+.option-btn.wrong{background:rgba(244,67,54,0.2);border-color:#F44336;color:#EF9A9A}
+.option-btn.show-correct{background:rgba(76,175,80,0.15);border-color:#4CAF50;color:#81C784}
+.option-btn.disabled{cursor:default;opacity:0.85}
+.option-letter{display:inline-block;width:28px;height:28px;line-height:28px;text-align:center;background:rgba(255,255,255,0.1);border-radius:50%;margin-right:10px;font-weight:bold;font-size:0.85em;flex-shrink:0}
+.explanation-box{margin-top:16px;padding:16px;background:rgba(179,136,255,0.1);border-left:4px solid #b388ff;border-radius:0 10px 10px 0;font-size:0.9em;line-height:1.5;color:#d4c4ff;display:none}
+.explanation-box.visible{display:block}
+.nav-buttons{display:flex;justify-content:space-between;margin-top:20px;gap:12px;flex-wrap:wrap}
+.nav-btn{padding:12px 28px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#ccc;cursor:pointer;font-size:0.95em;transition:all 0.2s}
+.nav-btn:hover{background:rgba(255,255,255,0.12)}
+.nav-btn.primary{background:linear-gradient(135deg,#6a0dad,#4361ee);color:#fff;border-color:transparent}
+.results-panel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:32px;text-align:center}
+.results-panel h2{font-size:1.8em;color:#b388ff;margin-bottom:20px}
+.results-score{font-size:3em;font-weight:bold;background:linear-gradient(135deg,#00c9ff,#92fe9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.results-detail{font-size:1.1em;color:#ccc;margin-bottom:24px}
+.module-breakdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:24px 0;text-align:left}
+.mod-score-card{background:rgba(255,255,255,0.05);border-radius:12px;padding:16px}
+.mod-score-card .mod-name{font-size:0.85em;color:#b388ff;margin-bottom:6px;font-weight:bold}
+.mod-score-card .mod-bar-bg{background:rgba(255,255,255,0.1);border-radius:6px;height:10px;overflow:hidden;margin-bottom:4px}
+.mod-score-card .mod-bar-fill{height:100%;border-radius:6px;transition:width 0.6s ease}
+.mod-score-card .mod-pct{font-size:0.8em;color:#999}
+.wrong-review{text-align:left;margin-top:30px}
+.wrong-review h3{color:#ff8a80;margin-bottom:16px;font-size:1.1em}
+.wrong-item{background:rgba(244,67,54,0.08);border:1px solid rgba(244,67,54,0.2);border-radius:12px;padding:16px;margin-bottom:12px}
+.wrong-item .wi-q{font-weight:bold;color:#fff;margin-bottom:8px;font-size:0.95em}
+.wrong-item .wi-your{color:#EF9A9A;font-size:0.85em;margin-bottom:4px}
+.wrong-item .wi-correct{color:#81C784;font-size:0.85em;margin-bottom:4px}
+.wrong-item .wi-explain{color:#b0b0b0;font-size:0.85em;font-style:italic;margin-top:6px}
+.btn-group{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.hidden{display:none!important}
+.study-badge{position:fixed;top:80px;right:20px;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;padding:8px 16px;border-radius:8px;font-weight:bold;font-size:0.85em;z-index:99;box-shadow:0 4px 15px rgba(238,90,36,0.4)}
+@media(max-width:600px){.header h1{font-size:1.2em}.container{padding:12px}.question-card{padding:18px}.module-grid{grid-template-columns:1fr}.module-breakdown{grid-template-columns:1fr}.option-btn{padding:12px 14px;font-size:0.9em}.results-score{font-size:2.2em}}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+<div class="header">
+<h1>DA225o Deep Learning - Comprehensive Exam Quiz</h1>
+<div class="subtitle">IISc Bangalore | 180 Questions across 6 Modules</div>
+<div class="progress-bar-container">
+<div class="progress-bar" id="progressBar"></div>
+<div class="progress-text" id="progressText">0 / 0</div>
+</div>
+</div>
+
+<div id="studyBadge" class="study-badge hidden">STUDY MODE</div>
+
+<div class="container">
+<!-- Setup Panel -->
+<div id="setupPanel" class="controls-panel">
+<h2>Select Modules & Settings</h2>
+<div class="module-grid" id="moduleGrid"></div>
+<div class="toggle-row">
+<button class="toggle-btn" id="selectAllBtn" onclick="toggleSelectAll()">Select All</button>
+<button class="toggle-btn" id="studyToggle" onclick="toggleStudy()">Study Mode</button>
+<button class="toggle-btn" id="timerToggle" onclick="toggleTimer()">30s Timer</button>
+<button class="toggle-btn" id="shuffleToggle" onclick="toggleShuffle()">Shuffle</button>
+</div>
+<div style="text-align:center;margin-top:16px">
+<button class="start-btn" id="startBtn" onclick="startQuiz()">Start Quiz</button>
+</div>
+</div>
+
+<!-- Quiz Area -->
+<div id="quizArea" class="hidden">
+<div class="score-bar" id="scoreBar">
+<div class="score-item"><div class="label">Score</div><div class="value" id="scoreDisplay">0/0</div></div>
+<div class="score-item"><div class="label">Correct</div><div class="value" id="correctDisplay" style="color:#81C784">0</div></div>
+<div class="score-item"><div class="label">Wrong</div><div class="value" id="wrongDisplay" style="color:#EF9A9A">0</div></div>
+<div class="score-item"><div class="label">Remaining</div><div class="value" id="remainingDisplay">0</div></div>
+<div class="score-item" id="timerArea" class="hidden"><div class="label">Timer</div><div class="timer-display" id="timerDisplay">30</div></div>
+</div>
+<div id="questionContainer"></div>
+<div class="nav-buttons">
+<button class="nav-btn" id="prevBtn" onclick="prevQuestion()">Previous</button>
+<span id="qCounter" style="color:#999;align-self:center;font-size:0.9em"></span>
+<button class="nav-btn primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+</div>
+
+<!-- Results Panel -->
+<div id="resultsPanel" class="hidden"></div>
+</div>
+
+<script>
+const allQuestions=[
+{id:1,module:"GenAI & NLP Foundations",question:"What distinguishes Predictive AI from Generative AI?",options:["Predictive AI uses neural networks, Generative AI uses decision trees","Predictive AI outputs fixed-length vectors, Generative AI outputs variable-length sequences","Predictive AI is supervised, Generative AI is unsupervised","Predictive AI works on text, Generative AI works on images"],correct:1,explanation:"Predictive AI maps to a fixed output space (R^n), while Generative AI produces variable-length sequences/images/audio."},
+{id:2,module:"GenAI & NLP Foundations",question:"In Byte Pair Encoding (BPE), what is the starting vocabulary?",options:["All English words","The 1000 most common words","Individual characters from UTF-8 (256 tokens)","All subwords of length 3"],correct:2,explanation:"BPE starts with 256 UTF-8 byte tokens and iteratively merges the most frequent adjacent pairs."},
+{id:3,module:"GenAI & NLP Foundations",question:"What is the key advantage of word embeddings over one-hot encoding?",options:["Smaller file size","Geometric distance between vectors reflects semantic relationships","Faster training time","Works with any programming language"],correct:1,explanation:"Embeddings are dense, low-dimensional, learned from data so L2/cosine distance preserves semantic meaning."},
+{id:4,module:"GenAI & NLP Foundations",question:"Which of these is a Natural Language Understanding (NLU) task?",options:["Machine translation","Text summarization","Sentiment analysis","Language modeling"],correct:2,explanation:"NLU tasks analyze text (sentiment, NER, topic modeling). NLG tasks generate text (translation, summarization)."},
+{id:5,module:"GenAI & NLP Foundations",question:"In the AI/ML workflow, what should be established BEFORE exploring models?",options:["The deployment pipeline","A data, domain, and SoTA baseline","The neural network architecture","The production monitoring dashboard"],correct:1,explanation:"Step 2: gather data and establish baselines before model exploration in Step 3."},
+{id:6,module:"GenAI & NLP Foundations",question:"What is a Foundation Model?",options:["The first neural network ever created","A large-scale model trained on diverse data serving as base for multiple downstream tasks","A model for one specific task only","A model with exactly 1 billion parameters"],correct:1,explanation:"Foundation models (GPT, BERT, T5) are trained on vast diverse data and adapted via prompting, RAG, or fine-tuning."},
+{id:7,module:"GenAI & NLP Foundations",question:"In WordPiece tokenization, how is the merge score calculated?",options:["Pair frequency divided by sum of individual frequencies","Pair frequency divided by product of individual frequencies","Product of individual frequencies divided by pair frequency","Simply the frequency of the pair"],correct:1,explanation:"score = freq(pair)/(freq(a)*freq(b)), penalizing merging very common individual tokens."},
+{id:8,module:"GenAI & NLP Foundations",question:"Which data type would you typically use a CNN for?",options:["Tabular data","Time series data","Image data","Graph data"],correct:2,explanation:"CNNs exploit spatial locality in images. For tabular: gradient boosted trees. For sequences: transformers."},
+{id:9,module:"GenAI & NLP Foundations",question:"What is the difference between autoregressive and diffusion generation?",options:["Autoregressive is faster","Autoregressive generates sequentially; diffusion refines all outputs simultaneously","Diffusion only works for text","Autoregressive requires more parameters"],correct:1,explanation:"LLMs generate one token at a time. Diffusion models update all pixels/patches simultaneously at each step."},
+{id:10,module:"GenAI & NLP Foundations",question:"An embedding layer matrix has shape:",options:["(embedding_dim, vocab_size)","(vocab_size, embedding_dim)","(vocab_size, vocab_size)","(embedding_dim, embedding_dim)"],correct:1,explanation:"W has shape (V x d). Looking up token i returns the i-th row of dimension d."},
+{id:11,module:"GenAI & NLP Foundations",question:"Which is NOT a Generative AI modality?",options:["Text to Image","Text to Audio","Tabular regression","Image to Video"],correct:2,explanation:"Tabular regression is Predictive AI with fixed output space."},
+{id:12,module:"GenAI & NLP Foundations",question:"What are the three questions to determine if something is truly AI?",options:["Is it fast? Accurate? Cheap?","Does task need human effort? Did behavior emerge from data? Can it make autonomous decisions?","Does it use GPUs? Have parameters? Scale?","Is it supervised? Neural? Deployed?"],correct:1,explanation:"Per lecture: effort/training needed, emergent behavior, autonomous adaptive decisions."},
+{id:13,module:"GenAI & NLP Foundations",question:"In BPE with corpus 'low lower newest widest', what merges first?",options:["'l' + 'o'","'e' + 's'","'l'+'o'+'w'","'e' + 'r'"],correct:1,explanation:"Most frequent pair 'e'+'s' appears in newest and widest, so merges first to 'es'."},
+{id:14,module:"GenAI & NLP Foundations",question:"What does 'conversation commerce' refer to?",options:["Selling programming tools","Shopping through natural conversations via messaging","Converting speech to text","AI writing product descriptions"],correct:1,explanation:"Shopping via natural conversations on WhatsApp, Messenger etc. 3-5x conversion vs traditional e-commerce."},
+{id:15,module:"GenAI & NLP Foundations",question:"Which is the HARDEST NLP task on the difficulty spectrum?",options:["Spell checking","Text classification","Open domain conversational agent","Keyword-based retrieval"],correct:2,explanation:"Spectrum: easy (spell check) -> medium (classification, summarization) -> hard (translation, open-domain conversation)."},
+{id:16,module:"GenAI & NLP Foundations",question:"MNIST normalization uses mean=0.1307, std=0.3081. Why?",options:["To make pixels binary","To standardize pixel values for consistent gradient descent convergence","To resize the image","To apply data augmentation"],correct:1,explanation:"Precomputed dataset mean/std. Normalizing ensures consistent scale for training."},
+{id:17,module:"GenAI & NLP Foundations",question:"In Vision Transformer (ViT), how is an image tokenized?",options:["Each pixel becomes a token","Split into patches, flatten, linearly project, add position embeddings","Convert to text first","Only edges become tokens"],correct:1,explanation:"ViT splits into fixed patches, flattens, projects through linear layer, adds position embeddings."},
+{id:18,module:"GenAI & NLP Foundations",question:"Audio tokenization converts a waveform to:",options:["Individual characters","Sequence of acoustic feature vectors (e.g., log mel spectrum)","Binary data","Musical notes"],correct:1,explanation:"Each vector represents a small time window of the signal."},
+{id:19,module:"GenAI & NLP Foundations",question:"What is 'AI Snake Oil'?",options:["A specific AI model","Products labeled as AI for hype without genuine AI capabilities","A training technique","Data augmentation"],correct:1,explanation:"Economy: labeling something as AI increases sales. Important to understand actual AI capabilities."},
+{id:20,module:"GenAI & NLP Foundations",question:"Continuous vs categorical data:",options:["Continuous is always text; categorical is numbers","Continuous takes any value in a range; categorical has discrete classes","They are the same","Continuous is only for regression; categorical only for generation"],correct:1,explanation:"Continuous: rainfall mm. Categorical: rain yes/no. Cardinality = number of categories."},
+{id:21,module:"GenAI & NLP Foundations",question:"What is the Embedding Layer's primary role?",options:["Compress model size","Map discrete token indices to learnable dense vector representations","Remove stop words","Count word frequencies"],correct:1,explanation:"Lookup table converting each token index to a d-dimensional vector, learned jointly with the task."},
+{id:22,module:"GenAI & NLP Foundations",question:"'Predicting tomorrow's stock price' is what type of task?",options:["GenAI text generation","Predictive AI regression","GenAI code generation","Unsupervised clustering"],correct:1,explanation:"Predicting a continuous value = regression under Predictive AI."},
+{id:23,module:"GenAI & NLP Foundations",question:"A GenAI customer support solution typically needs:",options:["Only an LLM","Intent detection, RAG, memory buffers, guardrails, human escalation","Just a database","Only a chatbot framework"],correct:1,explanation:"Complete solution: intent detection, RAG, memory, tools, guardrails, escalation, feedback."},
+{id:24,module:"GenAI & NLP Foundations",question:"Three essential Computer Vision tasks:",options:["Training, validation, testing","Classification, segmentation, object detection","Filtering, enhancement, compression","Encoding, decoding, generation"],correct:1,explanation:"Classification (labels), segmentation (pixel-wise), detection (bounding boxes)."},
+{id:25,module:"GenAI & NLP Foundations",question:"Single-label multi-class classification means:",options:["Each image can have multiple labels","Each image gets exactly one label from multiple possible classes","Only two classes exist","Labels are continuous values"],correct:1,explanation:"One label per input. Multi-label = multiple simultaneous labels."},
+{id:26,module:"GenAI & NLP Foundations",question:"Deep Learning is:",options:["The same as Machine Learning","A subset of ML using multi-layer neural networks","A superset of ML","Completely unrelated to ML"],correct:1,explanation:"AI > ML > Deep Learning. DL = neural networks with multiple layers learning hierarchical representations."},
+{id:27,module:"GenAI & NLP Foundations",question:"Why is setting stakeholder expectations important for AI?",options:["To impress with jargon","Non-specialists expect AI to 'understand' like humans; showing FP/FN rates prevents disappointment","To ask for budget","To reduce scope"],correct:1,explanation:"Show misclassification examples. Discuss FP/FN. Explain decision thresholds in simple language."},
+{id:28,module:"GenAI & NLP Foundations",question:"Supervised learning requires:",options:["No labels at all","Labeled data (input-output pairs)","Only clustering","Only dimensionality reduction"],correct:1,explanation:"Supervised = labeled. Unsupervised = unlabeled (clustering, anomaly detection)."},
+{id:29,module:"GenAI & NLP Foundations",question:"If you have labels and the target is a class, the task is:",options:["Regression","Classification","Clustering","Anomaly detection"],correct:1,explanation:"Labels? Yes -> Supervised. Target is class? -> Classification. Target is value? -> Regression."},
+{id:30,module:"GenAI & NLP Foundations",question:"What makes Agentic AI different from a chatbot?",options:["Agentic AI is faster","Agentic AI can perceive, plan, act, and evaluate with access to external tools","Chatbots use more parameters","Agentic AI doesn't use language models"],correct:1,explanation:"State awareness, reactive/proactive actions, external tools -- beyond simple prompt-response."},
+{id:31,module:"Neural Networks",question:"A neuron performs:",options:["Normalization and activation","Weighted linear combination + bias, then activation function","Convolution and pooling","Attention and feedforward"],correct:1,explanation:"z = w*x + b, then a = f(z)."},
+{id:32,module:"Neural Networks",question:"Dense layer: 100 inputs, 50 outputs. Parameters?",options:["5000","5050","5100","150"],correct:1,explanation:"(100*50)+50 = 5050."},
+{id:33,module:"Neural Networks",question:"Loss function for multi-class classification?",options:["MSE","Binary Cross-Entropy","Cross-Entropy Loss","Hinge Loss"],correct:2,explanation:"CE = -(1/m) * sum of y_ik * log(p_ik)."},
+{id:34,module:"Neural Networks",question:"1000 samples, batch_size=200. Iterations per epoch?",options:["200","1000","5","4000"],correct:2,explanation:"1000/200 = 5 iterations per epoch."},
+{id:35,module:"Neural Networks",question:"Parameters vs hyperparameters:",options:["Both learned during training","Params set before; hyperparams learned","Params learned from data; hyperparams set before training","They're the same"],correct:2,explanation:"Weights/biases learned by SGD. Learning rate, batch size set by practitioner."},
+{id:36,module:"Neural Networks",question:"Why is ReLU non-linear?",options:["Always negative outputs","Fails additivity: f(1)+f(-1) != f(0)","Infinite derivatives","Can't be computed"],correct:1,explanation:"f(1)+f(-1)=1+0=1, but f(0)=0. Since 1!=0, additivity fails."},
+{id:37,module:"Neural Networks",question:"Overfitting looks like:",options:["Both errors high","Training low, validation high","Both low","Training high, validation low"],correct:1,explanation:"Model memorized training data but doesn't generalize."},
+{id:38,module:"Neural Networks",question:"In transfer learning, typically:",options:["Delete pretrained weights","Freeze conv base, add new classifier head","Only use last layer","Double parameters"],correct:1,explanation:"Pretrained base captures general features. Freeze it, add task-specific head."},
+{id:39,module:"Neural Networks",question:"Softmax in output layer:",options:["Makes outputs positive","Converts logits to probability distribution summing to 1","Reduces parameters","Speeds training"],correct:1,explanation:"a_k = e^(z_k) / sum(e^(z_j)). Probabilities across K classes sum to 1."},
+{id:40,module:"Neural Networks",question:"K=5 cross-validation: validation data per fold?",options:["50%","80%","20%","10%"],correct:2,explanation:"1/K = 1/5 = 20% validation, 80% training per fold."},
+{id:41,module:"Neural Networks",question:"Why do we need bias?",options:["Make network larger","Allow activation to shift, fitting data not passing through origin","Regularize model","Speed computation"],correct:1,explanation:"Without bias, model constrained to pass through (0,0)."},
+{id:42,module:"Neural Networks",question:"theta_new = theta_old - eta * dL/dtheta means:",options:["Add gradient to approach minimum","Subtract gradient scaled by learning rate to reduce loss","Multiply params by learning rate","Replace params with gradient"],correct:1,explanation:"Negative gradient = steepest descent. eta controls step size."},
+{id:43,module:"Neural Networks",question:"Learning rate eta controls:",options:["Number of layers","Step size of parameter updates in gradient descent","Batch size","Loss function choice"],correct:1,explanation:"Too large -> overshooting. Too small -> slow convergence."},
+{id:44,module:"Neural Networks",question:"Input(784)->Dense(256)->Dense(128)->Dense(10). Total params?",options:["200,960","235,146","100,000","784,000"],correct:1,explanation:"784*256+256=200960, 256*128+128=32896, 128*10+10=1290. Total=235,146."},
+{id:45,module:"Neural Networks",question:"Early stopping means:",options:["Stop after one epoch","Stop when validation error starts increasing","Stop when loss=0","Train fixed epochs regardless"],correct:1,explanation:"Monitor validation loss. Stop at 'robust fit' before overfitting."},
+{id:46,module:"Neural Networks",question:"Output layer activation for binary classification:",options:["ReLU","Sigmoid","Linear","Softmax"],correct:1,explanation:"Sigmoid outputs [0,1] = P(class=1). Multi-class: softmax. Regression: linear."},
+{id:47,module:"Neural Networks",question:"MNIST input layer has 784 neurons because:",options:["Images are 784x784","Images are 28x28=784 pixels, flattened","784 classes","Batch size is 784"],correct:1,explanation:"28x28 grayscale image flattened to 1D vector."},
+{id:48,module:"Neural Networks",question:"Regularization is:",options:["Making network larger","Penalty that reduces capacity to overfit","Increasing learning rate","Adding more data"],correct:1,explanation:"L1/L2 penalty, dropout, normalization constrain the model."},
+{id:49,module:"Neural Networks",question:"Dropout regularization:",options:["Removes layers","Randomly sets fraction of neuron outputs to zero during training","Drops learning rate","Removes data points"],correct:1,explanation:"Forces redundant representations. Disabled during inference."},
+{id:50,module:"Neural Networks",question:"Underfitting looks like:",options:["Low train, high val error","Both train and validation errors are high","Both low","Val lower than train"],correct:1,explanation:"Model too simple to capture patterns."},
+{id:51,module:"Neural Networks",question:"Neural networks learn 'representation' by:",options:["Manual feature coding","Each layer transforms data via learned weights making downstream tasks easier","Memorizing examples","Using a lookup table"],correct:1,explanation:"Like unfolding a crumpled paper -- each layer makes data more separable."},
+{id:52,module:"Neural Networks",question:"Development-Testing paradigm:",options:["Dev on all data, test same","Split into dev set (train+tune) and test set (touched once for final eval)","Use all for testing","Dev without testing"],correct:1,explanation:"Dev set used iteratively. Test set held out, used ONCE."},
+{id:53,module:"Neural Networks",question:"In CNNs, parameter sharing means:",options:["All layers share params","All neurons in a channel share weights and bias","No sharing","Input/output share"],correct:1,explanation:"One filter applied across all positions. Dramatically reduces params vs dense."},
+{id:54,module:"Neural Networks",question:"CE loss for true class k with predicted p_k=0.9:",options:["-log(0.1)=2.30","-log(0.9) approx 0.105","0.9","0.1"],correct:1,explanation:"CE = -log(p_k). Higher probability -> lower loss."},
+{id:55,module:"Neural Networks",question:"All linear activations in all layers results in:",options:["More powerful network","Entire network collapses to single linear transformation","Faster training","Learning any function"],correct:1,explanation:"f(g(x)) = W2(W1x) = (W2W1)x. Depth adds no power without nonlinearity."},
+{id:56,module:"Neural Networks",question:"When false negatives are very costly, maximize:",options:["Precision","Recall","Accuracy","F1"],correct:1,explanation:"Recall = TP/(TP+FN). Catches as many true positives as possible."},
+{id:57,module:"Neural Networks",question:"MSE vs Cross-Entropy:",options:["Interchangeable","MSE for regression; CE for classification","MSE is faster","CE only for binary"],correct:1,explanation:"MSE measures distance for continuous targets. CE measures divergence for probability targets."},
+{id:58,module:"Neural Networks",question:"'Capacity' of a neural network:",options:["Data storage amount","Tendency to overfit, related to number of parameters","Input size","Speed"],correct:1,explanation:"More parameters = higher capacity = more flexibility but more overfitting risk."},
+{id:59,module:"Neural Networks",question:"Contour lines in gradient descent visualization represent:",options:["Data points","Surfaces of equal loss value in parameter space","Learning rates","Layers"],correct:1,explanation:"Each contour = same loss. GD navigates toward the minimum."},
+{id:60,module:"Neural Networks",question:"Adam optimizer is:",options:["A layer type","SGD variant with adaptive per-parameter learning rates using momentum","A loss function","A preprocessing technique"],correct:1,explanation:"Combines momentum + RMSprop. Default optimizer for most NN training."},
+{id:61,module:"Transformers & LLMs",question:"Self-attention solves:",options:["Reducing model size","Making token representations context-aware","Speeding training","Reducing memory"],correct:1,explanation:"'station' gets different representations in 'train station' vs 'police station'."},
+{id:62,module:"Transformers & LLMs",question:"Why divide by sqrt(d_k) in attention?",options:["Reduce parameters","Prevent large dot products from pushing softmax to extreme values","Speed up","Normalize vocab size"],correct:1,explanation:"Keeps variance stable as d_k grows."},
+{id:63,module:"Transformers & LLMs",question:"Masked vs self-attention:",options:["Different weight matrices","Masked prevents attending to future positions","Self is faster","Masked only for images"],correct:1,explanation:"Future positions set to -inf before softmax for autoregressive generation."},
+{id:64,module:"Transformers & LLMs",question:"GPT-2 small has how many decoder blocks?",options:["6","12","24","96"],correct:1,explanation:"12 blocks, 117M params, 768 d_model, 512 seq length."},
+{id:65,module:"Transformers & LLMs",question:"LM Head does:",options:["Computes attention","Projects hidden state to vocab-sized logits via linear layer","Generates embeddings","Applies LayerNorm"],correct:1,explanation:"logits = W_U * h_T, then softmax for next-token probabilities."},
+{id:66,module:"Transformers & LLMs",question:"Temperature T=0.3 makes distribution:",options:["More flat","More peaked/concentrated","Random","Binary"],correct:1,explanation:"T<1 sharpens. T>1 flattens. T=1 is default."},
+{id:67,module:"Transformers & LLMs",question:"Top-p vs Top-k:",options:["Top-p selects fixed count","Top-p dynamically adjusts token count based on cumulative probability","Top-p is slower","Top-p needs reward model"],correct:1,explanation:"Top-k keeps exactly k tokens. Top-p keeps smallest set with cumulative prob >= p."},
+{id:68,module:"Transformers & LLMs",question:"LayerNorm vs BatchNorm:",options:["Identical","LayerNorm over features; BatchNorm over batch","LayerNorm for images only","BatchNorm over features"],correct:1,explanation:"LayerNorm: axis=-1 (features). BatchNorm: axis=0 (batch). Transformers use LayerNorm."},
+{id:69,module:"Transformers & LLMs",question:"Chain-of-Thought prompting:",options:["Reduces model size","Model explains reasoning step-by-step before answering","More training data","Smaller vocabulary"],correct:1,explanation:"CoT dramatically improves math/logic by making reasoning explicit."},
+{id:70,module:"Transformers & LLMs",question:"RAG is:",options:["Training technique","Retrieval Augmented Generation -- adds context from external databases","Activation function","Loss function"],correct:1,explanation:"Retriever fetches relevant chunks; generator uses them in context."},
+{id:71,module:"Transformers & LLMs",question:"Naive RAG fails because:",options:["Too expensive","Single-hop, lexical gap, no reranking, no evaluation","Too much memory","English only"],correct:1,explanation:"Can't synthesize across chunks, misses semantic matches, no quality feedback."},
+{id:72,module:"Transformers & LLMs",question:"RLHF process:",options:["Trains from scratch","Human preferences -> reward model -> optimize LLM with PPO","No human input","Replaces pre-training"],correct:1,explanation:"Step1: SFT. Step2: Train reward model from rankings. Step3: PPO optimization."},
+{id:73,module:"Transformers & LLMs",question:"Self-attention output for a token is:",options:["A scalar score","Weighted sum of all value vectors using query-key attention weights","Original embedding unchanged","Random vector"],correct:1,explanation:"output = sum(softmax(q*k_i/sqrt(d_k)) * v_i)."},
+{id:74,module:"Transformers & LLMs",question:"Three weight matrices in self-attention:",options:["W_input, W_output, W_bias","W_Q (query), W_K (key), W_V (value)","W_1, W_2, W_3","W_embed, W_pos, W_norm"],correct:1,explanation:"Q=what am I looking for? K=what do I contain? V=what info do I carry?"},
+{id:75,module:"Transformers & LLMs",question:"Why positional encoding?",options:["Reduce computation","Attention has no inherent order; position must be explicitly encoded","Increase vocab","Enable batching"],correct:1,explanation:"Without it, 'the cat sat' and 'sat cat the' produce identical representations."},
+{id:76,module:"Transformers & LLMs",question:"Multi-head attention advantage:",options:["Fewer parameters","Different heads attend to different relationship types simultaneously","Faster","Less memory"],correct:1,explanation:"Each head learns different patterns (syntactic, semantic, positional)."},
+{id:77,module:"Transformers & LLMs",question:"GPT vocabulary size:",options:["256","~50,257 BPE tokens","1,000,000","768"],correct:1,explanation:"LM head projects from d_model to ~50K vocabulary."},
+{id:78,module:"Transformers & LLMs",question:"GPT pre-training task:",options:["Classification","Next-token prediction on massive unlabeled text","Translation","QA"],correct:1,explanation:"Self-supervised: predict next token. GPT-3 trained on 300B tokens."},
+{id:79,module:"Transformers & LLMs",question:"Residual/skip connections:",options:["Skip entire layers","Out = In + Layer(In), enabling gradient flow","Reduce model size","Speed inference"],correct:1,explanation:"Layer only needs to learn residual f(In) = Out - In."},
+{id:80,module:"Transformers & LLMs",question:"RMSNorm:",options:["A loss function","LayerNorm without mean subtraction; used in LLaMA, Mistral","Attention mechanism","Data augmentation"],correct:1,explanation:"y = gamma * x/RMS(x). ~10% faster, empirically equivalent."},
+{id:81,module:"Transformers & LLMs",question:"'Emergent ability' in LLMs:",options:["Explicitly programmed","Capabilities appearing at scale without explicit training","Decrease with size","Only in open-source"],correct:1,explanation:"CoT, few-shot learning emerge at sufficient scale."},
+{id:82,module:"Transformers & LLMs",question:"HyDE (Hypothetical Document Embeddings):",options:["Training method","Generate hypothetical answer, embed it instead of query, retrieve similar docs","Vector database","Loss function"],correct:1,explanation:"Bridges query-document embedding gap."},
+{id:83,module:"Transformers & LLMs",question:"BM25 provides what dense retrieval doesn't?",options:["Semantic understanding","Exact keyword matching for rare terms without GPU","Cross-lingual support","Synonym handling"],correct:1,explanation:"Sparse/lexical excels at exact match. Hybrid (BM25+dense) improves recall 10-30%."},
+{id:84,module:"Transformers & LLMs",question:"Cross-encoder reranker:",options:["Encodes independently","Encodes query+document jointly for higher precision on short list","Keyword filter","Preprocessing"],correct:1,explanation:"Too slow for full corpus -- reranks top-N from bi-encoder stage 1."},
+{id:85,module:"Transformers & LLMs",question:"GELU activation:",options:["Simpler ReLU","x*Phi(x), smooth non-monotonic, default in GPT-2/3","Sigmoid variant","Linear"],correct:1,explanation:"Allows small negative activations to flow through, unlike ReLU's hard cutoff."},
+{id:86,module:"Transformers & LLMs",question:"SwiGLU:",options:["Attention type","Gated activation: Swish(xW) * (xV), used in LLaMA/PaLM/Mistral","Tokenization","Loss function"],correct:1,explanation:"Element-wise product of Swish branch and linear branch. 3 weight matrices."},
+{id:87,module:"Transformers & LLMs",question:"RAGAS measures:",options:["Model size","Faithfulness, answer relevancy, context precision, context recall","Training speed","Parameters"],correct:1,explanation:"Four dimensions for evaluating RAG pipelines."},
+{id:88,module:"Transformers & LLMs",question:"Best-of-N sampling:",options:["Train N models","Generate N responses, score with verifier, return best","Use N-th token","Reduce vocab to N"],correct:1,explanation:"Linear cost, log-scale quality gains. Embarrassingly parallel."},
+{id:89,module:"Transformers & LLMs",question:"ORM vs PRM:",options:["Same thing","ORM scores final answer only; PRM scores each reasoning step","ORM is costlier","PRM needs no training"],correct:1,explanation:"PRM enables tree search guidance. Central to OpenAI o-series."},
+{id:90,module:"Transformers & LLMs",question:"Self-attention resolves 'it' in 'The animal...because it was tired':",options:["Meaning of 'street'","'it' refers to 'animal' via high attention weights","Sentence tense","Language"],correct:1,explanation:"Attention weights connect 'it' to 'animal' for coreference resolution."},
+{id:91,module:"Spec-Driven Development",question:"Main problem with vibe coding:",options:["Too many tokens","No source of truth; Claude forgets intent after context drift","Too slow","Needs GPU"],correct:1,explanation:"No spec, no reviewable diffs, no acceptance criteria. Breaks at scale."},
+{id:92,module:"Spec-Driven Development",question:"SDD mental model:",options:["Claude=architect, you=contractor","You=architect, Claude=contractor, spec=contract","Equal partners","Code=spec"],correct:1,explanation:"You write spec+criteria. Claude reads, plans, executes, reports."},
+{id:93,module:"Spec-Driven Development",question:"If Claude's plan reveals spec ambiguity:",options:["Let Claude decide","Fix the spec first, then re-plan","Ignore and code","Delete project"],correct:1,explanation:"Never implement from ambiguous spec."},
+{id:94,module:"Spec-Driven Development",question:"'think hard' in Claude Code:",options:["Reduces tokens","Triggers extended/deeper reasoning","Faster model","Code execution"],correct:1,explanation:"'think'=moderate depth. 'think hard'=deeper, more tokens."},
+{id:95,module:"Spec-Driven Development",question:"Correct SDD workflow order:",options:["Plan->Spec->Implement->Verify->Iterate","Spec->Plan->Implement->Verify->Iterate","Implement->Test->Spec->Plan","Code->Review->Test->Deploy"],correct:1,explanation:"Always spec first, then plan, implement one phase, verify, iterate."},
+{id:96,module:"Spec-Driven Development",question:"CLAUDE.md hierarchy highest priority:",options:["~/.claude/CLAUDE.md","project/CLAUDE.md","project/src/CLAUDE.md","All equal"],correct:2,explanation:"Most-specific file wins. Subdirectory > project > global."},
+{id:97,module:"Spec-Driven Development",question:"Skill vs Custom Slash Command:",options:["Same thing","Skills: SKILL.md with YAML, auto-invoke, dynamic context; Commands: simpler .md files","Skills are built-in only","Commands are more powerful"],correct:1,explanation:"Skills supersede same-named commands. Support allowed-tools scoping."},
+{id:98,module:"Spec-Driven Development",question:"/compact command:",options:["Deletes files","Compresses conversation history into summary, freeing context","Compiles code","Runs tests"],correct:1,explanation:"Use when >80% context used. /compact focus on X."},
+{id:99,module:"Spec-Driven Development",question:"CLAUDE.md contains:",options:["Source code","Stack, conventions, build/test commands, known constraints","Git history","Passwords"],correct:1,explanation:"Persistent project memory loaded every session."},
+{id:100,module:"Spec-Driven Development",question:"Agentic Loop in Claude Code:",options:["Python for loop","Gather Context->Take Action->Verify Results, loop until complete","Training loop","Debug cycle"],correct:1,explanation:"Read files->edit/bash->run tests/check diffs->loop."},
+{id:101,module:"Spec-Driven Development",question:"/loop command is for:",options:["Creating code loops","Iterative fix-and-retest cycles when tests fail","Looping files","Restarting"],correct:1,explanation:"Claude runs tests, fixes, re-runs until all green."},
+{id:102,module:"Spec-Driven Development",question:"/diff shows:",options:["Model differences","All changes Claude made in current session","Two file comparison","Git log"],correct:1,explanation:"Interactive diff viewer for session changes."},
+{id:103,module:"Spec-Driven Development",question:"claude -p 'prompt' does:",options:["Starts interactive session","One-shot headless command without interactive session","Pauses","Prints help"],correct:1,explanation:"For CI/CD pipelines and scripts."},
+{id:104,module:"Spec-Driven Development",question:"allowed-tools in Skill YAML:",options:["Lists all tools","Restricts which tools Claude can use when skill is active","Installs tools","Disables tools"],correct:1,explanation:"Security and scope control per skill."},
+{id:105,module:"Spec-Driven Development",question:"When a test fails in Verify phase:",options:["Skip it","Fix without changing spec or acceptance criteria","Change criteria to pass","Delete test"],correct:1,explanation:"Tests are ground truth. Fix implementation, not criteria."},
+{id:106,module:"Spec-Driven Development",question:"Dynamic context injection in Skills:",options:["Manual typing","! shell commands in SKILL.md inject live output","Copying files","Importing libs"],correct:1,explanation:"!`git status` runs and injects output before Claude sees the skill."},
+{id:107,module:"Spec-Driven Development",question:"/context shows:",options:["CLAUDE.md contents","Context window usage gauge","Conversation history","Available models"],correct:1,explanation:"If >80%, use /compact."},
+{id:108,module:"Spec-Driven Development",question:"Why commit after each SDD phase?",options:["Increase tokens","Git is your undo button -- revert if something breaks","Show git skills","Not necessary"],correct:1,explanation:"Clean history + safety net."},
+{id:109,module:"Spec-Driven Development",question:"Good spec anatomy:",options:["One-line description","Goal, Constraints, Inputs/Outputs, Acceptance Criteria, Output Files","Only code comments","README file"],correct:1,explanation:"Five required elements before any code."},
+{id:110,module:"Spec-Driven Development",question:"Spec anti-patterns:",options:["Being too specific","Ambiguous goals, no criteria, missing file list, over-specified implementation","Using markdown","Too many constraints"],correct:1,explanation:"Specify WHAT not HOW."},
+{id:111,module:"Spec-Driven Development",question:"SDD shines for:",options:["Novel algorithms","Greenfield projects, boilerplate, refactoring, test generation, docs","Deep math","Numerical debugging"],correct:1,explanation:"Where spec can be written precisely. Claude=contractor not researcher."},
+{id:112,module:"Spec-Driven Development",question:"Intellectual ownership in SDD:",options:["Claude owns code","You must understand every function Claude writes","University owns all","No one owns it"],correct:1,explanation:"Can't explain it? Spec wasn't precise enough."},
+{id:113,module:"Spec-Driven Development",question:"@src/model.py syntax:",options:["Imports module","References a specific file in prompt","Deletes file","Creates file"],correct:1,explanation:"@ references file. # writes to CLAUDE.md. ! runs shell."},
+{id:114,module:"Spec-Driven Development",question:"--dangerously-skip-permissions:",options:["Makes code unsafe","Skips confirmations in sandboxed/CI environments only","Deletes security","Bypasses auth"],correct:1,explanation:"Only for isolated environments."},
+{id:115,module:"Spec-Driven Development",question:"/fork vs /resume:",options:["Same thing","/fork branches conversation; /resume returns to prior session","/fork creates git fork","/resume restarts"],correct:1,explanation:"Different tools for different needs."},
+{id:116,module:"Spec-Driven Development",question:"/effort command:",options:["Sets retries","Sets reasoning depth: low->medium->high->xhigh->max","Token budget","Batch size"],correct:1,explanation:"Higher=more thinking tokens=better for complex problems."},
+{id:117,module:"Spec-Driven Development",question:"JSONL logs in academics:",options:["For debugging","Audit trail measuring depth of engagement with Claude","Storage","Not important"],correct:1,explanation:"Measures HOW you used Claude, not WHETHER."},
+{id:118,module:"Spec-Driven Development",question:"git-commit skill vs regular commit:",options:["No difference","Reads status/diff as context, proposes descriptive message, confirms before committing, never pushes","Pushes to remote","Deletes branches"],correct:1,explanation:"Dynamic context + conventional commit message + confirmation."},
+{id:119,module:"Spec-Driven Development",question:"GPT-2 assignment specs:",options:["Encoder-decoder, 6 blocks","Decoder, 12 blocks, 768 d_model, 512 seq length","CNN, 50 layers","RNN with LSTM"],correct:1,explanation:"117M params, BooksCorpus training data."},
+{id:120,module:"Spec-Driven Development",question:"Wrong approach in Phase 5 Iterate:",options:["Fix spec","Edit model.py directly to pass test without touching SPEC.md","Re-plan","Use /compact"],correct:1,explanation:"Never patch code around spec ambiguity."},
+{id:121,module:"Agentic AI",question:"Three levels of agentic systems:",options:["Small, Medium, Large","Augmented LLM, Workflow Patterns, Autonomous Agents","Input, Processing, Output","Training, Validation, Testing"],correct:1,explanation:"Each builds on previous. Start at lowest level that solves your problem."},
+{id:122,module:"Agentic AI",question:"ReAct cycle:",options:["Plan->Execute->Report","Thought->Action->Observation (loop)","Input->Output->Feedback","Query->Retrieve->Generate"],correct:1,explanation:"Interleaves reasoning traces with tool actions."},
+{id:123,module:"Agentic AI",question:"Routing vs Orchestrator-Worker:",options:["Routing faster","Routing: fixed handlers, no synthesis; O-W: dynamic decomposition with synthesis","O-W fewer API calls","Routing needs more agents"],correct:1,explanation:"Routing is terminal dispatch. O-W has plan that can change on intermediate results."},
+{id:124,module:"Agentic AI",question:"MCP standardizes:",options:["Agent-to-agent","Agent-to-tool interoperability","Model training","Data storage"],correct:1,explanation:"Like USB-C for AI. Separates capability providers from consumers."},
+{id:125,module:"Agentic AI",question:"When NOT to use agents:",options:["Complex tasks","Latency <1s needed or no human oversight possible","External tools needed","Reasoning required"],correct:1,explanation:"Each hop adds 0.5-2s. No oversight + irreversible actions = dangerous."},
+{id:126,module:"Agentic AI",question:"Unbounded loops pitfall:",options:["Too many agents","Agent never terminates -- no max_iterations or reliable stop condition","Out of memory","Wrong model"],correct:1,explanation:"Fix: hard step limit, deterministic stopping, infrastructure timeout."},
+{id:127,module:"Agentic AI",question:"A2A agent discovery:",options:["Central database","Agent Cards (JSON)","Email","Manual config"],correct:1,explanation:"Describes capabilities, communication protocol, supported methods."},
+{id:128,module:"Agentic AI",question:"Evaluator-Optimizer pattern:",options:["Evaluates performance","Generator produces, evaluator scores against rubric, loops until threshold","Hyperparameter tuning","Preprocessing"],correct:1,explanation:"Feedback must be actionable, not just a score."},
+{id:129,module:"Agentic AI",question:"Multi-agent state management principle:",options:["Share everything","Pass minimum state needed for next agent","Never share","Single global variable"],correct:1,explanation:"Every token transferred is a token paid for."},
+{id:130,module:"Agentic AI",question:"Four memory types in agents:",options:["Short, Long, Procedural, Declarative","In-Context, External, Episodic, Procedural","RAM, ROM, Cache, Disk","Input, Hidden, Output, Loss"],correct:1,explanation:"Working memory, vector stores, conversation history, system prompt/tools."},
+{id:131,module:"Agentic AI",question:"Best pattern for fact-checking:",options:["Hierarchical","Assembly Line","Adversarial/Critic","Peer-to-Peer"],correct:2,explanation:"Critic challenges generator -- finding flaws, inconsistencies, counterarguments."},
+{id:132,module:"Agentic AI",question:"Minimal Viable Agent:",options:["Most complex architecture","Least agentic system that works, add complexity with evidence","Always multi-agent","Skip testing"],correct:1,explanation:"Single LLM -> add tools -> add loop -> add agents -> add autonomy."},
+{id:133,module:"Agentic AI",question:"Prompt Chaining pattern:",options:["Parallel prompts","Output of one LLM call feeds the next, with optional gates","Combine all prompts","Random selection"],correct:1,explanation:"Use when each step refines/transforms output."},
+{id:134,module:"Agentic AI",question:"Parallelization best for:",options:["Sequential tasks","Independent subtasks where latency matters","Dependent tasks","Single-step"],correct:1,explanation:"Run simultaneously, aggregate results."},
+{id:135,module:"Agentic AI",question:"Assembly Line advantage:",options:["Fastest latency","Highly modular -- swap/upgrade stages independently","Cheapest","No schema needed"],correct:1,explanation:"Sequential specialized handoffs. Easy to test independently."},
+{id:136,module:"Agentic AI",question:"Cascading failures:",options:["One agent slow","Bad output propagates downstream, corrupting all subsequent agents","All fail simultaneously","Network issues"],correct:1,explanation:"Fix: validation checkpoints, confidence scores, critic agents."},
+{id:137,module:"Agentic AI",question:"Context window mismanagement:",options:["Small model","Accumulated context overflows or becomes noisy","Too many tabs","Wrong language"],correct:1,explanation:"Fix: summarize at checkpoints, evict stale results."},
+{id:138,module:"Agentic AI",question:"Prompt injection via tool results:",options:["Fast typing","Tool results with adversarial text hijack agent's next action","Too many prompts","Wrong syntax"],correct:1,explanation:"Fix: sanitize outputs, separate context sections."},
+{id:139,module:"Agentic AI",question:"Over-orchestration:",options:["Too few agents","5 agents for a task one could handle","Music orchestration","Too many tests"],correct:1,explanation:"Adds latency and failure points with no benefit."},
+{id:140,module:"Agentic AI",question:"Reflection pattern:",options:["Reflecting on past","Generate draft, self-critique against rubric, revise -- all in one context","Looking at logs","Monitoring"],correct:1,explanation:"Single-agent, unlike evaluator-optimizer (two agents)."},
+{id:141,module:"Agentic AI",question:"Plan-and-Execute pattern:",options:["Plan and execute together","Separate: generate full plan, optionally human review, then execute steps","Execute first","Skip planning"],correct:1,explanation:"Explicit upfront plan. High transparency. Best for high-stakes."},
+{id:142,module:"Agentic AI",question:"Key agentic evaluation metrics:",options:["Only accuracy","Task completion, step efficiency, tool accuracy, error recovery, cost, latency, safety","Just speed","Only cost"],correct:1,explanation:"Multiple dimensions needed."},
+{id:143,module:"Agentic AI",question:"Decision framework flow:",options:["Always autonomous agents","Needs tools? -> Fixed flow? -> Multiple specialists? -> Choose level","Most complex option","Random"],correct:1,explanation:"Start at lowest sufficient level."},
+{id:144,module:"Agentic AI",question:"Treating LLM as oracle:",options:["Asking questions","Blindly passing LLM reasoning as fact to tools without verification","Using best model","Oracle training data"],correct:1,explanation:"Tool inputs must be validated."},
+{id:145,module:"Agentic AI",question:"Peer-to-Peer vs Hierarchical:",options:["Same thing","P2P: no coordinator, agents negotiate; Hierarchical: orchestrator directs","P2P always faster","Hierarchical fewer agents"],correct:1,explanation:"P2P best for debate, voting, consensus."},
+{id:146,module:"Agentic AI",question:"Prompt sprawl anti-pattern:",options:["Short prompts","Each agent has long unreviewed prompts causing inconsistency","Same prompt everywhere","No prompts"],correct:1,explanation:"Treat prompts as code. Version control."},
+{id:147,module:"Agentic AI",question:"MCP three components:",options:["CPU, GPU, Memory","Host (app), Client (protocol), Server (tool provider)","Frontend, Backend, DB","Input, Process, Output"],correct:1,explanation:"Host embeds LLM. Client speaks MCP. Server exposes tools/resources/prompts."},
+{id:148,module:"Agentic AI",question:"MCP primitives:",options:["GET, POST, DELETE","Tools (functions), Resources (data), Prompts (templates)","Read, Write, Execute","Input, Output, State"],correct:1,explanation:"Discovered via MCP protocol from server."},
+{id:149,module:"Agentic AI",question:"No human-in-the-loop anti-pattern:",options:["Too many humans","Full production write access without approval gates on irreversible actions","Not enough engineers","Using automation"],correct:1,explanation:"Classify by reversibility: read -> sandbox -> production -> send/execute."},
+{id:150,module:"Agentic AI",question:"High autonomy trade-offs:",options:["Low cost, high predictability","High flexibility and cost, low predictability","Low flexibility, low cost","No trade-offs"],correct:1,explanation:"Choose minimum autonomy that solves the problem."},
+{id:151,module:"LLM Evaluation",question:"Three Gulfs:",options:["Training, Validation, Testing","Comprehension, Specification, Generalization","Input, Processing, Output","Cost, Latency, Quality"],correct:1,explanation:"Can't read all traces, prompt != intent, works on dev fails on users."},
+{id:152,module:"LLM Evaluation",question:"Evaluation lifecycle:",options:["Build->Test->Deploy","Analyze->Measure->Improve (loop)","Design->Implement->Monitor","Plan->Execute->Review"],correct:1,explanation:"Analyze bridges Comprehension. Measure bridges Specification. Improve bridges Generalization."},
+{id:153,module:"LLM Evaluation",question:"Axial coding is:",options:["Writing fix code","Grouping notes into named failure modes with definitions","Running tests","Counting errors"],correct:1,explanation:"Merge similar notes into 4-8 categories. Name, define, count."},
+{id:154,module:"LLM Evaluation",question:"LLM-as-judge is:",options:["Legal model","Second model scoring outputs against rubric with structured reasoning","Human reviewer","Benchmark"],correct:1,explanation:"One criterion, pass/fail definitions, few-shot, JSON output."},
+{id:155,module:"LLM Evaluation",question:"Systemic vs sporadic:",options:["Systemic worse","Systemic: one root cause, many traces; sporadic: input-dependent","Sporadic more frequent","Systemic affects one agent"],correct:1,explanation:"Systemic: fix once, whole class gone. Sporadic: targeted tests."},
+{id:156,module:"LLM Evaluation",question:"Most common Barista systemic failure:",options:["Wrong drink","Unjustified 10% discount on every billed order","Missing confirmation","Slow response"],correct:1,explanation:"12/12 orders. One prompt line. Fix once -> gone."},
+{id:157,module:"LLM Evaluation",question:"Judge validation requires:",options:["Run once, trust","TPR and TNR on held-out test set, then bias correction","Judge evaluates itself","Training data only"],correct:1,explanation:"Without TPR/TNR, it's an opinion not measurement."},
+{id:158,module:"LLM Evaluation",question:"Bias correction formula:",options:["theta=p_obs*TPR*TNR","theta=(p_obs+TNR-1)/(TPR+TNR-1)","theta=TPR/(TPR+TNR)","theta=1-p_obs"],correct:1,explanation:"TPR=0.9, TNR=0.8, p_obs=0.85: theta approx 0.93."},
+{id:159,module:"LLM Evaluation",question:"Three tool call checkpoints:",options:["Speed, Cost, Accuracy","Selection, Argument generation, Output interpretation","Input, Processing, Output","Before, During, After"],correct:1,explanation:"Right tool? Valid+correct args? Correctly used result?"},
+{id:160,module:"LLM Evaluation",question:"Golden datasets in CI:",options:["Training data","Purpose-built test cases; every fixed failure becomes permanent test","Benchmark datasets","Tuning data"],correct:1,explanation:"CI pass != production quality. It's a regression alarm."},
+{id:161,module:"LLM Evaluation",question:"Why is LLM evaluation hard?",options:["Too expensive","Non-deterministic, subjective quality, silent failure, many moving parts","Not enough data","Models too small"],correct:1,explanation:"Same input -> different outputs. Failures are fluent and confident."},
+{id:162,module:"LLM Evaluation",question:"Observability vs evaluation:",options:["Same thing","Observability: what agent DID; Evaluation: did it do RIGHT thing","Eval faster","Observability more accurate"],correct:1,explanation:"Observability=passive recording. Evaluation=active judgment."},
+{id:163,module:"LLM Evaluation",question:"Criteria drift:",options:["Model drift","Reviewers refine 'correct' definition while grading, revising labels","Dataset drift","Concept drift"],correct:1,explanation:"Evaluation is evolving sensemaking, not static labeling."},
+{id:164,module:"LLM Evaluation",question:"Gulf of Comprehension:",options:["Not understanding code","Can't read every trace; failures hide in unseen traces","Not knowing domain","Not understanding model"],correct:1,explanation:"Bridge: systematic error analysis on sampled traces."},
+{id:165,module:"LLM Evaluation",question:"Gulf of Specification:",options:["Spec too long","What you meant != what you wrote; model executes words not intent","Spec missing","Spec wrong"],correct:1,explanation:"'Be concise' -- how concise? Unstated defaults become inconsistency."},
+{id:166,module:"LLM Evaluation",question:"silent_default failure:",options:["System crashes","Agent guesses attribute (size=medium) without asking customer","Default error handling","Quiet logging"],correct:1,explanation:"Design decision: is this a bug or intended agency level?"},
+{id:167,module:"LLM Evaluation",question:"silent_mispricing:",options:["Price displayed quietly","Wrong price billed without error -- misspelled drink gets default price","Prices hidden","Free items"],correct:1,explanation:"Schema-valid, no errors, but semantically wrong. Check against menu."},
+{id:168,module:"LLM Evaluation",question:"Judge prompt must include:",options:["Just the question","One criterion, pass/fail definitions, few-shot examples, JSON output","Full system prompt","All training data"],correct:1,explanation:"Four components. One judge per criterion."},
+{id:169,module:"LLM Evaluation",question:"'Benchmarks won't save you' means:",options:["Too expensive","Leaderboard-topping model can still run pipeline that overcharges customers","Too easy","Outdated"],correct:1,explanation:"You need application-centric evals. Nobody else can build them."},
+{id:170,module:"LLM Evaluation",question:"'Valid but wrong' in tool calls:",options:["Invalid calls","Schema-valid arguments with semantically incorrect values","Non-existent tools","Timeouts"],correct:1,explanation:"'cappucino'=valid string but misspelled -> wrong price."},
+{id:171,module:"LLM Evaluation",question:"Spectrum of agency in evaluation:",options:["Number of agents","Clarify-before-acting vs resolve-independently defines what 'correct' means","Model sizes","Cost range"],correct:1,explanation:"Same query, opposite correct behaviors depending on design."},
+{id:172,module:"LLM Evaluation",question:"Continuous improvement flywheel:",options:["One-time setup","Deploy->Monitor->Detect->Re-analyze->Update->Redeploy","Build->Ship->Forget","Train->Stop"],correct:1,explanation:"Taxonomy is living document."},
+{id:173,module:"LLM Evaluation",question:"Monitoring vs guardrails:",options:["Same thing","Monitoring: async sample+evaluate; Guardrails: sync code-based checks in request","Guardrails slower","Monitoring real-time"],correct:1,explanation:"Monitoring: dashboard. Guardrails: reject/retry/fallback."},
+{id:174,module:"LLM Evaluation",question:"A trace is:",options:["Stack trace","Complete record of one request: all agents, tool calls, routing, final reply","Log file","Network trace"],correct:1,explanation:"Tree of spans. Bug often in tool argument three steps earlier."},
+{id:175,module:"LLM Evaluation",question:"Open coding is:",options:["Open-source coding","Reading traces, writing free-form notes about anything wrong or surprising","Opening files","Public repo coding"],correct:1,explanation:"No fixed categories yet. Your words, your lens."},
+{id:176,module:"LLM Evaluation",question:"Barista: code checks vs LLM-judge:",options:["All need LLM judge","discount/mispricing/modifier -> code; constraints/oos/quality -> LLM-judge","All need code","None need eval"],correct:1,explanation:"Cheapest oracle wins."},
+{id:177,module:"LLM Evaluation",question:"Classic leak in judge validation:",options:["Internet leak","Using dev accuracy as real accuracy, or eval cases as few-shots","Memory leak","API key leak"],correct:1,explanation:"Dev examples must never appear in the prompt."},
+{id:178,module:"LLM Evaluation",question:"Cohen's kappa measures:",options:["Model accuracy","Inter-annotator agreement reliability","Loss","Learning rate"],correct:1,explanation:"Determines if labels are reliable enough for training evaluators."},
+{id:179,module:"LLM Evaluation",question:"Agentic system logging must include:",options:["Just errors","Every LLM call, tool call, trace IDs, and reasoning","Only outputs","Nothing"],correct:1,explanation:"If you can't replay a failed run step-by-step, logging is insufficient."},
+{id:180,module:"LLM Evaluation",question:"Debugging multi-step pipelines:",options:["Restart","Localize which span diverged, inspect what model saw, before fixing","Fix last agent only","Add more agents"],correct:1,explanation:"T06 bug looks like billing but starts in parsing."}
+];
+
+const modules=[
+{name:"GenAI & NLP Foundations",tag:"M1"},
+{name:"Neural Networks",tag:"M2"},
+{name:"Transformers & LLMs",tag:"M3"},
+{name:"Spec-Driven Development",tag:"M4"},
+{name:"Agentic AI",tag:"M5"},
+{name:"LLM Evaluation",tag:"M6"}
+];
+
+let activeQuestions=[];
+let currentIndex=0;
+let score=0;
+let correctCount=0;
+let wrongCount=0;
+let answered={};
+let userAnswers={};
+let studyMode=false;
+let timerEnabled=false;
+let shuffleEnabled=false;
+let timerInterval=null;
+let timerSeconds=30;
+let retryMode=false;
+
+function init(){
+const grid=document.getElementById('moduleGrid');
+modules.forEach((m,i)=>{
+const div=document.createElement('div');
+div.className='module-checkbox';
+div.innerHTML=`<input type="checkbox" id="mod${i}" checked><label for="mod${i}">${m.name}</label><span class="mod-tag">${m.tag}</span>`;
+grid.appendChild(div);
+});
+}
+
+function toggleSelectAll(){
+const btn=document.getElementById('selectAllBtn');
+const cbs=document.querySelectorAll('.module-checkbox input');
+const allChecked=[...cbs].every(c=>c.checked);
+cbs.forEach(c=>c.checked=!allChecked);
+btn.classList.toggle('active',!allChecked);
+}
+
+function toggleStudy(){
+studyMode=!studyMode;
+document.getElementById('studyToggle').classList.toggle('active',studyMode);
+document.getElementById('studyBadge').classList.toggle('hidden',!studyMode);
+}
+
+function toggleTimer(){
+timerEnabled=!timerEnabled;
+document.getElementById('timerToggle').classList.toggle('active',timerEnabled);
+}
+
+function toggleShuffle(){
+shuffleEnabled=!shuffleEnabled;
+document.getElementById('shuffleToggle').classList.toggle('active',shuffleEnabled);
+}
+
+function shuffle(arr){
+for(let i=arr.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[arr[i],arr[j]]=[arr[j],arr[i]];
+}
+return arr;
+}
+
+function startQuiz(){
+const selected=[];
+modules.forEach((m,i)=>{
+if(document.getElementById('mod'+i).checked) selected.push(m.name);
+});
+if(selected.length===0){alert('Please select at least one module.');return;}
+
+activeQuestions=allQuestions.filter(q=>selected.includes(q.module));
+
+if(shuffleEnabled){
+const byMod={};
+activeQuestions.forEach(q=>{
+if(!byMod[q.module]) byMod[q.module]=[];
+byMod[q.module].push(q);
+});
+activeQuestions=[];
+selected.forEach(s=>{
+if(byMod[s]) activeQuestions.push(...shuffle(byMod[s]));
+});
+}
+
+currentIndex=0;score=0;correctCount=0;wrongCount=0;
+answered={};userAnswers={};
+document.getElementById('setupPanel').classList.add('hidden');
+document.getElementById('quizArea').classList.remove('hidden');
+document.getElementById('resultsPanel').classList.add('hidden');
+if(timerEnabled) document.getElementById('timerArea').classList.remove('hidden');
+else document.getElementById('timerArea').classList.add('hidden');
+renderQuestion();
+updateScoreBar();
+}
+
+function startTimer(){
+clearInterval(timerInterval);
+if(!timerEnabled) return;
+timerSeconds=30;
+const td=document.getElementById('timerDisplay');
+td.textContent=timerSeconds;
+td.classList.remove('warning');
+timerInterval=setInterval(()=>{
+timerSeconds--;
+td.textContent=timerSeconds;
+if(timerSeconds<=10) td.classList.add('warning');
+if(timerSeconds<=0){
+clearInterval(timerInterval);
+if(!answered[activeQuestions[currentIndex].id]){
+handleAnswer(activeQuestions[currentIndex].id,-1);
+}
+}
+},1000);
+}
+
+function renderQuestion(){
+const q=activeQuestions[currentIndex];
+const c=document.getElementById('questionContainer');
+const letters=['A','B','C','D'];
+const isAnswered=answered[q.id];
+
+let html=`<div class="question-card">
+<div class="q-header">
+<span class="q-number">Q${currentIndex+1} of ${activeQuestions.length} (ID: ${q.id})</span>
+<span class="q-module">${q.module}</span>
+</div>
+<div class="q-text">${q.question}</div>
+<div class="options-list">`;
+
+q.options.forEach((opt,i)=>{
+let cls='option-btn';
+if(isAnswered){
+cls+=' disabled';
+if(i===q.correct) cls+=' correct';
+if(userAnswers[q.id]===i && i!==q.correct) cls+=' wrong';
+if(userAnswers[q.id]===-1 && i===q.correct) cls+=' show-correct';
+} else if(studyMode){
+if(i===q.correct) cls+=' correct';
+cls+=' disabled';
+}
+html+=`<button class="${cls}" ${isAnswered||studyMode?'disabled':''} onclick="handleAnswer(${q.id},${i})">
+<span class="option-letter">${letters[i]}</span>${opt}</button>`;
+});
+
+html+=`</div>
+<div class="explanation-box ${(isAnswered||studyMode)?'visible':''}">${q.explanation}</div>
+</div>`;
+
+c.innerHTML=html;
+
+document.getElementById('prevBtn').disabled=currentIndex===0;
+document.getElementById('nextBtn').textContent=currentIndex===activeQuestions.length-1?'Finish':'Next';
+document.getElementById('qCounter').textContent=`${currentIndex+1} / ${activeQuestions.length}`;
+updateProgress();
+if(!isAnswered&&!studyMode) startTimer(); else clearInterval(timerInterval);
+}
+
+function handleAnswer(qId,optIdx){
+if(answered[qId]) return;
+answered[qId]=true;
+userAnswers[qId]=optIdx;
+const q=activeQuestions.find(x=>x.id===qId);
+if(optIdx===q.correct) {correctCount++;score++;}
+else wrongCount++;
+clearInterval(timerInterval);
+updateScoreBar();
+renderQuestion();
+}
+
+function updateScoreBar(){
+const total=correctCount+wrongCount;
+document.getElementById('scoreDisplay').textContent=`${score}/${total}`;
+document.getElementById('correctDisplay').textContent=correctCount;
+document.getElementById('wrongDisplay').textContent=wrongCount;
+document.getElementById('remainingDisplay').textContent=activeQuestions.length-total;
+}
+
+function updateProgress(){
+const total=activeQuestions.length;
+const done=Object.keys(answered).length;
+const pct=total?Math.round(done/total*100):0;
+document.getElementById('progressBar').style.width=pct+'%';
+document.getElementById('progressText').textContent=`${done} / ${total} (${pct}%)`;
+}
+
+function prevQuestion(){
+if(currentIndex>0){currentIndex--;renderQuestion();}
+}
+
+function nextQuestion(){
+if(currentIndex<activeQuestions.length-1){
+currentIndex++;renderQuestion();
+} else {
+showResults();
+}
+}
+
+function showResults(){
+clearInterval(timerInterval);
+document.getElementById('quizArea').classList.add('hidden');
+const panel=document.getElementById('resultsPanel');
+panel.classList.remove('hidden');
+
+const total=activeQuestions.length;
+const pct=total?Math.round(correctCount/total*100):0;
+
+const modStats={};
+activeQuestions.forEach(q=>{
+if(!modStats[q.module]) modStats[q.module]={total:0,correct:0};
+modStats[q.module].total++;
+if(userAnswers[q.id]===q.correct) modStats[q.module].correct++;
+});
+
+let modBreakdown='';
+Object.keys(modStats).forEach(m=>{
+const s=modStats[m];
+const mp=s.total?Math.round(s.correct/s.total*100):0;
+const color=mp>=80?'#4CAF50':mp>=60?'#FFC107':'#F44336';
+modBreakdown+=`<div class="mod-score-card">
+<div class="mod-name">${m}</div>
+<div class="mod-bar-bg"><div class="mod-bar-fill" style="width:${mp}%;background:${color}"></div></div>
+<div class="mod-pct">${s.correct}/${s.total} (${mp}%)</div>
+</div>`;
+});
+
+const wrongQs=activeQuestions.filter(q=>answered[q.id]&&userAnswers[q.id]!==q.correct);
+let wrongHTML='';
+if(wrongQs.length>0){
+const letters=['A','B','C','D'];
+wrongHTML=`<div class="wrong-review"><h3>Wrong Answers Review (${wrongQs.length})</h3>`;
+wrongQs.forEach(q=>{
+const yourAns=userAnswers[q.id]===-1?'Time expired':letters[userAnswers[q.id]]+'. '+q.options[userAnswers[q.id]];
+wrongHTML+=`<div class="wrong-item">
+<div class="wi-q">[${q.module}] ${q.question}</div>
+<div class="wi-your">Your answer: ${yourAns}</div>
+<div class="wi-correct">Correct: ${letters[q.correct]}. ${q.options[q.correct]}</div>
+<div class="wi-explain">${q.explanation}</div>
+</div>`;
+});
+wrongHTML+=`</div>`;
+}
+
+let gradeEmoji='';
+if(pct>=90) gradeEmoji='Excellent!';
+else if(pct>=75) gradeEmoji='Good Job!';
+else if(pct>=60) gradeEmoji='Keep Practicing!';
+else gradeEmoji='Needs More Study';
+
+panel.innerHTML=`<div class="results-panel">
+<h2>Quiz Complete!</h2>
+<div class="results-score">${pct}%</div>
+<div class="results-detail">${correctCount} correct out of ${total} | ${gradeEmoji}</div>
+<h3 style="color:#b388ff;margin-bottom:12px">Module Breakdown</h3>
+<div class="module-breakdown">${modBreakdown}</div>
+${wrongHTML}
+<div class="btn-group">
+<button class="start-btn" onclick="retryWrong()" ${wrongQs.length===0?'disabled':''}>Retry Wrong Only (${wrongQs.length})</button>
+<button class="start-btn" style="background:linear-gradient(135deg,#333,#555)" onclick="resetQuiz()">New Quiz</button>
+</div>
+</div>`;
+}
+
+function retryWrong(){
+const wrongQs=activeQuestions.filter(q=>answered[q.id]&&userAnswers[q.id]!==q.correct);
+if(wrongQs.length===0) return;
+activeQuestions=wrongQs;
+if(shuffleEnabled) shuffle(activeQuestions);
+currentIndex=0;score=0;correctCount=0;wrongCount=0;
+answered={};userAnswers={};retryMode=true;
+document.getElementById('resultsPanel').classList.add('hidden');
+document.getElementById('quizArea').classList.remove('hidden');
+renderQuestion();
+updateScoreBar();
+}
+
+function resetQuiz(){
+document.getElementById('resultsPanel').classList.add('hidden');
+document.getElementById('quizArea').classList.add('hidden');
+document.getElementById('setupPanel').classList.remove('hidden');
+clearInterval(timerInterval);
+retryMode=false;
+document.getElementById('progressBar').style.width='0%';
+document.getElementById('progressText').textContent='0 / 0';
+}
+
+init();
+</script>
+</body>
+</html>

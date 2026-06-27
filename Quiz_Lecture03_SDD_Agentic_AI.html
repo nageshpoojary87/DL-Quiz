@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 3 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 3 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Specification-Driven Development, Agentic AI &amp; Claude Code &bull; 55 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 55</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 12 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 10 },
+  { id: 5, name: "Evaluate", count: 8 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // =============================================
+  // MODULE 1: REMEMBER (10 questions)
+  // =============================================
+  {
+    id: 1, module: 1,
+    text: "Who popularized the term 'vibe coding'?",
+    options: [
+      "Andrej Karpathy",
+      "Geoffrey Hinton",
+      "Yann LeCun",
+      "Prof. Deepak Subramani"
+    ],
+    correct: 0,
+    explanation: "Andrej Karpathy, one of the original co-founders of OpenAI and former head of AI at Tesla, popularized the term 'vibe coding.' His tweet described the approach as: 'I just see things, say things, run things, and copy-paste things -- and it mostly works.'"
+  },
+  {
+    id: 2, module: 1,
+    text: "What year was GitHub Copilot launched as the first mainstream AI-powered code completion tool?",
+    options: [
+      "2019",
+      "2021",
+      "2023",
+      "2025"
+    ],
+    correct: 1,
+    explanation: "GitHub Copilot launched in 2021 as the first mainstream LLM-powered inline code suggestion tool. It marked a turning point where AI moved from simple autocomplete to generating entire code blocks based on context and comments."
+  },
+  {
+    id: 3, module: 1,
+    text: "What are the three phases of the Agentic Loop?",
+    options: [
+      "Gather Context, Take Action, Verify Results",
+      "Input, Process, Output",
+      "Plan, Execute, Deploy",
+      "Read, Write, Test"
+    ],
+    correct: 0,
+    explanation: "The Agentic Loop consists of three phases that repeat until the goal is met: (1) Gather Context -- read files, search codebase, examine errors; (2) Take Action -- write code, edit files, run commands; (3) Verify Results -- run tests, check output, compare to spec."
+  },
+  {
+    id: 4, module: 1,
+    text: "What are the three levels of CLAUDE.md files?",
+    options: [
+      "Local, Remote, Cloud",
+      "Development, Staging, Production",
+      "Global (~/.claude/CLAUDE.md), Project (./CLAUDE.md), Subdirectory (./src/CLAUDE.md)",
+      "User, Admin, System"
+    ],
+    correct: 2,
+    explanation: "CLAUDE.md exists at three levels: Global (~/.claude/CLAUDE.md) which applies to all projects, Project (./CLAUDE.md at project root) which applies to the current project, and Subdirectory (e.g., ./src/CLAUDE.md) which applies when working in files under that specific path. All three are merged and loaded into context."
+  },
+  {
+    id: 5, module: 1,
+    text: "What command in Claude Code shows token usage and cost for the current session?",
+    options: [
+      "/context",
+      "/compact",
+      "/usage",
+      "/stats"
+    ],
+    correct: 2,
+    explanation: "/usage shows the total tokens used, cost in dollars, and model name for the current Claude Code session. Prof. Subramani demonstrated this during the live demo, showing approximately $0.23 for a session using ~45,000 input and ~12,000 output tokens."
+  },
+  {
+    id: 6, module: 1,
+    text: "What are the five elements of a good specification according to the lecture?",
+    options: [
+      "Title, Summary, Requirements, Timeline, Budget",
+      "Abstract, Introduction, Methods, Results, Conclusion",
+      "Goal, Constraints, Input/Output, Acceptance Criteria, Output Files",
+      "Problem, Solution, Testing, Deployment, Monitoring"
+    ],
+    correct: 2,
+    explanation: "A good specification contains five key elements: (1) Goal -- one sentence describing what you are building; (2) Constraints -- libraries, languages, performance limits; (3) Input/Output -- exact shapes, formats, APIs; (4) Acceptance Criteria -- measurable, binary pass/fail conditions; (5) Output Files -- explicit list of what gets created."
+  },
+  {
+    id: 7, module: 1,
+    text: "According to the lecture, what percentage of software engineering work is actual coding?",
+    options: [
+      "About 20%",
+      "About 80%",
+      "About 50%",
+      "About 5%"
+    ],
+    correct: 0,
+    explanation: "Prof. Subramani emphasized that coding is maybe 20% of software engineering. The other 80% is 'plumbing' -- connecting systems, managing data flow, handling edge cases, writing tests, and setting up CI/CD. This is why SDD is powerful: LLMs can handle the 80% of boilerplate work."
+  },
+  {
+    id: 8, module: 1,
+    text: "What is the name of the command that initializes a Claude Code project by scanning the entire codebase?",
+    options: [
+      "/setup",
+      "/start",
+      "/init",
+      "/scan"
+    ],
+    correct: 2,
+    explanation: "The /init command scans the entire codebase, reads all files, creates a CLAUDE.md file with project conventions, identifies languages, frameworks, and build tools, and sets up standing instructions. Prof. noted this is expensive in tokens but is a one-time cost."
+  },
+  {
+    id: 9, module: 1,
+    text: "Where are Claude Code skills stored?",
+    options: [
+      "In the .claude/skills/ directory",
+      "In the system registry",
+      "In a cloud database",
+      "In the node_modules folder"
+    ],
+    correct: 0,
+    explanation: "Skills are reusable instruction files stored in the .claude/skills/ directory. They can be automatically invoked based on natural language triggers. Since they are just files in the project directory, they can be version-controlled with git and shared across the team."
+  },
+  {
+    id: 10, module: 1,
+    text: "What are the three categories of bugs defined in the SDD paradigm?",
+    options: [
+      "Critical, Major, Minor",
+      "Frontend, Backend, Database",
+      "Syntax, Runtime, Logic",
+      "Spec Bug, Implementation Bug, Upstream Bug"
+    ],
+    correct: 3,
+    explanation: "The SDD paradigm identifies three categories: Spec Bug (the specification itself is wrong or incomplete -- human fixes), Implementation Bug (code does not match the spec -- AI re-implements), and Upstream Bug (external dependency has a bug -- human documents workaround in spec)."
+  },
+
+  // =============================================
+  // MODULE 2: UNDERSTAND (12 questions)
+  // =============================================
+  {
+    id: 11, module: 2,
+    text: "Why does vibe coding break down beyond approximately 500 lines of code?",
+    options: [
+      "The LLM cannot process files larger than 500 lines",
+      "There is no single source of truth, context windows fill up, and patches degrade code quality",
+      "Programming languages have a 500-line limit per file",
+      "Vibe coding uses too much memory at that scale"
+    ],
+    correct: 1,
+    explanation: "Vibe coding fails at scale for four reasons: (1) no single source of truth -- the 'spec' is scattered across chat messages, (2) context windows fill up -- the LLM loses earlier instructions, (3) patches upon patches degrade code quality, and (4) there are no acceptance criteria to know when it is done."
+  },
+  {
+    id: 12, module: 2,
+    text: "Why did Prof. Subramani warn that Karpathy's success with vibe coding is misleading for students?",
+    options: [
+      "Karpathy has 30 years of experience, so his 'vibes' are informed whereas students' vibes are uninformed",
+      "Karpathy uses a different programming language",
+      "Karpathy has access to special hardware",
+      "Karpathy only works on small scripts"
+    ],
+    correct: 0,
+    explanation: "Prof. warned: 'When Karpathy says vibe coding works, remember he has 30 years of software engineering experience. His vibes are informed vibes. Your vibes are uninformed vibes.' The point is that experienced developers implicitly know what to specify, while novices lack that tacit knowledge."
+  },
+  {
+    id: 13, module: 2,
+    text: "What is the fundamental insight about how LLMs interact with the external world?",
+    options: [
+      "LLMs directly access file systems and databases",
+      "LLMs maintain persistent memory across sessions",
+      "LLMs have built-in internet access",
+      "LLMs can only generate text; all external actions happen through tool calls executed by a scaffold program"
+    ],
+    correct: 3,
+    explanation: "Claude can ONLY generate text. It cannot read files, run code, or browse the internet directly. Everything it 'does' is through tool calls -- structured text output that a scaffold (harness) program parses and executes. The scaffold then feeds results back to Claude as text context."
+  },
+  {
+    id: 14, module: 2,
+    text: "How does context engineering differ from prompt engineering?",
+    options: [
+      "Prompt engineering crafts single-turn responses; context engineering manages what information the agent has across multiple turns",
+      "Context engineering uses longer prompts",
+      "Context engineering is cheaper",
+      "They are the same thing with different names"
+    ],
+    correct: 0,
+    explanation: "Prompt engineering is about crafting the right words for a single good response. Context engineering is about managing what information is available to the agent across multiple turns -- what it remembers, what files it has read, what tools it can call. As Prof. stated: 'Prompt engineering is dead. Context engineering is what matters now.'"
+  },
+  {
+    id: 15, module: 2,
+    text: "Why is SPEC.md written in Markdown rather than Word documents or Confluence pages?",
+    options: [
+      "Markdown is prettier",
+      "Confluence pages load too slowly",
+      "Word documents cannot be read by AI",
+      "Markdown is git-trackable, token-efficient, and serves both AI agents and human reviewers"
+    ],
+    correct: 3,
+    explanation: "SPEC.md uses Markdown because it is version-controlled in git (enabling diff, blame, and history), token-efficient (costs less than other formats), readable by both AI agents and human reviewers, and lives directly in the repository alongside the code it describes."
+  },
+  {
+    id: 16, module: 2,
+    text: "What does /compact do in Claude Code, and why is it important?",
+    options: [
+      "It deletes unused files from the project",
+      "It compresses conversation history to save tokens by removing older messages while keeping summaries",
+      "It minifies the generated code",
+      "It reduces the size of CLAUDE.md"
+    ],
+    correct: 1,
+    explanation: "/compact compresses the conversation history by removing older, less relevant messages while retaining summaries of key information. This prevents context overflow and saves tokens, since the entire conversation is resent with each new prompt. Prof. recommended using it regularly during longer sessions."
+  },
+  {
+    id: 17, module: 2,
+    text: "What is the role of PLAN.md in the SDD workflow?",
+    options: [
+      "It replaces SPEC.md after implementation begins",
+      "It breaks the spec into numbered, sequential implementation steps that the human reviews before coding starts",
+      "It is a marketing document for stakeholders",
+      "It records the AI's internal reasoning process"
+    ],
+    correct: 1,
+    explanation: "PLAN.md is generated by Claude after reading SPEC.md. It breaks the specification into numbered, sequential implementation steps, each small enough to implement and test independently. The human reviews and approves the plan before implementation begins -- like a contractor's project schedule."
+  },
+  {
+    id: 18, module: 2,
+    text: "Why does the lecture describe code as 'disposable' in SDD?",
+    options: [
+      "Because the code is always low quality",
+      "Because all code gets deleted after testing",
+      "Because the spec is the permanent asset; if the implementation is wrong, you throw it away and re-generate from the corrected spec",
+      "Because code is automatically overwritten each session"
+    ],
+    correct: 2,
+    explanation: "In SDD, the specification is the permanent, valuable asset -- not the code. If the implementation is wrong, you simply throw it away and re-generate from the (corrected) spec in minutes. This eliminates the sunk cost fallacy that makes developers cling to buggy code they spent weeks writing."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is 'AI slop' and why is it dangerous?",
+    options: [
+      "AI-generated code that runs too slowly",
+      "Content that looks professional and polished to an inexperienced person but is actually low quality or incorrect",
+      "Errors in AI training data",
+      "AI models that are too large to run efficiently"
+    ],
+    correct: 1,
+    explanation: "AI slop is content that looks polished and professional -- well-formatted code, thorough-looking specs, comprehensive-seeming tests -- but is actually incorrect or superficial. It exploits a cognitive bias: humans perceive well-formatted content as more trustworthy. This is dangerous because developers may accept it without proper review."
+  },
+  {
+    id: 20, module: 2,
+    text: "How do skills differ from commands in Claude Code?",
+    options: [
+      "Skills are faster to execute",
+      "Skills can only be used once per session",
+      "Commands support more features than skills",
+      "Skills are auto-invoked by keyword triggers; commands are legacy and require explicit /command-name invocation"
+    ],
+    correct: 3,
+    explanation: "Skills are the newer system and are automatically discovered and invoked based on natural language matching (keyword triggers). Commands are the legacy system that requires explicit invocation with a / prefix. When both exist, skills take precedence over commands. Skills live in .claude/skills/ and commands in .claude/commands/."
+  },
+  {
+    id: 21, module: 2,
+    text: "What does the Fortran anecdote illustrate about bugs in the SDD paradigm?",
+    options: [
+      "That low-level implementation details (like typing a comma vs. period) are exactly the kind of things AI handles, so humans should focus on specifications",
+      "That Fortran is a bad programming language",
+      "That all programs should be written in Python",
+      "That compilers always catch bugs"
+    ],
+    correct: 0,
+    explanation: "The Fortran bug (a comma vs. period in a DO loop) illustrates that low-level syntactic details are implementation concerns the AI handles. In SDD, you would never write that line -- you would specify the loop behavior, and the AI would implement it correctly. The lesson: focus on what the code should do, not how to type it."
+  },
+  {
+    id: 22, module: 2,
+    text: "Why does the lecture claim that 'most bugs are spec bugs, not implementation bugs'?",
+    options: [
+      "Because AI models never make coding mistakes",
+      "Because testing always catches implementation bugs",
+      "Because specifications are always incomplete",
+      "Because the AI implements faithfully what it is told -- the error is usually that the human told it the wrong thing"
+    ],
+    correct: 3,
+    explanation: "In SDD, the AI is remarkably good at implementing exactly what you specify. The problem is usually that you specified the wrong thing (spec bug) -- you forgot an edge case, made an incorrect assumption, or left an ambiguity. This shifts the debugging focus from 'fix the code' to 'fix the specification.'"
+  },
+
+  // =============================================
+  // MODULE 3: APPLY (10 questions)
+  // =============================================
+  {
+    id: 23, module: 3,
+    text: "You are starting a new ML project. According to SDD, what is the very first artifact you should create?",
+    options: [
+      "A Python virtual environment",
+      "The model training script",
+      "SPEC.md with goal, constraints, I/O, acceptance criteria, and output files",
+      "A Jupyter notebook for exploratory analysis"
+    ],
+    correct: 2,
+    explanation: "In SDD, the first step is always writing SPEC.md. Before any code exists, you define the goal, constraints, input/output formats, measurable acceptance criteria, and the list of output files. This becomes the single source of truth that the AI implements against. The spec is always written before code."
+  },
+  {
+    id: 24, module: 3,
+    text: "Your Claude Code session is at 80% context utilization after extensive debugging. What should you do?",
+    options: [
+      "Continue working and hope it does not overflow",
+      "Use /compact to compress conversation history, or /clear if switching to a new task",
+      "Close the terminal and reopen it",
+      "Delete CLAUDE.md to free up space"
+    ],
+    correct: 1,
+    explanation: "At high context utilization, /compact compresses the conversation by removing older messages while keeping summaries. If you are switching tasks entirely, /clear wipes the conversation for a fresh start. These are critical token management techniques Prof. Subramani emphasized for cost-effective SDD workflows."
+  },
+  {
+    id: 25, module: 3,
+    text: "You find a bug where the model outputs 10 classes but the spec says 5. How should you diagnose this in SDD?",
+    options: [
+      "Immediately fix the code to output 5 classes",
+      "Delete all code and start over",
+      "Check if the spec is wrong (should it be 10 classes?) or if the implementation diverged from the spec",
+      "Add more training data"
+    ],
+    correct: 2,
+    explanation: "In SDD bug diagnosis, you first determine: Is this a spec bug (maybe 10 classes is actually correct and the spec should be updated) or an implementation bug (the spec correctly says 5 but the AI implemented 10)? If spec bug, update the spec then re-implement. If implementation bug, rewind and let the AI retry against the existing spec."
+  },
+  {
+    id: 26, module: 3,
+    text: "You want all team members to use the same git commit conventions when working with Claude Code. How should you implement this?",
+    options: [
+      "Send an email to the team with instructions",
+      "Write the conventions in a Word document on SharePoint",
+      "Verbally tell each team member the conventions",
+      "Create a skill file in .claude/skills/ with commit conventions and check it into version control"
+    ],
+    correct: 3,
+    explanation: "Skills are files in the .claude/skills/ directory that can be checked into git. When the team pulls the repo, everyone gets the same skills automatically. Prof. demonstrated creating a git-commit skill during class, showing how it standardizes AI-assisted workflows across teams."
+  },
+  {
+    id: 27, module: 3,
+    text: "You need to quickly check all file changes Claude has made during the current session before committing. Which command do you use?",
+    options: [
+      "/review",
+      "/context",
+      "/export",
+      "/diff"
+    ],
+    correct: 3,
+    explanation: "/diff shows all file changes made by Claude in the current session. This is essential for reviewing what the AI actually modified before committing. /review asks Claude to self-review its changes (useful but different), /export saves the conversation history, and /context shows the context window utilization."
+  },
+  {
+    id: 28, module: 3,
+    text: "You are writing an MNIST classifier spec. Which of these is a properly specified acceptance criterion?",
+    options: [
+      "Test accuracy >= 95.0% after 20 epochs, training loss < 0.10, inference < 10ms per image",
+      "The model should train quickly",
+      "The model should be accurate",
+      "The model should work well on digits"
+    ],
+    correct: 0,
+    explanation: "Good acceptance criteria are measurable and binary (pass/fail). 'Test accuracy >= 95.0% after 20 epochs' is specific, quantifiable, and testable. Vague criteria like 'accurate,' 'quickly,' or 'work well' are anti-patterns because you cannot objectively determine if they are met."
+  },
+  {
+    id: 29, module: 3,
+    text: "You want to experiment with two different model architectures simultaneously using Claude Code. What feature should you use?",
+    options: [
+      "Open two terminal windows in the same project",
+      "Git work trees to create independent working directories for parallel Claude sessions",
+      "Ask Claude to implement both in the same files",
+      "Use the /split command"
+    ],
+    correct: 1,
+    explanation: "Git work trees let you run multiple Claude Code sessions on the same repo simultaneously. Each work tree is an independent working directory, so you can try approach A in tree 1 and approach B in tree 2 without conflicts. This enables parallel experimentation within a single repository."
+  },
+  {
+    id: 30, module: 3,
+    text: "You need to run Claude Code in a CI/CD pipeline without an interactive terminal. Which mode should you use?",
+    options: [
+      "Headless mode with structured JSON/JSONL output",
+      "Study mode",
+      "Batch mode",
+      "Silent mode"
+    ],
+    correct: 0,
+    explanation: "Headless mode runs Claude Code without an interactive terminal by passing instructions as arguments and returning structured output in JSON/JSONL format. This is designed specifically for CI/CD pipelines, automated workflows, and non-interactive environments where no human is present to answer prompts."
+  },
+  {
+    id: 31, module: 3,
+    text: "Your SPEC.md says 'use SGD optimizer' but after implementation you realize Adam would be better. What is the SDD-correct approach?",
+    options: [
+      "Update SPEC.md to specify Adam, then re-implement from the updated spec",
+      "Ask Claude to change the optimizer without updating the spec",
+      "Directly change the code from SGD to Adam",
+      "Keep SGD because the spec says so"
+    ],
+    correct: 0,
+    explanation: "The SDD principle is 'never patch, always evolve.' You should update SPEC.md to reflect the new requirement (Adam optimizer), then re-implement from the updated spec. This keeps the spec as the single source of truth and maintains the version-controlled record of why the change was made."
+  },
+  {
+    id: 32, module: 3,
+    text: "You want Claude Code to always use type hints in Python and prefer pytest across all your projects. Where should you put these instructions?",
+    options: [
+      "In each project's README.md",
+      "In every Python file as comments",
+      "In the global CLAUDE.md at ~/.claude/CLAUDE.md",
+      "In the system PATH variable"
+    ],
+    correct: 2,
+    explanation: "Instructions that apply to all projects on your machine belong in the global CLAUDE.md at ~/.claude/CLAUDE.md. This file is loaded into context at the start of every Claude Code session regardless of which project you are working in. Project-specific instructions go in the project-level CLAUDE.md."
+  },
+
+  // =============================================
+  // MODULE 4: ANALYZE (10 questions)
+  // =============================================
+  {
+    id: 33, module: 4,
+    text: "The evolution of coding tools went from text editors to AI agents. What is the fundamental shift at each stage?",
+    options: [
+      "Each stage just made typing faster",
+      "Each stage required more expensive hardware",
+      "Each stage used more memory",
+      "The progression moved from 'IDE helps you type' to 'AI suggests code' to 'AI writes code you review' to 'AI is the developer, you are the architect'"
+    ],
+    correct: 3,
+    explanation: "The lecture traced a fundamental shift in the human-computer relationship: vi/Emacs (no intelligence), Eclipse/IntelliJ (method completion), VS Code (extensible), Copilot (AI suggests), Cursor/Windsurf (AI edits), Claude Code (AI drives, you architect). At each step, the AI takes on more of the implementation work while the human moves toward higher-level specification."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze why SDD measures velocity in tokens spent rather than story points like Agile.",
+    options: [
+      "Tokens are easier to count than story points",
+      "Story points are outdated regardless of methodology",
+      "In SDD the AI does the implementation, so cost is determined by token consumption; story points measure human effort which is no longer the bottleneck",
+      "Token-based metrics are required by Anthropic"
+    ],
+    correct: 2,
+    explanation: "In Agile, velocity is measured in story points because human developer effort is the bottleneck. In SDD, the AI handles implementation, so the primary cost is token consumption (API calls). Token efficiency becomes the key metric because it directly measures both cost and how well-specified the work was -- tight specs lead to fewer tokens."
+  },
+  {
+    id: 35, module: 4,
+    text: "Why is the distinction between 'personal research' and 'novel contribution' critical for MTech students using SDD?",
+    options: [
+      "Personal research is easier to grade",
+      "Personal research does not need a specification",
+      "Novel contributions require more tokens",
+      "If an LLM can complete your entire project, it is engineering (not research); the novel contribution is the human's unique intellectual work that AI cannot replicate"
+    ],
+    correct: 3,
+    explanation: "Prof. Subramani emphasized: 'If an LLM can do your entire project, it is not research -- it is engineering.' Personal research means learning what the community already knows (AI excels here). Novel contribution means creating new knowledge (AI cannot help with the core novelty). MTech projects should invest human intelligence in the 20% that is truly novel, using AI for the 80% that is plumbing."
+  },
+  {
+    id: 36, module: 4,
+    text: "Compare how traditional requirements docs and SPEC.md handle versioning and audience differently.",
+    options: [
+      "They are identical in both aspects",
+      "Traditional docs are more detailed than SPEC.md",
+      "SPEC.md is never versioned while requirements docs always are",
+      "Traditional docs target human developers and are rarely version-controlled; SPEC.md targets AI agents + human reviewers and is always git-tracked"
+    ],
+    correct: 3,
+    explanation: "Traditional requirements (Word docs, Confluence pages, Jira tickets) are written for human developers and are often not version-controlled. SPEC.md is written for both AI agents and human reviewers, always git-tracked, and includes implementation-level granularity (shapes, configs, file paths) that traditional docs lack."
+  },
+  {
+    id: 37, module: 4,
+    text: "What is the relationship between the data plumber reality and the value proposition of SDD?",
+    options: [
+      "Since 80% of engineering work is integration/plumbing that LLMs can handle, SDD is valuable because rigorous specs let the AI do that 80% while humans focus on the 20% that requires insight",
+      "They are unrelated concepts",
+      "SDD eliminates the need for data pipelines",
+      "Data plumbing cannot be automated by AI"
+    ],
+    correct: 0,
+    explanation: "Prof. estimated that only 5-10% of ML project time is actual novel model coding, while 80%+ is data plumbing, pipeline engineering, testing, and deployment. Since LLMs can handle that 80% of boilerplate work, the critical need is for rigorous specifications to tell the AI exactly what the plumbing should do. This is precisely what SDD provides."
+  },
+  {
+    id: 38, module: 4,
+    text: "Analyze why the scaffold/harness is a critical component of agentic AI, not just the LLM itself.",
+    options: [
+      "The scaffold executes tool calls, feeds results back to the LLM, and manages the agentic loop -- without it, the LLM can only generate text and cannot act on the world",
+      "The scaffold makes the LLM run faster",
+      "The scaffold trains the LLM",
+      "The scaffold is optional for agentic AI"
+    ],
+    correct: 0,
+    explanation: "The LLM can only generate text, including structured tool call instructions. The scaffold program is essential because it: (1) sends prompts to Claude, (2) receives responses containing tool calls, (3) actually executes those tool calls on the system, (4) sends results back to Claude, and (5) repeats until Claude indicates completion. Without the scaffold, the LLM would be a text generator with no ability to act."
+  },
+  {
+    id: 39, module: 4,
+    text: "Why is the homework grading criterion of 'token efficiency' a meaningful measure of SDD competence?",
+    options: [
+      "It measures how fast the student types",
+      "Token usage determines the final grade percentage",
+      "Efficient specs lead to efficient implementations; burning 500K tokens on a simple MNIST classifier signals vibe coding rather than SDD discipline",
+      "Token efficiency is only about cost savings"
+    ],
+    correct: 2,
+    explanation: "As Prof. warned: 'If you burned 500K tokens on a simple MNIST classifier, that tells me you were vibe coding, not doing SDD.' Token efficiency reflects spec quality -- a well-written, unambiguous spec needs fewer clarification rounds, fewer rewrites, and fewer tokens. High token usage reveals poor specification discipline."
+  },
+  {
+    id: 40, module: 4,
+    text: "Analyze why the lecture recommends editing CLAUDE.md manually rather than asking Claude to do it.",
+    options: [
+      "Claude cannot edit markdown files",
+      "Claude would add incorrect information",
+      "Manual edits are more secure",
+      "Manual edits are free; asking Claude to make simple text edits costs real tokens that should be saved for actual coding work"
+    ],
+    correct: 3,
+    explanation: "Prof. Subramani explicitly stated: 'I could ask Claude to update CLAUDE.md, but that costs tokens. For simple text edits, just open the file in your editor and type. Save your tokens for actual coding work.' This exemplifies the token-conscious mindset central to SDD -- every interaction has a cost, so spend tokens where they generate the most value."
+  },
+  {
+    id: 41, module: 4,
+    text: "How does the JSONL audit log support reproducibility and debugging in SDD workflows?",
+    options: [
+      "It stores the model weights",
+      "It records every interaction (timestamp, prompt, response, tool calls, results) so you can trace exactly what the AI did and why",
+      "It automatically fixes bugs",
+      "It compresses the conversation history"
+    ],
+    correct: 1,
+    explanation: "JSONL audit logs record every detail of Claude Code interactions: timestamps, prompts sent, responses received, tool calls made, and their results. This creates a complete record of truth for debugging (trace what went wrong), reproducibility (replay the session), cost tracking, and compliance -- essential for professional SDD workflows."
+  },
+  {
+    id: 42, module: 4,
+    text: "Why does the lecture distinguish between physical-world and software-world agentic AI?",
+    options: [
+      "They use completely different types of neural networks with no overlap",
+      "Physical-world agents use VLA models converting perception to physical actions; software agents use LLMs with tool calling -- the underlying mechanism differs even though both are goal-directed and autonomous",
+      "Only software-world agents are truly agentic",
+      "Physical-world agents do not need reasoning capabilities"
+    ],
+    correct: 1,
+    explanation: "While both types share agentic properties (goal-directed, autonomous, self-correcting), they differ in mechanism. Physical-world agents (robots, self-driving cars) use Vision-Language-Action models that convert visual perception into physical actions. Software agents use LLMs generating tool calls that a scaffold executes. Understanding this distinction clarifies what 'agency' means across domains."
+  },
+
+  // =============================================
+  // MODULE 5: EVALUATE (8 questions)
+  // =============================================
+  {
+    id: 43, module: 5,
+    text: "Prof. Subramani expressed skepticism about 'think hard' mode. Evaluate his reasoning.",
+    options: [
+      "He thinks it produces worse results",
+      "He believes extended reasoning is never useful",
+      "He noted that frontier labs have a dual objective (improve models AND sell compute), so 'think hard' may be partly about increasing token bills rather than purely improving quality",
+      "He prefers using GPT instead"
+    ],
+    correct: 2,
+    explanation: "Prof. stated: 'I am skeptical of think hard. It consumes significantly more tokens. The frontier labs have a dual objective: make the model better AND sell more compute. Think/think hard is great for the token bill.' This is a nuanced critique -- not that it is useless, but that users should critically evaluate whether the extra token cost is justified for each specific task."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate whether the --dangerously-skip-permissions flag should ever be used in a professional SDD workflow.",
+    options: [
+      "It is appropriate only for demos and throwaway projects; never for production systems because the AI could modify any file or run any command without oversight",
+      "Yes, it should always be used to save time",
+      "It should be used in CI/CD pipelines",
+      "It has no effect on workflow safety"
+    ],
+    correct: 0,
+    explanation: "Prof. explicitly warned: 'Never use this on production systems. Useful for demos and throwaway projects only.' The flag skips all permission prompts, allowing the AI to modify any file and run any command without asking. This violates the SDD commitment to 'review every diff' and removes a critical safety guardrail."
+  },
+  {
+    id: 45, module: 5,
+    text: "A student claims: 'Since AI can write code, I do not need to learn programming.' Evaluate this claim using the lecture's framework.",
+    options: [
+      "The claim is correct -- AI replaces the need for programming knowledge",
+      "The claim is wrong because domain knowledge is the defense against AI slop, and you cannot write airtight specs or review diffs without understanding code",
+      "The claim is partially correct -- only scripting knowledge is needed",
+      "The claim depends on which programming language you use"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly counters this view. Domain expertise is your defense against AI slop -- without understanding code, you cannot write meaningful specs, define correct acceptance criteria, or review diffs (the three commitments). As Prof. said: 'If you do not review diffs, you deserve what you get.' The architect must understand what the contractor is building."
+  },
+  {
+    id: 46, module: 5,
+    text: "Evaluate the claim: 'SDD makes Agile methodology obsolete.'",
+    options: [
+      "Correct -- SDD completely replaces Agile",
+      "SDD is just a variant of Agile",
+      "Agile was already obsolete before SDD",
+      "Incorrect -- SDD and Agile differ in key ways (spec completeness, who interprets requirements, bug classification, velocity measurement) but SDD addresses AI-assisted workflows specifically while Agile addresses team process broadly"
+    ],
+    correct: 3,
+    explanation: "The lecture compared SDD and Agile: In Agile, stories evolve during sprints and developers interpret requirements. In SDD, specs are complete before implementation and AI follows specs literally. They address different concerns -- SDD is about the human-AI development loop, while Agile is about team coordination. SDD can exist within an Agile framework."
+  },
+  {
+    id: 47, module: 5,
+    text: "A colleague used Claude to generate a comprehensive test suite. All tests pass. Can you be confident in the code quality?",
+    options: [
+      "Yes -- passing tests guarantee correctness",
+      "No -- AI-generated tests can pass but not actually test the right things; this is a form of AI slop where polished appearance creates false confidence",
+      "Yes -- if the tests pass, the spec is satisfied",
+      "No -- but only because the tests might be too slow"
+    ],
+    correct: 1,
+    explanation: "This is precisely the AI slop danger. The lecture warned: 'AI can write tests that pass but do not actually test the right things.' Tests might check trivial properties, use tautological assertions, or miss critical edge cases while looking comprehensive. You must review the test logic itself, not just trust that 'all tests passed.'"
+  },
+  {
+    id: 48, module: 5,
+    text: "Evaluate when extended thinking (think/think hard) is justified versus wasteful.",
+    options: [
+      "It is always justified for all tasks",
+      "Justified for novel algorithm design, complex debugging, and architectural decisions; wasteful for simple code generation and everyday boilerplate",
+      "It is never justified because it costs too much",
+      "It should only be used for documentation"
+    ],
+    correct: 1,
+    explanation: "The lecture provided clear guidelines: Default mode for simple code generation and boilerplate. 'Think' for debugging tricky issues and complex architectural decisions. 'Think Hard' only for novel algorithm design and the most challenging tasks. Using extended thinking on everyday boilerplate wastes tokens without proportional benefit."
+  },
+  {
+    id: 49, module: 5,
+    text: "Evaluate the lecture's claim that 'the moment you realize code is disposable but specifications are permanent, you have understood SDD.'",
+    options: [
+      "This is incorrect because code is always more valuable than documentation",
+      "This captures the core insight: specs encode intent and decisions (permanent value), while code is generated artifact that can be re-created from spec in minutes, eliminating sunk cost fallacy",
+      "This only applies to small projects",
+      "Specifications are also disposable in SDD"
+    ],
+    correct: 1,
+    explanation: "This encapsulates the philosophical foundation of SDD. Specifications capture why decisions were made and what the system should do -- this is permanent intellectual value. Code is merely the current implementation, which can be regenerated in minutes. This eliminates the sunk cost fallacy that makes developers spend weeks fixing bad code instead of re-generating from a corrected spec."
+  },
+  {
+    id: 50, module: 5,
+    text: "Prof. Subramani said: 'If you do not review diffs, you deserve what you get.' Evaluate this in the context of SDD's three commitments.",
+    options: [
+      "This is the third commitment and is non-negotiable because even well-specified code can contain subtle logic errors, and the architect's responsibility includes quality assurance of the contractor's work",
+      "This is an exaggeration -- AI code is reliable enough to skip reviews",
+      "Diff review is optional for experienced developers",
+      "This only applies to junior developers"
+    ],
+    correct: 0,
+    explanation: "The three commitments are: (1) write airtight specifications, (2) define correct acceptance criteria, and (3) review every diff. The third commitment exists because even good specs can lead to subtly incorrect implementations. The architect-contractor analogy holds: a home buyer still inspects the contractor's work. Skipping review is abdicating the architect's core responsibility."
+  },
+
+  // =============================================
+  // MODULE 6: CREATE (5 questions)
+  // =============================================
+  {
+    id: 51, module: 6,
+    text: "Design a CLAUDE.md entry that would prevent Claude Code from introducing AI slop in a data science project.",
+    options: [
+      "\"Always write clean code.\"",
+      "\"Be careful when writing code.\"",
+      "\"Never generate placeholder or stub implementations. Every function must contain real logic. All assertions in tests must check meaningful properties. Do not add comments that merely restate the code. Run pytest after every change.\"",
+      "\"Avoid AI slop.\""
+    ],
+    correct: 2,
+    explanation: "Effective CLAUDE.md entries must be specific and actionable. The correct answer addresses multiple AI slop vectors: placeholder implementations (code that looks complete but does nothing), tautological tests (assertions that always pass), redundant comments (add no value), and includes a verification step (pytest). Vague instructions like 'be careful' or 'avoid slop' give the AI no concrete guidance."
+  },
+  {
+    id: 52, module: 6,
+    text: "You are designing a skill for Claude Code that automatically generates documentation when a new feature is implemented. What should the skill file contain?",
+    options: [
+      "Just the trigger keyword 'document'",
+      "A YAML frontmatter with name, description, and triggers, followed by detailed step-by-step instructions for what documentation to create, what format to use, and where to save it",
+      "A link to an external documentation tool",
+      "An empty template file"
+    ],
+    correct: 1,
+    explanation: "Based on the git-commit skill demo in class, a well-designed skill file includes: YAML frontmatter with name, description, and trigger keywords (so Claude auto-invokes it), followed by detailed instructions specifying what to do step by step, what format to use, and where to save artifacts. This mirrors the SDD principle of explicit specification over vague instructions."
+  },
+  {
+    id: 53, module: 6,
+    text: "Design the acceptance criteria section for a SPEC.md that builds a REST API for a student grade management system.",
+    options: [
+      "\"The API should work correctly and be fast.\"",
+      "\"The API should handle grades.\"",
+      "\"All endpoints return appropriate HTTP status codes (200, 201, 400, 404, 500) with JSON bodies. GET /students returns all students in < 200ms. POST /grades validates score range [0-100]. Authentication via JWT tokens with 24-hour expiry. All endpoints have integration tests with > 90% coverage.\"",
+      "\"Test all endpoints manually.\""
+    ],
+    correct: 2,
+    explanation: "Following the lecture's 5 elements, good acceptance criteria are measurable and binary pass/fail. The correct answer specifies: exact HTTP codes expected, response time thresholds (< 200ms), input validation rules (0-100 range), authentication details (JWT, 24-hour expiry), and test coverage targets (> 90%). Each criterion can be objectively verified."
+  },
+  {
+    id: 54, module: 6,
+    text: "You need to create a SDD workflow for a team of 5 developers working on a microservices project. How would you structure the CLAUDE.md hierarchy?",
+    options: [
+      "One global CLAUDE.md with all instructions",
+      "One CLAUDE.md per developer",
+      "No CLAUDE.md files -- just verbal agreements",
+      "Global CLAUDE.md for team-wide conventions (language, linting, commit format), project-level CLAUDE.md for shared architecture decisions, and subdirectory CLAUDE.md files per microservice with service-specific instructions (ports, APIs, dependencies)"
+    ],
+    correct: 3,
+    explanation: "This leverages the three-level hierarchy the lecture described: Global level sets team-wide standards (type hints, testing framework, commit format). Project level captures architecture decisions common to all microservices (message queue usage, database conventions). Subdirectory level contains service-specific instructions (which ports, which APIs, which dependencies). This follows the 'most specific wins' principle."
+  },
+  {
+    id: 55, module: 6,
+    text: "Design a bug triage process for a team using SDD, incorporating the three-category bug taxonomy from the lecture.",
+    options: [
+      "Mark all bugs as high priority and fix them immediately",
+      "Randomly assign bugs to team members",
+      "Step 1: Does code match spec? If no, it is an implementation bug -- rewind and re-implement. Step 2: Is spec correct? If no, it is a spec bug -- update SPEC.md, re-implement from updated spec. Step 3: If both match, check external dependencies for upstream bugs -- document workaround in spec.",
+      "Delete the buggy code and write new code from scratch"
+    ],
+    correct: 2,
+    explanation: "This directly applies the lecture's bug taxonomy as a systematic triage flowchart: First check code vs. spec (implementation bug = AI fixes). Then check spec correctness (spec bug = human updates spec). Finally check external dependencies (upstream bug = human documents workaround). Each category has a different owner and resolution process, making triage efficient and systematic."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l3_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l3_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l3_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>Level ${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

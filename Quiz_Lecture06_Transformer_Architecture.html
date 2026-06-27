@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 6 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 6 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">The Transformer Architecture &mdash; Self-Attention &amp; GPT &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 9 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 9 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (9 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "According to the lecture, does the input layer of a neural network update weights during training?",
+    options: [
+      "Yes, the input layer learns feature representations",
+      "No, the input layer is a pass-through layer with no weights",
+      "Yes, but only during the first epoch",
+      "It depends on the activation function used"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly stated that the input layer is a pass-through layer -- it simply takes the data and passes it forward. There are no weights associated with the input layer. This was clarified during the pre-lecture Q&A session."
+  },
+  {
+    id: 2, module: 1,
+    text: "What type of hyperparameter is the number of neurons in each layer, according to the lecture?",
+    options: [
+      "An algorithmic hyperparameter like learning rate",
+      "A training hyperparameter",
+      "A model hyperparameter",
+      "An optimization hyperparameter"
+    ],
+    correct: 2,
+    explanation: "The lecture distinguished between model hyperparameters (like the number of neurons per layer) and algorithmic hyperparameters (like learning rate, optimizer choice such as Adam/RMSProp/SGD). The number of neurons per layer is a model hyperparameter because it defines the architecture."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the formal definition of a language model given in the lecture?",
+    options: [
+      "Any model that can predict the probability of the next token in a sequence of text converted to embeddings",
+      "A model that can translate between languages",
+      "Any model that can understand and generate human language",
+      "A model that classifies text into predefined categories"
+    ],
+    correct: 0,
+    explanation: "The lecture defined a language model as 'any model that can predict the probability of the next token in a sequence of text that has been converted to embeddings.' The key elements are: tokenized inputs, embedding space representation, and next-token probability prediction."
+  },
+  {
+    id: 4, module: 1,
+    text: "According to the lecture, what are the two defining characteristics of Large Language Models (LLMs)?",
+    options: [
+      "Fast inference and low latency",
+      "Billions of parameters and emergent abilities from training on trillions of tokens",
+      "Open-source code and community-driven development",
+      "Multi-modal input and real-time processing"
+    ],
+    correct: 1,
+    explanation: "The lecture described LLMs as language models with billions of parameters trained on trillions of tokens. When large enough, they exhibit emergent abilities -- the capacity to perform tasks they were never explicitly trained for. Parameters (weights and biases) always live in dense layers."
+  },
+  {
+    id: 5, module: 1,
+    text: "In the GPT block diagram shown in the lecture, what is the correct flow from input to output?",
+    options: [
+      "Input tokens -> Probability distribution -> Transformer blocks -> Next token",
+      "Input tokens -> Self-attention -> Dense layers -> Output token",
+      "Input tokens -> Token embeddings -> Transformer blocks -> Probability distribution over vocabulary",
+      "Input tokens -> Positional encoding -> Softmax -> Output token"
+    ],
+    correct: 2,
+    explanation: "The GPT block diagram showed the flow: input tokens (e.g., 'the train left the') -> token embeddings -> Transformer Block 1 -> Transformer Block 2 -> ... -> Transformer Block N -> probability distribution over vocabulary -> next token ('station' with highest probability)."
+  },
+  {
+    id: 6, module: 1,
+    text: "What research group published the 'Attention Is All You Need' paper that introduced the QKV mechanism?",
+    options: [
+      "Google, 2017",
+      "DeepMind, 2016",
+      "OpenAI, 2018",
+      "Meta AI, 2019"
+    ],
+    correct: 0,
+    explanation: "The lecture noted that the QKV mechanism was introduced in the 'Attention Is All You Need' paper by Vaswani et al. from Google in 2017. The search engine analogy for QKV was described as fitting, since Google is fundamentally a search company."
+  },
+  {
+    id: 7, module: 1,
+    text: "What are the three learnable weight matrices in a single attention head?",
+    options: [
+      "W_input, W_hidden, W_output",
+      "W_embed, W_attention, W_project",
+      "W_Q (query), W_K (key), W_V (value)",
+      "W_forward, W_backward, W_lateral"
+    ],
+    correct: 2,
+    explanation: "Each attention head has three separate dense layers with learnable weight matrices: W_Q (query projection), W_K (key projection), and W_V (value projection). The same W_Q operates on all tokens, and likewise for W_K and W_V. These matrices plus their biases are where learnability lives in the attention mechanism."
+  },
+  {
+    id: 8, module: 1,
+    text: "In GPT-2, what are the model dimension, number of heads, and per-head dimension?",
+    options: [
+      "512 dimensions, 8 heads, 64 per head",
+      "1024 dimensions, 16 heads, 64 per head",
+      "768 dimensions, 12 heads, 64 per head",
+      "768 dimensions, 8 heads, 96 per head"
+    ],
+    correct: 2,
+    explanation: "The lecture gave the specific GPT-2 dimensions: D_model = 768, h = 12 heads, and each head operates on 768 / 12 = 64 dimensions. Head 1 uses dimensions 1-64, Head 2 uses 65-128, and so on up to Head 12 using dimensions 705-768."
+  },
+  {
+    id: 9, module: 1,
+    text: "What pop-culture reference did the professor use to explain multi-head attention?",
+    options: [
+      "The Hydra from Greek mythology",
+      "The three-eyed raven from Game of Thrones",
+      "Cerberus from Dante's Inferno",
+      "Fluffy, the three-headed dog from Harry Potter"
+    ],
+    correct: 3,
+    explanation: "The professor referenced Fluffy, the three-headed dog from Harry Potter, to illustrate multi-head attention. Just as each of Fluffy's heads can look in a different direction simultaneously, each attention head can attend to different aspects of the input independently and in parallel."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 10, module: 2,
+    text: "Why does the lecture describe next-token prediction as a multi-class classification problem?",
+    options: [
+      "Because the model must choose between exactly two classes: correct or incorrect",
+      "Because the output layer produces a probability distribution over the entire vocabulary (e.g., 20,000-50,000 tokens), and the model must pick the correct next token -- the same principle as MNIST but with far more classes",
+      "Because language models use decision trees for classification",
+      "Because each word belongs to a grammatical class"
+    ],
+    correct: 1,
+    explanation: "The lecture drew a direct connection: just as MNIST is a 10-class classification problem (digits 0-9), next-token prediction is a multi-class classification over the entire vocabulary (~20,000-50,000 or even ~200,000 tokens). The output layer produces a probability distribution, and the token with the highest probability is selected."
+  },
+  {
+    id: 11, module: 2,
+    text: "Explain what the lecture means by 'context-agnostic' vs 'context-aware' embeddings.",
+    options: [
+      "Context-agnostic embeddings give each token ONE fixed vector from the vocabulary regardless of context; context-aware embeddings are modulated by self-attention to reflect the surrounding words",
+      "Context-agnostic embeddings change based on surrounding words; context-aware embeddings are fixed",
+      "Context-agnostic embeddings are used in training; context-aware embeddings are used in inference",
+      "Context-agnostic embeddings are low-dimensional; context-aware embeddings are high-dimensional"
+    ],
+    correct: 0,
+    explanation: "The lecture explained that each token starts with one fixed embedding from the vocabulary -- 'station' always gets the same vector whether it means train station or pizza station. This is context-agnostic. Self-attention then modulates each token's embedding by having it attend to all other tokens, producing a context-aware representation where 'station' has different representations based on surrounding words."
+  },
+  {
+    id: 12, module: 2,
+    text: "Why does the simplified (level-zero) self-attention fail as a deep learning mechanism?",
+    options: [
+      "Because it produces scalar outputs instead of vectors",
+      "Because it cannot handle sequences longer than 10 tokens",
+      "Because it requires too much memory",
+      "Because it has no learnable parameters -- just dot products and sums -- so there is nothing for the model to learn during training"
+    ],
+    correct: 3,
+    explanation: "The lecture emphasized that the simplified self-attention uses only dot products between existing embeddings and weighted sums -- there are no learnable parameters. The whole premise of deep learning requires parameters to learn. This fundamental limitation motivates the introduction of the QKV mechanism with its three learnable weight matrices."
+  },
+  {
+    id: 13, module: 2,
+    text: "Explain the search engine analogy for the QKV mechanism as described in the lecture.",
+    options: [
+      "Q is like a user's search query (what each token is looking for), K is like tags/labels of items (projections used for matching), V is like the items in the database (actual content to retrieve)",
+      "Q is the database, K is the index, V is the query result",
+      "Q is the search algorithm, K is the ranking function, V is the display format",
+      "Q is the URL, K is the page title, V is the page content"
+    ],
+    correct: 0,
+    explanation: "The lecture used the search engine analogy: Values (V) are like items in a database (images, pages) -- the actual content. Keys (K) are like tags/labels of those items used for matching. Queries (Q) are like the user's search query. A search engine computes Query dot Key to find matches, then retrieves Values. Vaswani et al. adapted this to compute a weighted average of Q*K times V."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why is the attention score scaled by the square root of d_k?",
+    options: [
+      "To make the computation faster on GPUs",
+      "To ensure the model converges in fewer epochs",
+      "To normalize the output to unit length",
+      "For numerical stability -- it prevents dot products from becoming too large, which would cause softmax to produce extreme (near-zero or near-one) values"
+    ],
+    correct: 3,
+    explanation: "The lecture explained that scaling by sqrt(d_k) is for numerical stability. Without scaling, dot products of high-dimensional vectors can become very large, causing softmax to output extreme values (essentially one-hot distributions). In the original paper, d = 64, so sqrt(d) = 8. The professor noted this is a heuristic -- another value would also work."
+  },
+  {
+    id: 15, module: 2,
+    text: "What does the lecture mean by 'autoregressive generation'?",
+    options: [
+      "The model predicts one token at a time, appends it to the input, and repeats: input 'the train left the' produces 'station', then 'the train left the station' produces the next word, and so on",
+      "The model generates all tokens simultaneously in parallel",
+      "The model generates text by looking up phrases in a dictionary",
+      "The model generates text backwards, from last word to first"
+    ],
+    correct: 0,
+    explanation: "The lecture demonstrated autoregressive generation step by step: (1) Input 'the train left the' -> Predict 'station', (2) Input 'the train left the station' -> Predict next word, (3) Repeat until done. Each step appends the predicted token and feeds the extended sequence back into the model."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why does the self-attention output have the same dimensionality as the input embedding?",
+    options: [
+      "Because the attention scores are normalized to sum to 1",
+      "Because the weight matrices are always square",
+      "Because the computation is a weighted vector sum (not scalar sum) -- each output is a weighted combination of embedding vectors, preserving dimensionality",
+      "Because the softmax function preserves dimensions"
+    ],
+    correct: 2,
+    explanation: "The lecture specifically addressed a class question about this: the output of self-attention is NOT a scalar. It is a weighted sum of vectors (value vectors), where the weights come from attention scores. Since you are summing vectors of the same dimensionality as the embedding, the output has the same dimensionality as the input. This is vector summation, not scalar summation."
+  },
+  {
+    id: 17, module: 2,
+    text: "What does the lecture mean when it says causal masking prevents 'information leakage from the future'?",
+    options: [
+      "It prevents the model from accessing the internet during inference",
+      "It prevents gradient information from flowing backwards",
+      "It prevents the model from memorizing training data",
+      "When computing attention for token at position i, without masking the model would use tokens to the right of position i (future tokens), but during generation those tokens do not exist yet -- masking blocks this"
+    ],
+    correct: 3,
+    explanation: "The lecture explained that without masking, computing Q_i * K_j for all j from 1 to T means token i attends to tokens that come after it in the sequence. During generation, future tokens have not been produced yet, so using them would be impossible. Causal masking prevents this by setting the upper triangle of QK^T to negative infinity before softmax."
+  },
+  {
+    id: 18, module: 2,
+    text: "Explain why positional encoding is necessary for transformers according to the lecture.",
+    options: [
+      "Because transformers process tokens too slowly without it",
+      "Because it enables the model to handle multiple languages",
+      "Because positional encoding reduces the model size",
+      "Because the attention mechanism has no inherent notion of word order -- without positional information, 'The dog chased the cat' and 'The cat chased the dog' would produce identical attention scores"
+    ],
+    correct: 3,
+    explanation: "The lecture used the explicit example: 'The dog chased the cat' and 'The cat chased the dog' would produce identical attention scores without positional encoding, because attention is computed purely from token embeddings via dot products. Positional encoding adds sequence order information so the model knows which position each token occupies."
+  },
+  {
+    id: 19, module: 2,
+    text: "What is the key insight about the relationship between level-zero attention and QKV attention regarding the weight matrices?",
+    options: [
+      "Level-zero attention uses random matrices while QKV uses learned matrices",
+      "In the level-zero (simplified) version, W_Q = W_K = W_V = Identity matrix; in the real QKV version, they are learned through training",
+      "Level-zero attention has no matrices at all",
+      "QKV uses diagonal matrices while level-zero uses full matrices"
+    ],
+    correct: 1,
+    explanation: "The lecture provided this key insight: in the simplified level-zero self-attention, the QKV matrices are effectively identity matrices (W_Q = W_K = W_V = I), meaning the token embeddings are used directly for dot products. In the real QKV mechanism, these become learnable weight matrices that are trained through backpropagation, introducing the learnable parameters that deep learning requires."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios
+  // ============================================================
+  {
+    id: 20, module: 3,
+    text: "Given a sequence of 10 tokens, how many attention scores need to be computed in the level-zero self-attention, and what is the shape of the attention matrix?",
+    options: [
+      "10 scores, producing a 10x1 vector",
+      "100 scores, producing a 10x10 attention matrix",
+      "20 scores, producing a 10x2 matrix",
+      "50 scores, producing a 5x10 matrix"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's formula: for n tokens, you need n^2 attention scores (every token paired with every other token, including itself). With 10 tokens: 10^2 = 100 scores, arranged in a 10x10 attention matrix. This is why the computational complexity of self-attention is O(n^2)."
+  },
+  {
+    id: 21, module: 3,
+    text: "In the sentence 'She is eating a green apple,' apply the self-attention intuition from the lecture. Which word pair would have the highest attention score?",
+    options: [
+      "'She' and 'green' -- subject-modifier relationship",
+      "'eating' and 'apple' -- strong semantic relationship (verb-object)",
+      "'is' and 'a' -- function word pairing",
+      "'green' and 'She' -- distant token interaction"
+    ],
+    correct: 1,
+    explanation: "The lecture used this exact example: 'eating' and 'apple' have high attention because of their strong semantic relationship (the action and its object). 'Green' and 'apple' also have high attention (modifier relationship), while 'eating' and 'green' have low attention (weak direct relationship). The attention mechanism captures these semantic relevancies."
+  },
+  {
+    id: 22, module: 3,
+    text: "If Q, K, and V matrices each have shape T x d where T=5 and d=64, what is the shape of QK^T and what is the shape of the final attention output?",
+    options: [
+      "QK^T is 5x5, output is 5x64",
+      "QK^T is 64x64, output is 64x5",
+      "QK^T is 5x64, output is 5x5",
+      "QK^T is 64x5, output is 64x64"
+    ],
+    correct: 0,
+    explanation: "Applying the dimension rules from the lecture: Q is T x d (5x64), K^T is d x T (64x5), so QK^T is T x T (5x5) -- this is the attention score matrix. After softmax and multiplying by V (5x64), the output is T x d (5x64), which matches the input shape."
+  },
+  {
+    id: 23, module: 3,
+    text: "Apply causal masking to the sentence 'A robot must obey orders.' When computing attention for the word 'must' (position 3), which tokens can it attend to?",
+    options: [
+      "All five tokens: A, robot, must, obey, orders",
+      "'A' (position 1), 'robot' (position 2), and 'must' (position 3)",
+      "Only 'A' (position 1) and 'robot' (position 2)",
+      "Only 'must' (position 3) itself"
+    ],
+    correct: 1,
+    explanation: "Applying causal masking as described in the lecture: a token at position i can only attend to tokens at positions 1 through i. 'Must' is at position 3, so it can attend to 'A' (pos 1), 'robot' (pos 2), and 'must' (pos 3). The tokens 'obey' (pos 4) and 'orders' (pos 5) are masked out by setting their scores to negative infinity before softmax."
+  },
+  {
+    id: 24, module: 3,
+    text: "A transformer model has an embedding dimension of 512 and uses 8 attention heads. Apply the multi-head attention splitting from the lecture. What dimension does each head operate on?",
+    options: [
+      "512 dimensions (each head uses the full embedding)",
+      "8 dimensions (one per head)",
+      "64 dimensions (512 / 8 = 64)",
+      "256 dimensions (512 / 2 = 256)"
+    ],
+    correct: 2,
+    explanation: "Applying the multi-head attention mechanism from the lecture: the embedding dimension is split equally across all heads. With D_model = 512 and h = 8 heads, each head operates on 512 / 8 = 64 dimensions. This is the same pattern as GPT-2 (768 / 12 = 64), just with different total dimensions and head count."
+  },
+  {
+    id: 25, module: 3,
+    text: "Using the full attention formula Attention(Q,K,V) = softmax(QK^T / sqrt(d_k))V, compute the softmax input for two tokens where Q1 = [1,0], K1 = [1,1], K2 = [0,1], and d_k = 2. What are the scaled scores for token 1?",
+    options: [
+      "score(1,1) = 0.5, score(1,2) = 0.5",
+      "score(1,1) = 2, score(1,2) = 1",
+      "score(1,1) = 1/sqrt(2), score(1,2) = 0/sqrt(2) = 0",
+      "score(1,1) = 1, score(1,2) = 1"
+    ],
+    correct: 2,
+    explanation: "Applying the formula: Q1 * K1 = [1,0] * [1,1] = 1*1 + 0*1 = 1. Q1 * K2 = [1,0] * [0,1] = 1*0 + 0*1 = 0. Scaling by sqrt(d_k) = sqrt(2): score(1,1) = 1/sqrt(2) approximately 0.707, score(1,2) = 0/sqrt(2) = 0. These scaled scores would then be passed through softmax to get the attention weights."
+  },
+  {
+    id: 26, module: 3,
+    text: "Apply the causal masking procedure: given a 4x4 QK^T matrix, what values replace the upper triangle before softmax?",
+    options: [
+      "Zero (0)",
+      "The negative of the original values",
+      "Very small positive values (epsilon)",
+      "Negative infinity (-inf), so that softmax produces zero for those positions"
+    ],
+    correct: 3,
+    explanation: "The lecture was explicit: set the upper-right triangle of QK^T to negative infinity before softmax. After softmax, e^(-inf) = 0, so future tokens contribute nothing to the weighted sum. This produces the lower triangular attention matrix that characterizes causal (decoder) attention."
+  },
+  {
+    id: 27, module: 3,
+    text: "In a transformer decoder block, the positional encoding vector has dimension 768. The word embedding for 'hello' also has dimension 768. Apply the lecture's formula: what is the input to the attention layer?",
+    options: [
+      "The element-wise sum of word embedding and positional encoding, producing a 768-dimensional vector",
+      "A concatenation of both vectors, producing a 1536-dimensional vector",
+      "The dot product of both vectors, producing a scalar",
+      "The word embedding only; positional encoding is applied after attention"
+    ],
+    correct: 0,
+    explanation: "The lecture gave the formula: Input_i = WordEmbedding_i + PositionalEncoding_i. The positional encoding has the same dimension as the word embedding (D_model), and they are added element-wise (not concatenated). The result is a 768-dimensional vector that encodes both semantic meaning and position."
+  },
+  {
+    id: 28, module: 3,
+    text: "Calculate the total number of QKV parameters (excluding biases) for all heads in GPT-2, given 12 heads and per-head matrices of 64x64.",
+    options: [
+      "12 x 64 x 64 = 49,152 parameters",
+      "3 x 768 x 768 = 1,769,472 parameters",
+      "12 x (3 x 64 x 64) = 147,456 parameters",
+      "12 x 3 x 64 = 2,304 parameters"
+    ],
+    correct: 2,
+    explanation: "Applying the lecture's formula: each head has 3 weight matrices (W_Q, W_K, W_V), each of size d_head x d_head = 64 x 64 = 4,096 parameters. Per head: 3 x 4,096 = 12,288. For all 12 heads: 12 x 12,288 = 147,456 parameters. This is just for QKV -- there are additional parameters in the output projection dense layer after concatenation."
+  },
+  {
+    id: 29, module: 3,
+    text: "You are implementing self-attention and the softmax outputs for token 3 are [0.1, 0.3, 0.6, 0, 0] (5 tokens total, with causal masking). Apply the weighted sum formula to compute Z_3 given V vectors.",
+    options: [
+      "Z_3 = 0.1*V_1 + 0.3*V_2 + 0.6*V_3 (weighted sum of value vectors up to position 3)",
+      "Z_3 = V_3 (only attends to itself)",
+      "Z_3 = 0.2*V_1 + 0.2*V_2 + 0.2*V_3 + 0.2*V_4 + 0.2*V_5 (uniform over all tokens)",
+      "Z_3 = V_1 + V_2 + V_3 (unweighted sum)"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's weighted sum formula Z_i = sum(alpha_ij * V_j) for j=1 to i: Z_3 = alpha_31*V_1 + alpha_32*V_2 + alpha_33*V_3 = 0.1*V_1 + 0.3*V_2 + 0.6*V_3. The zeros for positions 4 and 5 come from causal masking (e^(-inf) = 0 after softmax), so future tokens contribute nothing."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (9 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 30, module: 4,
+    text: "Compare the decoder block and encoder block as described in the lecture. What is the fundamental architectural difference?",
+    options: [
+      "Decoder blocks use masked (causal) self-attention (lower triangular matrix) while encoder blocks use unmasked self-attention (full attention matrix) -- GPT uses decoder blocks, BERT uses encoder blocks",
+      "Decoder blocks have more parameters than encoder blocks",
+      "Decoder blocks process text left-to-right while encoder blocks process right-to-left",
+      "Decoder blocks use single-head attention while encoder blocks use multi-head attention"
+    ],
+    correct: 0,
+    explanation: "The lecture explicitly stated: with masking (causal attention, lower triangular matrix) = Decoder block (used by GPT). Without masking (full attention matrix, each token attends to all tokens) = Encoder block (used by BERT). The masking is the only fundamental architectural difference between the two block types discussed in the lecture."
+  },
+  {
+    id: 31, module: 4,
+    text: "Analyze why the lecture describes the word 'station' as an example of the limitations of context-agnostic embeddings.",
+    options: [
+      "Because 'station' is a rare word in training data",
+      "Because 'station' has too many characters for efficient tokenization",
+      "Because 'station' has multiple meanings (train station, pizza station, police station, space station) that can only be disambiguated by context -- a fixed embedding cannot capture all these different meanings simultaneously",
+      "Because 'station' appears in too many languages"
+    ],
+    correct: 2,
+    explanation: "The lecture used 'station' to illustrate that a context-agnostic embedding assigns one fixed vector regardless of context. But 'station' in 'train station' vs 'pizza station' vs 'police station' vs 'space station' has different meanings. Only context (the surrounding words) can disambiguate. Self-attention solves this by creating context-aware representations where 'station' gets different vectors based on neighboring tokens."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between the attention score matrix (QK^T) and the final output (Z). Why is the output T x d rather than T x T?",
+    options: [
+      "Because QK^T (T x T) serves as attention weights that are multiplied by V (T x d), so the T x T weights redistribute the d-dimensional value vectors, producing T x d output -- each token gets a new d-dimensional context-aware representation",
+      "Because the T x T matrix is compressed by a pooling layer",
+      "Because extra columns are truncated to save memory",
+      "Because the softmax function changes the matrix dimensions"
+    ],
+    correct: 0,
+    explanation: "The T x T attention score matrix (after softmax) contains the attention weights -- how much each token should attend to every other token. These weights are then used to compute a weighted sum of the V matrix (T x d). Matrix multiplication of (T x T) with (T x d) produces (T x d). Each row of the output is a new d-dimensional representation that is a weighted combination of all value vectors."
+  },
+  {
+    id: 33, module: 4,
+    text: "Analyze the computational trade-off of multi-head attention versus single-head attention on the full embedding dimension.",
+    options: [
+      "Multi-head is always slower because it has more components",
+      "Multi-head factorizes the computation into smaller subspaces (each head: 64 dims) that run in parallel on GPUs, achieving efficiency through specialization while maintaining the same total parameter count as a single head on the full dimension",
+      "Single-head attention is always better because it sees the full embedding",
+      "Multi-head attention requires more training data to converge"
+    ],
+    correct: 1,
+    explanation: "The lecture highlighted three benefits of multi-head attention: (1) Specialization -- different heads learn different linguistic aspects, (2) Parallelism -- heads compute independently, which is GPU-friendly, and (3) Efficiency -- factoring into subspaces was inspired by depthwise separable convolutions in CNNs. The total computation is comparable but distributed across parallel units."
+  },
+  {
+    id: 34, module: 4,
+    text: "Examine the role of softmax in the attention mechanism. What would happen if raw QK^T scores were used directly as weights without softmax?",
+    options: [
+      "The model would work exactly the same way",
+      "The weights could be negative or sum to values other than 1, making the output an arbitrary linear combination rather than a proper weighted average -- softmax ensures non-negative weights that sum to 1 (valid probability distribution)",
+      "The model would be faster but less accurate",
+      "The model would only work for short sequences"
+    ],
+    correct: 1,
+    explanation: "Softmax serves a critical normalization role: it transforms arbitrary real-valued scores into a valid probability distribution (non-negative values that sum to 1). Without softmax, raw dot-product scores could be negative or sum to any value, meaning the output would be an arbitrary linear combination rather than a meaningful weighted average of value vectors."
+  },
+  {
+    id: 35, module: 4,
+    text: "Analyze why the lecture emphasizes the difference between 'causal' and 'casual' attention.",
+    options: [
+      "Because they are different mathematical operations",
+      "Because casual attention is used in encoder blocks",
+      "Because the professor noted that students in previous years wrote 'casual attention' in exams -- it is CAUSAL (relating to cause-and-effect, where past causes predict future) not CASUAL (informal/relaxed), and this is a common spelling error that indicates misunderstanding",
+      "Because the two terms are interchangeable in practice"
+    ],
+    correct: 2,
+    explanation: "The professor specifically warned that students in previous years wrote 'casual attention' in exams! The correct term is CAUSAL (relating to cause and effect -- a token's representation is caused only by tokens before it in the sequence), also called masked self-attention. This is not a trivial spelling issue; it reflects whether students understand the causal relationship in autoregressive generation."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze why the last token's representation is special in a causal transformer, according to the lecture.",
+    options: [
+      "Because the last token is always the most important word in a sentence",
+      "Because the last token has no tokens after it, making it simpler to process",
+      "Because the last token is always passed through an extra dense layer",
+      "Because with causal attention, the last token's representation contains a summary of all preceding information (it has attended to all previous tokens), making it the right input for predicting the next token"
+    ],
+    correct: 3,
+    explanation: "The lecture explained that since causal attention is used, each token can only attend to tokens at or before its position. The last token is the only one that has attended to ALL previous tokens in the sequence, so its representation contains a summary of all preceding information. This last token representation is passed to the language model head to predict the next token."
+  },
+  {
+    id: 37, module: 4,
+    text: "Compare learned positional encoding with sinusoidal positional encoding as described in the lecture.",
+    options: [
+      "Learned encoding is always superior to sinusoidal encoding",
+      "They produce identical results in all cases",
+      "Sinusoidal encoding requires more parameters than learned encoding",
+      "Learned positional encoding uses a dense layer to learn position representations during training (modern practice), while sinusoidal encoding uses fixed sine/cosine functions at different frequencies (original paper). Both encode position with the same dimension as word embeddings."
+    ],
+    correct: 3,
+    explanation: "The lecture noted that positional encoding can be learned through a dense layer (modern practice) or use sine/cosine functions (original 2017 paper). Both approaches produce vectors of the same dimension as the word embedding (D_model). The result in either case is an 'embedding with the time signal' that encodes both semantic meaning and position in the sequence."
+  },
+  {
+    id: 38, module: 4,
+    text: "Examine the full pipeline of a single transformer decoder block as described in the lecture. What is the correct sequence of operations?",
+    options: [
+      "Attention -> Embedding -> Positional encoding -> Dense layers",
+      "Positional encoding -> Embedding -> Self-attention -> Output",
+      "Input tokens -> Tokenization -> Embedding matrix -> Positional encoding -> Multi-head masked attention -> Concatenate heads -> Dense layers (FFN) -> Context-aware representations",
+      "Dense layers -> Self-attention -> Embedding -> Output"
+    ],
+    correct: 2,
+    explanation: "The lecture's full pipeline for one transformer decoder block: (1) Input tokens, (2) Tokenization to vocabulary indices, (3) Embedding matrix to D-dim vectors, (4) Add positional encoding, (5) Multi-head masked attention, (6) Concatenate heads, (7) Dense layers (feed-forward network), (8) Output context-aware representations. This block is then repeated N times (12 blocks in GPT-2)."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A colleague claims that self-attention is unnecessary because word embeddings already carry semantic meaning. Using the lecture's arguments, evaluate this claim.",
+    options: [
+      "The claim is correct -- embeddings capture all necessary meaning",
+      "The claim is correct for small vocabularies but wrong for large ones",
+      "The claim is partially correct -- self-attention is only needed for ambiguous words",
+      "The claim is incorrect: embeddings are context-agnostic (one fixed vector per word regardless of context). Self-attention is essential because it makes embeddings context-aware -- the same word has different meanings in different contexts, and only attention to surrounding words can disambiguate"
+    ],
+    correct: 3,
+    explanation: "The lecture directly addressed this class question: 'Why self-attention if embeddings already have meaning?' The answer is that embeddings are context-agnostic -- 'apple' gets the same vector whether referring to a fruit or a company. Self-attention dynamically modifies these embeddings based on neighboring tokens, producing context-aware representations. This is fundamental, not optional."
+  },
+  {
+    id: 40, module: 5,
+    text: "Evaluate whether using O(n^2) complexity for self-attention is a reasonable design choice for language models.",
+    options: [
+      "It is never reasonable because O(n^2) is too slow",
+      "It is reasonable because the quadratic cost buys full pairwise context -- every token sees every other token, which is essential for resolving ambiguity. However, it limits sequence length and has motivated research into efficient attention alternatives",
+      "It is always reasonable because attention quality is paramount",
+      "It is only reasonable for sequences shorter than 100 tokens"
+    ],
+    correct: 1,
+    explanation: "The O(n^2) complexity comes from computing attention scores for every pair of tokens (n x n attention matrix). This is the price of full context -- maximum information from every token pair, which the lecture identified as essential for resolving ambiguity. But it creates practical limitations for long sequences, which is why the transformer architecture makes the high-dimensional search 'tractable' but not unlimited."
+  },
+  {
+    id: 41, module: 5,
+    text: "A student suggests that instead of three separate matrices (W_Q, W_K, W_V), a single transformation matrix should be used for all three projections. Evaluate this proposal using the lecture's framework.",
+    options: [
+      "This would be a regression to level-zero attention: the power of QKV comes from having separate learned projections that let queries, keys, and values capture different aspects of the input. A single matrix would force tokens to use the same representation for searching (Q), being found (K), and providing content (V)",
+      "This is a good idea because it reduces parameter count",
+      "This would work equally well because all three matrices learn similar features",
+      "This is better because it avoids redundant computation"
+    ],
+    correct: 0,
+    explanation: "The lecture's search engine analogy makes this clear: Q captures what a token is 'looking for,' K captures how a token should be 'found,' and V captures the actual 'content' to retrieve. Using one matrix would force all three roles into the same representation. The key insight from the lecture is that W_Q = W_K = W_V = Identity is exactly the level-zero case that lacks learnability -- separate matrices are what make the mechanism learnable and powerful."
+  },
+  {
+    id: 42, module: 5,
+    text: "The professor described deep learning as 'highly empirical' and noted that the sqrt(d_k) scaling is a 'heuristic.' Evaluate the implications of this statement for practitioners.",
+    options: [
+      "It means deep learning has no theoretical foundation",
+      "It means practitioners should never deviate from established formulas",
+      "It means all hyperparameters should be randomly selected",
+      "It means that while we hypothesize why techniques work (e.g., heads specialize, sqrt(d) provides stability), we cannot formally prove it. Practitioners should understand the intuition but be open to trying alternative approaches since empirical results trump theoretical elegance"
+    ],
+    correct: 3,
+    explanation: "The professor stated 'If it works, it works' and noted that the sqrt(d_k) scaling is heuristic -- another value would also work. The hypothesis that heads specialize in different linguistic aspects cannot be formally proven. This is a fundamental characteristic of deep learning: empirical validation matters more than theoretical justification. Practitioners should understand the intuition while remaining open to experimentation."
+  },
+  {
+    id: 43, module: 5,
+    text: "Evaluate whether GPT's decoder-only architecture (using only masked self-attention) is a limitation or a design strength for text generation.",
+    options: [
+      "It is purely a limitation because the model cannot see future context",
+      "It makes no difference whether masking is used or not",
+      "It is a design strength for generation: causal masking naturally matches the autoregressive generation process (you can only generate based on what you have already generated). For tasks like summarization or translation where full context is needed, encoder blocks (BERT-style) may be more appropriate",
+      "It is only a limitation for sequences longer than 1024 tokens"
+    ],
+    correct: 2,
+    explanation: "The lecture framed decoder blocks (masked attention) and encoder blocks (unmasked attention) as serving different purposes. For autoregressive generation (GPT's primary task), causal masking is natural and necessary -- you generate token by token, so each prediction should only use preceding tokens. BERT uses encoder blocks (unmasked) because its task (fill in missing words) benefits from seeing full context in both directions."
+  },
+  {
+    id: 44, module: 5,
+    text: "A developer argues that multi-head attention with 768 heads of 1 dimension each would be better than 12 heads of 64 dimensions for GPT-2. Evaluate this extreme configuration.",
+    options: [
+      "This would be ideal because more heads means more specialization",
+      "This would be problematic: 1-dimensional subspaces are too small for meaningful QKV projections -- each head's W_Q, W_K, W_V would be 1x1 scalars, unable to learn rich transformations. The lecture's example of 64 dimensions per head provides a balance between specialization and representational capacity",
+      "This would work just as well because total parameters are the same",
+      "This would be faster because smaller matrices are quicker to multiply"
+    ],
+    correct: 1,
+    explanation: "With 1-dimensional heads, each head's W_Q, W_K, W_V matrices would be 1x1 scalars -- they could only learn to scale, not transform. The lecture showed that GPT-2 uses 64 dimensions per head, which provides enough capacity for each head to learn meaningful query-key-value transformations. The professor noted that head count is a design choice balancing specialization against per-head representational power."
+  },
+  {
+    id: 45, module: 5,
+    text: "The lecture describes a fully-trained LLM as 'essentially a sophisticated lookup table.' Evaluate whether this characterization is reductive or insightful.",
+    options: [
+      "It is reductive because LLMs are much more than lookup tables",
+      "It is insightful: the LLM stores learned statistical patterns as weights (a complex search in high-dimensional space), and the transformer architecture makes this search tractable. It captures the essence that the model is not reasoning from first principles but matching patterns learned during training",
+      "It is wrong because LLMs use no lookup operations",
+      "It is only true for small models, not large ones"
+    ],
+    correct: 1,
+    explanation: "The lecture called a fully-trained LLM 'a sophisticated lookup table -- a complex search in high-dimensional space.' This is insightful rather than reductive: it captures the fact that the model's intelligence comes from the statistical structure of language captured in its billions of parameters during training. The transformer architecture is what makes this astronomical search tractable. It emphasizes that LLMs capture the latent space of language, not explicit rules."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a modified attention mechanism for a document summarization model that needs to attend to a 10,000-token document. How would you address the O(n^2) limitation while preserving the key principles from the lecture?",
+    options: [
+      "Implement sparse attention where each token attends to a sliding window of nearby tokens (local context) plus a set of global tokens that attend to everything. This preserves the QKV mechanism and context-aware embeddings while reducing complexity from O(n^2) to approximately O(n * sqrt(n))",
+      "Remove self-attention entirely and use only dense layers",
+      "Use only the first 512 tokens and ignore the rest",
+      "Use a single attention head to reduce computation"
+    ],
+    correct: 0,
+    explanation: "This design synthesizes lecture concepts: the O(n^2) complexity of full attention (n x n matrix) is prohibitive for 10,000 tokens (100 million scores). Sparse attention preserves the QKV mechanism's learnability and the core idea of context-aware embeddings while making the computation tractable. Local windows capture nearby context, global tokens capture document-level relationships -- echoing the lecture's insight that self-attention's goal is converting context-agnostic to context-aware representations."
+  },
+  {
+    id: 47, module: 6,
+    text: "Using the transformer decoder block pipeline from the lecture, design the architecture for a music generation model that predicts the next note in a melody. Specify the key components.",
+    options: [
+      "Use a standard CNN followed by a dense layer",
+      "Use a feedforward network with skip connections only",
+      "Use a recurrent neural network with LSTM cells",
+      "Input: note tokens -> Note embedding matrix (D_model-dimensional) -> Add positional encoding (critical for rhythm/timing) -> N stacked transformer decoder blocks with causal masking (each note should only depend on previous notes) -> Language model head producing probability distribution over the note vocabulary -> Autoregressive generation note by note"
+    ],
+    correct: 3,
+    explanation: "This directly applies the GPT architecture from the lecture: (1) Note tokens replace word tokens, (2) Note embeddings replace word embeddings, (3) Positional encoding is especially critical for music (rhythm and timing), (4) Causal masking ensures each note prediction depends only on previous notes (autoregressive, like text generation), (5) The output is a probability distribution over the note vocabulary (multi-class classification), (6) Generation is autoregressive -- predict one note, append, repeat."
+  },
+  {
+    id: 48, module: 6,
+    text: "Propose a multi-head attention configuration for a model analyzing protein sequences of length 500 with embedding dimension 256. Justify your head count and per-head dimension choices based on lecture principles.",
+    options: [
+      "8 heads of 32 dimensions each -- balances specialization (different heads can learn different biochemical relationships like hydrogen bonds, hydrophobic interactions, charge interactions) with sufficient per-head capacity (32 dims allows meaningful QKV projections), and enables parallel computation on GPUs",
+      "256 heads of 1 dimension -- maximum specialization",
+      "1 head of 256 dimensions -- maximum context per head",
+      "4 heads of 64 dimensions -- minimizes parameter count"
+    ],
+    correct: 0,
+    explanation: "Applying lecture principles: (1) Multiple heads enable specialization -- different heads can learn different types of amino acid interactions (echoing the lecture's point about heads learning different linguistic aspects), (2) 32 dimensions per head provides enough capacity for meaningful QKV transformations (not as much as GPT-2's 64, but reasonable for the smaller embedding), (3) 8 heads enables GPU parallelism, (4) Total QKV parameters: 8 x (3 x 32 x 32) = 24,576, which is manageable."
+  },
+  {
+    id: 49, module: 6,
+    text: "Design a hybrid architecture that uses both encoder (unmasked) and decoder (masked) attention blocks for a machine translation system, applying the concepts from the lecture.",
+    options: [
+      "Use only decoder blocks for both source and target language",
+      "Encoder stack processes source language with unmasked attention (each token attends to all tokens for full context). Decoder stack processes target language with masked attention (autoregressive, causal). Add cross-attention in decoder where Q comes from the decoder and K,V come from the encoder, allowing the decoder to attend to the full source context while generating tokens autoregressively",
+      "Use only encoder blocks with a classification head",
+      "Use a single shared encoder-decoder block for both languages"
+    ],
+    correct: 1,
+    explanation: "This synthesizes the lecture's distinction between encoder and decoder blocks: the source language benefits from unmasked attention (BERT-style, full context both directions for understanding). The target language requires masked attention (GPT-style, causal for autoregressive generation). Cross-attention bridges the two using the QKV mechanism -- the decoder's queries search for relevant source context via the encoder's keys and values. This is the original transformer architecture from the 2017 paper."
+  },
+  {
+    id: 50, module: 6,
+    text: "Create a step-by-step walkthrough of how the sentence 'The cat sat' would be processed through one transformer decoder block with 2 attention heads and embedding dimension 4, based on all concepts from the lecture.",
+    options: [
+      "Embed tokens, run attention, output predictions",
+      "Run each token through a separate neural network independently",
+      "Apply softmax to embeddings, multiply by weight matrix, output result",
+      "Step 1: Tokenize into 3 tokens. Step 2: Each token gets a 4-dim embedding. Step 3: Add 4-dim positional encoding. Step 4: Split each 4-dim embedding into 2 subspaces of 2 dims each (one per head). Step 5: Each head computes Q,K,V via its own 2x2 W_Q, W_K, W_V matrices. Step 6: Each head computes QK^T/sqrt(2), applies causal mask (3x3 lower triangular), softmax, then multiplies by V. Step 7: Concatenate 2-dim outputs from both heads back to 4-dim. Step 8: Pass through output projection dense layer. Result: 3 context-aware 4-dim representations."
+    ],
+    correct: 3,
+    explanation: "This walkthrough applies every concept from the lecture in sequence: tokenization, embedding, positional encoding addition (same dimension), multi-head splitting (4 dims / 2 heads = 2 per head), per-head QKV with separate learned matrices, attention score computation with sqrt(d) scaling (d=2), causal masking (3x3 lower triangular), softmax normalization, weighted sum of values, head concatenation back to full dimension, and output projection. The result is 3 context-aware representations, one per token."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l6_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l6_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l6_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

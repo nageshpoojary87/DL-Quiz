@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 7 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 7 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Full Transformer Architecture, Training &amp; Inference &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "What is the computational complexity of standard self-attention for a sequence of n tokens?",
+    options: [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(n³)"
+    ],
+    correct: 2,
+    explanation: "Standard self-attention has O(n²) complexity because every token attends to every other token. For a sequence with n tokens, n² self-attention scores are needed. This quadratic scaling drives the entire field of Inference Engineering."
+  },
+  {
+    id: 2, module: 1,
+    text: "What does KV Caching store to avoid recomputation during inference?",
+    options: [
+      "The Query and Value matrices from previous tokens",
+      "The previously computed Key and Value matrices",
+      "The attention scores from all previous layers",
+      "The embedding vectors of all previous tokens"
+    ],
+    correct: 1,
+    explanation: "KV Caching stores the previously computed Key (K) and Value (V) matrices so they do not need to be recomputed on each new token during autoregressive decoding. This is a key technique in Inference Engineering for making LLM inference efficient."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the vocabulary size of GPT-2?",
+    options: [
+      "50,257",
+      "40,096",
+      "30,000",
+      "100,000"
+    ],
+    correct: 0,
+    explanation: "GPT-2 uses a BPE (Byte Pair Encoding) tokenizer with a vocabulary size of 50,257. The Language Model Head projects from the D_model dimension (768) to this vocabulary size to produce logits over all possible tokens."
+  },
+  {
+    id: 4, module: 1,
+    text: "How many transformer blocks does GPT-2 have?",
+    options: [
+      "6",
+      "12",
+      "8",
+      "24"
+    ],
+    correct: 1,
+    explanation: "GPT-2 has 12 transformer blocks stacked sequentially. Each block contains masked multi-head self-attention, feed-forward network, layer normalization, and skip connections. The total model has approximately 117 million parameters."
+  },
+  {
+    id: 5, module: 1,
+    text: "What is the FFN (Feed-Forward Network) hidden dimension in GPT-2?",
+    options: [
+      "768",
+      "3,072",
+      "2,048",
+      "1,024"
+    ],
+    correct: 1,
+    explanation: "The FFN hidden dimension in GPT-2 is 3,072, which is 4 times the D_model dimension of 768. This 4x expansion is a standard design choice in transformer architectures, providing the network with a larger intermediate representation space."
+  },
+  {
+    id: 6, module: 1,
+    text: "Which activation function is considered the current state-of-the-art for open-weight models like Llama and Mistral?",
+    options: [
+      "ReLU",
+      "GELU",
+      "SwiGLU",
+      "SiLU"
+    ],
+    correct: 2,
+    explanation: "SwiGLU (Swish-Gated Linear Unit) is the current state-of-the-art activation function used in modern open-weight models like Llama, Mistral, and Gemma (2023+). It uses a gating mechanism with Swish activation and requires 3 weight matrices, compared to 2 for GELU or ReLU FFN."
+  },
+  {
+    id: 7, module: 1,
+    text: "What does RLHF stand for?",
+    options: [
+      "Recurrent Learning with Hierarchical Features",
+      "Reinforcement Learning from Human Feedback",
+      "Reinforced Language with Hybrid Functions",
+      "Recursive Learning for Higher Fidelity"
+    ],
+    correct: 1,
+    explanation: "RLHF stands for Reinforcement Learning from Human Feedback. It is a post-training technique where a reward model is trained on human preferences (good/not good ratings), and this reward model then replaces the human to provide reward signals for updating the LLM's weights using RL algorithms like PPO or GRPO."
+  },
+  {
+    id: 8, module: 1,
+    text: "What is the pre-training objective for a generative transformer?",
+    options: [
+      "Masked language modeling (predict masked tokens)",
+      "Contrastive learning between positive and negative pairs",
+      "Next token prediction on a large text corpus",
+      "Image-text alignment using CLIP loss"
+    ],
+    correct: 2,
+    explanation: "Pre-training for a generative transformer uses next token prediction: given tokens x_1 through x_t, predict x_{t+1}. This is a self-supervised task requiring no human labels. The loss function is cross-entropy between the predicted and actual next token."
+  },
+  {
+    id: 9, module: 1,
+    text: "What weight initialization is the default in PyTorch for transformer models?",
+    options: [
+      "Xavier/Glorot normal",
+      "He/Kaiming initialization",
+      "Uniform random initialization",
+      "Zero initialization"
+    ],
+    correct: 0,
+    explanation: "Xavier/Glorot normal initialization is the default in PyTorch for transformer models. This initialization strategy helps maintain consistent variance of activations across layers, which is important for stable training of deep networks."
+  },
+  {
+    id: 10, module: 1,
+    text: "What does RLVR stand for, and how does it differ from RLHF?",
+    options: [
+      "Reinforced Language with Variable Rewards -- uses random rewards",
+      "Recursive Learning with Validated Representations -- validates internal representations",
+      "Reinforcement Learning with Verifiable Rewards -- uses deterministic verification instead of a learned reward model",
+      "Reinforcement Learning with Visual Rewards -- uses image-based feedback"
+    ],
+    correct: 2,
+    explanation: "RLVR stands for Reinforcement Learning with Verifiable Rewards. Unlike RLHF which uses a learned reward model trained on human preferences, RLVR uses deterministic verification methods such as code execution or math proof checkers to assess output correctness. No reward model is needed."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why does the O(n²) complexity of self-attention matter for inference engineering?",
+    options: [
+      "It means every token attends to every other token, causing quadratic scaling that drives the need for KV caching, prefilling, and efficient decoding techniques",
+      "It makes training impossible for any sequence longer than 100 tokens",
+      "It only affects the memory usage, not the computation time",
+      "It is only relevant during training, not during inference"
+    ],
+    correct: 0,
+    explanation: "The O(n²) complexity means that as sequence length grows, the number of attention computations grows quadratically. This drives the entire field of Inference Engineering -- techniques like KV caching (avoid recomputing K,V), prefilling (batch-process prompt in parallel), and optimized decoding steps exist specifically to manage these n² attention scores efficiently."
+  },
+  {
+    id: 12, module: 2,
+    text: "Explain what 'pre-filling' means in the context of LLM inference.",
+    options: [
+      "Batch-processing the entire input prompt in parallel before autoregressive decoding begins",
+      "Loading the model weights into GPU memory before inference starts",
+      "Pre-computing all possible output sequences",
+      "Filling the KV cache with random values for faster startup"
+    ],
+    correct: 0,
+    explanation: "Pre-filling refers to batch-processing the entire input prompt in parallel before the autoregressive (token-by-token) decoding phase begins. Since all input tokens are known at once, they can be processed simultaneously to compute their attention representations, unlike decoding where each new token depends on the previous one."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does it mean that a skip/residual connection learns the 'residual' f(in) = out - in?",
+    options: [
+      "The layer effectively learns what to ADD to the identity mapping rather than learning the full transformation from scratch, making learning easier",
+      "The layer discards its input and only keeps the output",
+      "The layer only processes the difference between two consecutive inputs",
+      "The layer subtracts its input from a fixed reference value"
+    ],
+    correct: 0,
+    explanation: "With a skip connection, out = in + f(in), so the layer f learns the residual (the difference from identity). This means the layer only needs to learn what to add to the existing representation, not reconstruct the entire output from scratch. This makes the representation more dense and, critically, allows gradients to flow uninterrupted through the skip path, solving the vanishing gradient problem."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why does layer normalization normalize across the embedding dimension rather than across the batch?",
+    options: [
+      "Because embedding dimensions are always larger than batch sizes",
+      "Because layer normalization was invented before batch normalization",
+      "Because batch normalization is computationally more expensive",
+      "Because normalizing per-token across features makes each activation vector well-behaved independently of batch size, which is essential for variable-length sequences in transformers"
+    ],
+    correct: 3,
+    explanation: "Layer normalization normalizes across the embedding dimension (per token), making it independent of batch size. This is critical for transformers where sequences have variable lengths and batch sizes may vary. Batch normalization, which normalizes across the batch axis, depends on batch statistics and is used in CNNs instead. Layer norm operates on the D_model axis (axis=-1)."
+  },
+  {
+    id: 15, module: 2,
+    text: "Why does the last token's hidden state contain information from the entire input sequence?",
+    options: [
+      "Because the embedding matrix stores information about all tokens",
+      "Because positional encoding encodes the entire sequence length",
+      "Because causal (masked) attention means the last token has attended to every preceding token through the stacked transformer blocks",
+      "Because the feed-forward network broadcasts information to all positions"
+    ],
+    correct: 2,
+    explanation: "Due to causal attention, each token can only attend to itself and preceding tokens. Through N stacked transformer blocks, the last token has progressively attended to every preceding token, accumulating contextual information from the entire input sequence. This is why the last token's D_model-dimensional hidden state is extracted for next-token prediction."
+  },
+  {
+    id: 16, module: 2,
+    text: "What is the difference between pre-norm and post-norm in transformer architectures?",
+    options: [
+      "Pre-norm applies normalization before training; post-norm applies it after training",
+      "Pre-norm uses batch normalization; post-norm uses layer normalization",
+      "Pre-norm applies layer normalization before attention and FFN; post-norm applies it after. Pre-norm leads to more stable training in deep networks.",
+      "Pre-norm is used during inference; post-norm is used during training"
+    ],
+    correct: 2,
+    explanation: "Pre-norm applies layer normalization before the attention and before the FFN sub-layers, while post-norm applies it after these operations. Pre-norm is the modern standard because it leads to more stable training in deep networks. The original Vaswani 'Attention Is All You Need' paper used post-norm. Both are architectural components, not training procedures."
+  },
+  {
+    id: 17, module: 2,
+    text: "Explain why Top-P (nucleus) sampling is considered advantageous over Top-K sampling.",
+    options: [
+      "Top-P is always faster than Top-K",
+      "Top-P does not require a softmax computation",
+      "Top-P always produces more diverse outputs than Top-K",
+      "Top-P adapts the vocabulary size dynamically based on the distribution shape -- when the model is very confident, fewer tokens are included; when uncertain, more are considered"
+    ],
+    correct: 3,
+    explanation: "Top-P sampling dynamically adjusts the number of tokens considered based on cumulative probability. If the model is very confident (one token has very high probability), Top-P might include only 2-3 tokens. If the model is uncertain (flat distribution), it includes many more. Top-K always considers exactly K tokens regardless of confidence, which can be too many or too few depending on context."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does 'weight tying' mean in the context of transformer architectures like GPT-2?",
+    options: [
+      "Sharing the same weight matrix (transposed) between the token embedding layer and the un-embedding (LM head) layer, reducing parameter count",
+      "Freezing the weights during fine-tuning so they cannot be updated",
+      "Connecting the weights of different transformer blocks together",
+      "Initializing all weight matrices to the same values"
+    ],
+    correct: 0,
+    explanation: "Weight tying means the embedding matrix and the un-embedding matrix (LM head) share the same weights (transposed). In GPT-2, the embedding matrix that maps token IDs to D_model vectors is the transpose of the matrix that maps D_model vectors back to vocabulary logits. This reduces parameter count and can improve generalization."
+  },
+  {
+    id: 19, module: 2,
+    text: "Why is RL preferred over SFT for certain post-training scenarios?",
+    options: [
+      "RL always produces better models than SFT",
+      "RL is faster to converge than SFT",
+      "RL does not require any training data at all",
+      "RL only needs binary human feedback (good/not good), which is much cheaper to collect at scale, while SFT requires expensive full correct outputs written by human experts"
+    ],
+    correct: 3,
+    explanation: "SFT requires expensive supervision data -- human experts must write full correct outputs (e.g., the Vani Project for Indic languages requires experts in 600 districts at significant cost). RL only needs binary human feedback (good/not good), which is much cheaper to collect at scale. The RLHF pipeline trains a reward model on these preferences, which then replaces the human for ongoing training."
+  },
+  {
+    id: 20, module: 2,
+    text: "What does the lecture mean by 'context engineering is sufficient for 99.99% of tasks'?",
+    options: [
+      "Context engineering always produces perfect results",
+      "Most users can accomplish their goals by providing rich context and structured instructions to a fixed model checkpoint, without needing to update model weights through fine-tuning",
+      "Context engineering is the only technique that works with modern models",
+      "Fine-tuning is deprecated and no longer supported"
+    ],
+    correct: 1,
+    explanation: "Context engineering means providing rich context, structured instructions, and examples to a model whose weights are fixed (no weight updates). The lecture argues this is sufficient for the vast majority of use cases. Post-training (fine-tuning) is only needed for very niche domains not covered by frontier models, defense applications requiring data provenance, or sovereign AI models requiring data sovereignty."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A language model generates the logits [2.0, 1.0, 0.5, 0.1] for four tokens. If you apply temperature T=0.5, what happens to the distribution?",
+    options: [
+      "The distribution becomes flatter and more uniform",
+      "The logits are multiplied by 0.5, becoming [1.0, 0.5, 0.25, 0.05]",
+      "All logits become equal",
+      "The logits become [4.0, 2.0, 1.0, 0.2], making the distribution sharper and more peaked toward the highest-scoring token"
+    ],
+    correct: 3,
+    explanation: "Temperature scaling divides logits by T before softmax: z_i / T. With T=0.5, the logits become [4.0, 2.0, 1.0, 0.2]. Since the differences between logits are amplified (doubled), the softmax distribution becomes sharper and more peaked, making the model more deterministic. T < 1 always produces a sharper distribution."
+  },
+  {
+    id: 22, module: 3,
+    text: "You are deploying GPT-2 for a factual Q&A application. What temperature and sampling settings would you choose based on the lecture's guidance?",
+    options: [
+      "T=1.5, Top-K=50 for diverse creative answers",
+      "T=2.0, Top-P=0.95 for maximum creativity",
+      "T=1.0, no filtering for calibrated default behavior",
+      "T < 1 (e.g., 0.3) for a sharper distribution, producing more deterministic and factual outputs"
+    ],
+    correct: 3,
+    explanation: "The lecture states that T < 1 (e.g., 0.3) produces a sharper distribution that is more deterministic and less diverse, which is ideal for factual Q&A and code generation. As T approaches 0, it becomes greedy decoding (argmax). Higher temperatures (T > 1) are recommended for creative writing and brainstorming where diversity is desired."
+  },
+  {
+    id: 23, module: 3,
+    text: "A company wants to fine-tune an LLM for a specialized medical diagnosis task but has limited GPU resources. Which fine-tuning approach should they use based on the lecture?",
+    options: [
+      "Full fine-tuning of all weights and biases",
+      "Using RLHF with a large reward model",
+      "Training a new model from scratch",
+      "LoRA or QLoRA, which only updates small rank-decomposed matrices (1-10% of parameters) and can run on consumer GPUs"
+    ],
+    correct: 3,
+    explanation: "The lecture describes LoRA (Low-Rank Adaptation) as updating small rank-decomposed matrices added to attention layers, requiring only 1-10% of parameters. QLoRA further adds quantization of the base model, enabling fine-tuning on consumer GPUs. Full fine-tuning requires the entire model in memory (high cost), while LoRA/QLoRA provide quick adaptation with limited compute."
+  },
+  {
+    id: 24, module: 3,
+    text: "You need to build a system where a code-generation LLM produces multiple candidate solutions, and the best one is selected. Which inference-time scaling method applies?",
+    options: [
+      "Chain-of-Thought reasoning",
+      "Beam search with Monte Carlo Tree Search",
+      "Process Reward Model scoring",
+      "Best-of-N sampling: generate N diverse responses, score each with a verifier (e.g., execute the code), and return the highest-scored response"
+    ],
+    correct: 3,
+    explanation: "Best-of-N sampling generates N diverse responses (requiring Top-K > 1 or Top-P < 1 with temperature for diversity), scores each response with a reward model or deterministic verifier (e.g., code execution and test checking), and returns the best one. The trade-off is linear compute cost (N times) but logarithmic quality gain (~log N)."
+  },
+  {
+    id: 25, module: 3,
+    text: "Apply the full decoding pipeline from the lecture. Given raw logits from the LM head, what is the correct order of operations?",
+    options: [
+      "Logits -> divide by Temperature -> Top-K/Top-P filter -> Softmax -> Sample next token",
+      "Temperature -> Softmax -> Top-K/P -> Sample",
+      "Softmax -> Temperature -> Top-K/P -> Sample",
+      "Top-K/P -> Temperature -> Softmax -> Sample"
+    ],
+    correct: 0,
+    explanation: "The lecture's full decoding pipeline is: Raw Logits -> divide by Temperature T -> Top-K or Top-P filter (set excluded logits to negative infinity) -> Softmax (convert to probability distribution) -> Sample next token. Temperature scaling must happen before filtering because it changes the relative differences between logits."
+  },
+  {
+    id: 26, module: 3,
+    text: "A team is building a chatbot that needs to produce different responses to the same query for diversity. Why can't they use greedy (Top-1) decoding?",
+    options: [
+      "Greedy decoding is too slow for production use",
+      "Greedy decoding requires too much memory",
+      "Top-K = 1 always selects the single highest-probability token, producing the same deterministic output every time with zero diversity, which prevents techniques like Best-of-N sampling",
+      "Greedy decoding only works during training, not inference"
+    ],
+    correct: 2,
+    explanation: "The lecture explicitly addresses this: Top-K = 1 produces the same deterministic output every time. Diversity is essential for Best-of-N sampling and other inference-time scaling techniques. To generate diverse responses, you need Top-K > 1 or Top-P < 1 combined with temperature, which allows sampling from a truncated distribution rather than always picking the argmax."
+  },
+  {
+    id: 27, module: 3,
+    text: "You are calculating GPT-2's parameter count. The embedding matrix maps 50,257 vocabulary tokens to 768-dimensional vectors. How many parameters does just this embedding layer have?",
+    options: [
+      "Approximately 38.6 million (50,257 x 768)",
+      "Approximately 25 million",
+      "Approximately 12 million",
+      "Approximately 50 million"
+    ],
+    correct: 0,
+    explanation: "The token embedding matrix has shape (Vocabulary Size x D_model) = (50,257 x 768) = approximately 38.6 million parameters. This is a significant portion of GPT-2's total 117 million parameters. If weight tying is used, this same matrix (transposed) serves as the un-embedding matrix in the LM head."
+  },
+  {
+    id: 28, module: 3,
+    text: "A self-driving car company wants to extend an LLM to predict driving actions from camera feeds. Apply the VLA model concept from the lecture. What is the pipeline?",
+    options: [
+      "Train a text-only LLM on driving manuals",
+      "Collect egocentric video from the driver's viewpoint plus action labels (accelerator, brake, steering), post-train a vision-language model on this data, and use the action layer analogous to tool calling",
+      "Use GPS data to train a traditional ML model",
+      "Fine-tune a speech recognition model on driving commands"
+    ],
+    correct: 1,
+    explanation: "The lecture describes VLA (Vision-Language-Action) models as: (1) Collect egocentric data -- video from the operator's viewpoint plus action labels, (2) Post-train a vision-language model (e.g., Qwen 2.5 VL) on this data, (3) The action layer is analogous to tool calling in text models. This extends the language model paradigm to physical world interaction."
+  },
+  {
+    id: 29, module: 3,
+    text: "A startup wants to build a summarization model. Should they fine-tune or use context engineering, based on the lecture's guidance?",
+    options: [
+      "Always fine-tune for best quality",
+      "Use RLHF specifically for summarization",
+      "Build a custom model from scratch",
+      "Context engineering (providing the text and asking for a summary) is likely sufficient since frontier models already handle summarization well; fine-tuning is only needed for very niche domains not covered by frontier models"
+    ],
+    correct: 3,
+    explanation: "The lecture argues that context engineering is sufficient for 99.99% of tasks, including general summarization. Frontier models already have this capability from pre-training and post-training. Fine-tuning is only needed for very niche domains, defense applications requiring data provenance, or sovereign AI models. Most software engineering and general business applications do not need post-training."
+  },
+  {
+    id: 30, module: 3,
+    text: "Apply the RLHF pipeline from the lecture to a chatbot that needs to be more helpful. What are the key steps in order?",
+    options: [
+      "Deploy the model, collect complaints, retrain from scratch",
+      "Fine-tune on Wikipedia, then deploy",
+      "Collect small SFT dataset -> Generate outputs from LLM -> Human labelers rate outputs (good/not good) -> Train reward model on ratings -> Use RL algorithm (PPO/GRPO) to update LLM weights based on reward model scores",
+      "Train a reward model first, then pre-train the base model"
+    ],
+    correct: 2,
+    explanation: "The RLHF pipeline from the lecture follows these steps: (1) Collect demonstration data (small SFT dataset), (2) Generate outputs from the LLM for various prompts, (3) Human labelers rate outputs as good/not good, (4) Train a reward model on these human ratings, (5) The reward model replaces the human, (6) Use an RL algorithm (PPO or GRPO) to update the LLM weights based on reward model scores."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare GELU and SwiGLU activation functions. What is the fundamental architectural difference?",
+    options: [
+      "GELU is non-linear while SwiGLU is linear",
+      "GELU works on text while SwiGLU works on images",
+      "SwiGLU is faster than GELU because it has fewer operations",
+      "GELU smoothly approximates ReLU using 2 weight matrices in the FFN, while SwiGLU adds a gating mechanism using 3 weight matrices (Swish gate multiplied element-wise with a linear branch), providing more expressive transformations"
+    ],
+    correct: 3,
+    explanation: "GELU(x) = x * Phi(x) is a smooth approximation of ReLU that uses 2 weight matrices in the standard FFN. SwiGLU(x) = Swish(xW1) otimes (xW2) adds a gating mechanism -- the Swish-activated branch gates the linear branch element-wise, requiring 3 weight matrices. This gating provides more expressive non-linear transformations. SwiGLU is the state-of-the-art (Llama, Mistral) while GELU was used in GPT-2/GPT-3."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the relationship between skip connections and the vanishing gradient problem. Why do skip connections solve this issue?",
+    options: [
+      "Skip connections make all gradients exactly equal to 1",
+      "Skip connections eliminate the need for backpropagation entirely",
+      "Skip connections provide an uninterrupted gradient path that bypasses the layer transformations -- during backpropagation, the gradient can flow directly through the skip path even if the layer's gradient is near zero, preventing gradient death in deep networks",
+      "Skip connections double the learning rate automatically"
+    ],
+    correct: 2,
+    explanation: "With out = in + f(in), the gradient of out with respect to in includes a direct term of 1 (from the identity skip path) plus the gradient through f. Even if the gradient through f vanishes (approaches zero), the gradient through the skip path remains 1, ensuring gradients can flow backward through many layers. This is the backward pass impact. The forward pass impact is that the layer learns what to add to identity, not reconstruct from scratch."
+  },
+  {
+    id: 33, module: 4,
+    text: "Compare Outcome Reward Models (ORM) and Process Reward Models (PRM). When would you choose each?",
+    options: [
+      "ORM scores only the final answer (binary, easy to train) and is suitable for Best-of-N selection; PRM scores each reasoning step (dense signal, expensive to train, domain-specific) and is suitable for tree search guidance where early error detection matters",
+      "ORM is always better because it is simpler",
+      "PRM is always better because it provides more signal",
+      "ORM is used during training and PRM is used during inference"
+    ],
+    correct: 0,
+    explanation: "ORM scores only the final answer with a binary signal (correct/incorrect) and is easy to train, making it suitable for Best-of-N selection. PRM scores each reasoning step with dense step-by-step signal, catching errors early and guiding search at every step, but is expensive to train and domain-specific. PRM is used for tree search guidance where intermediate step quality matters."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze the trade-off between train-time compute scaling (Chinchilla Law) and inference-time compute scaling. What fundamental question does this trade-off address?",
+    options: [
+      "Which GPU is faster for training versus inference",
+      "Whether to use supervised or unsupervised learning",
+      "Whether to use GPUs or TPUs",
+      "Should we spend compute during training (bake knowledge into weights with fixed inference cost) or during inference (think harder per query with per-query adaptability)? Chinchilla scales with parameters/data; inference scaling adapts per-query."
+    ],
+    correct: 3,
+    explanation: "The lecture frames this as the central question: train-time scaling (Chinchilla Law) adds more parameters and data with performance scaling as n^0.4 to n^0.5, but inference cost is fixed per query. Inference-time scaling methods (CoT, Best-of-N, Tree Search, PRM) allow per-query adaptability -- spending more compute on hard problems. The trade-off is between fixed training investment versus variable inference cost."
+  },
+  {
+    id: 35, module: 4,
+    text: "Compare SFT and RLHF across their loss signals, data requirements, and scalability.",
+    options: [
+      "They are essentially the same approach with different names",
+      "SFT uses cross-entropy loss with ground truth, requires expensive full correct outputs from human experts, and has limited scalability. RLHF uses reward model scores, requires only binary feedback (cheaper), and scales better with annotations. Both update model weights.",
+      "RLHF is just SFT with a different optimizer",
+      "SFT does not update weights while RLHF does"
+    ],
+    correct: 1,
+    explanation: "SFT: loss = cross-entropy with ground truth, data = full correct outputs (expensive human expert work), scalability = limited by expert availability. RLHF: loss = reward model score, data = binary human feedback (good/not good, much cheaper), scalability = scales with binary annotations. Both update model weights. The key insight is that binary feedback is drastically cheaper to collect at scale than full expert-written outputs."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze why Chain-of-Thought reasoning is effective for math and coding but wasteful for simple factual queries.",
+    options: [
+      "CoT generates reasoning tokens (hidden from user) that decompose complex multi-step problems, which helps for math/coding/planning. For simple lookups, these extra tokens add latency and cost without improving accuracy, since the answer requires no intermediate reasoning.",
+      "CoT uses a different model architecture for different tasks",
+      "CoT only works with certain programming languages",
+      "CoT automatically detects which queries need reasoning"
+    ],
+    correct: 0,
+    explanation: "Chain-of-Thought generates reasoning/thinking tokens before the final answer. For multi-step problems (math, coding, planning), these tokens allow the model to decompose and solve step by step, significantly improving accuracy. For simple factual Q&A ('What is the capital of France?'), no intermediate reasoning is needed, so CoT tokens add latency and cost (companies charge per token) without improving the answer. The lecture notes that intelligent users toggle thinking off for simple queries."
+  },
+  {
+    id: 37, module: 4,
+    text: "Examine the relationship between the 5 RL concepts and their LLM equivalents as described in the lecture.",
+    options: [
+      "The mapping is only metaphorical with no practical significance",
+      "Agent = the language model, Environment = prompt + conversation context, State = current token sequence, Action = generated text (next token/response), Reward = score from reward model. This mapping shows how standard RL frameworks directly apply to LLM post-training.",
+      "RL concepts do not apply to language models",
+      "The only relevant mapping is Agent = LLM; the rest are different"
+    ],
+    correct: 1,
+    explanation: "The lecture provides a precise mapping: Agent = the language model, Environment = the prompt + conversation context, State = current token sequence/context, Action = generated text (next token or response), Reward = score from reward model (proxy for human preference). The RL policy pi(action|state) = LLM(generated text|prompt), and the objective is to maximize expected reward. This shows RL is not metaphorical but directly applicable."
+  },
+  {
+    id: 38, module: 4,
+    text: "Compare the four inference-time compute scaling methods in terms of their compute cost and quality improvement patterns.",
+    options: [
+      "All four methods have the same compute-quality trade-off",
+      "CoT adds sequential latency but helps multi-step reasoning; Best-of-N has linear cost with logarithmic quality gain; Tree Search/Beam Search explores branching paths with pruning; PRM provides dense per-step scoring but is expensive and domain-specific to train",
+      "Only CoT actually improves quality; the others are theoretical",
+      "PRM is always the best method regardless of domain"
+    ],
+    correct: 1,
+    explanation: "The lecture describes distinct trade-offs: (1) CoT adds thinking tokens (sequential latency) but decomposes complex problems, (2) Best-of-N costs N times compute but quality gain is only ~log(N), (3) Tree Search/Beam Search keeps top-K paths and prunes bad branches (used in AlphaCode, rumored in OpenAI O-series), (4) PRM scores each step with dense signal but is expensive to train and domain-specific. Each method suits different problem types."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A team claims they need to fine-tune GPT-4 for their customer service chatbot. Based on the lecture's context engineering vs. fine-tuning framework, evaluate this claim.",
+    options: [
+      "This is always the right approach for customer service",
+      "They should train a model from scratch instead",
+      "Fine-tuning is always better than context engineering",
+      "This is likely unnecessary: customer service is not a niche domain, and context engineering (providing rich context, structured instructions, and examples without updating model weights) is sufficient for most business applications. Fine-tuning should only be considered for very niche domains or sovereign AI requirements."
+    ],
+    correct: 3,
+    explanation: "The lecture is clear: context engineering is sufficient for 99.99% of tasks, and 'most software engineering tasks' and 'general business applications' do not need post-training. Customer service is not a niche domain -- frontier models handle it well with proper context. Fine-tuning is justified only for very niche domains not covered by frontier models, defense applications, or sovereign AI. The team should first try context engineering."
+  },
+  {
+    id: 40, module: 5,
+    text: "Evaluate the claim: 'Temperature is a training hyperparameter that must be decided before pre-training begins.'",
+    options: [
+      "This claim is correct because temperature affects model architecture",
+      "This claim is incorrect: temperature is an inference-time algorithmic hyperparameter that can be adjusted freely without retraining. It scales logits before softmax and can be changed per-query at deployment time.",
+      "This claim is partially correct -- temperature is set during pre-training but can be slightly adjusted at inference",
+      "This claim is correct because temperature affects the loss function during training"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly states that temperature is an 'algorithmic hyperparameter' that can be adjusted at inference time without retraining. It simply divides the logits by T before applying softmax. Users can set different temperatures for different queries (T=0.3 for factual Q&A, T=1.5 for creative writing) without any model modification. The concept originates from Platt scaling in signal processing, predating deep learning by decades."
+  },
+  {
+    id: 41, module: 5,
+    text: "A researcher argues that RLAIF (RL from AI Feedback) is fundamentally flawed because 'you cannot improve an AI by having another AI judge it.' Evaluate this argument using the lecture's framework.",
+    options: [
+      "The argument is completely valid -- AI cannot judge AI",
+      "The argument oversimplifies: RLAIF uses another AI model as the judge instead of humans, which is a valid and practical variant. The judging model can be a different or larger model, and the technique works because the judge provides a useful signal for relative quality, not absolute truth. RLHF, RLVR, and RLAIF each have trade-offs.",
+      "RLAIF is identical to RLHF, so the argument is irrelevant",
+      "The argument is valid only for code generation tasks"
+    ],
+    correct: 1,
+    explanation: "The lecture presents RLAIF as one of three RL variants alongside RLHF and RLVR. RLAIF replaces human feedback with AI feedback, using another model as the judge. This is practical because: (1) the judge model can be larger/different from the trained model, (2) it provides a useful relative quality signal, (3) it scales much better than human annotation. The researcher's argument ignores that the judge needs to rank relative quality, not achieve perfection."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate why the lecture says 'knowing transformer architecture is NOT sufficient for pre-training' and that HPC skills command massive salaries.",
+    options: [
+      "Because pre-training only requires data science skills, not engineering",
+      "Because pre-training requires distributed computing across 10s-100s of GPUs with CUDA, multi-GPU orchestration, InfiniBand connectors, and SLURM -- these HPC skills are the bottleneck, not architecture knowledge. Frontier labs pay $500M+ packages for HPC expertise, not transformer knowledge.",
+      "Because pre-training is fully automated and needs no human expertise",
+      "Because transformer architecture is too simple to justify high salaries"
+    ],
+    correct: 1,
+    explanation: "The lecture emphasizes that models do not fit on a single GPU -- pre-training requires orchestrating 10s to 100s of GPUs with specialized skills: CUDA programming, multi-GPU orchestration, InfiniBand/Mellanox connectors, and SLURM job scheduling. Frontier labs pay massive salaries ($500M+ packages at some companies) specifically for these HPC skills. Knowing transformer architecture alone does not qualify someone for pre-training engineering."
+  },
+  {
+    id: 43, module: 5,
+    text: "Evaluate the lecture's claim that 'the data mix is the competitive moat of frontier labs.' Why is this significant?",
+    options: [
+      "Because after 2020 no frontier lab reveals their data mix -- the exact proportions of Common Crawl, WebText, books, and Wikipedia, and the curriculum learning schedule are secret. The data mix determines model capabilities more than architecture, making it the true competitive advantage.",
+      "Because data is freely available so it does not matter",
+      "Because all frontier labs use identical data",
+      "Because data mix only affects training speed, not model quality"
+    ],
+    correct: 0,
+    explanation: "The lecture states that after 2020, no frontier lab (not even DeepSeek or Qwen) reveals their data mix. Pre-training teams spend months deciding the exact proportions and curriculum (early epochs: 1 token prediction, later: multi-token). GPT-3's mix included Common Crawl (60%), WebText2, BookCorpus, and Wikipedia, but modern mixes are secret. The architecture is known (transformer), but the data recipe is what differentiates model capabilities."
+  },
+  {
+    id: 44, module: 5,
+    text: "A student says: 'Since RLVR uses deterministic verification, it should replace RLHF entirely.' Critique this position.",
+    options: [
+      "The student is correct -- RLVR is always superior to RLHF",
+      "RLVR only works when outputs can be deterministically verified (code execution, math proofs). Many LLM tasks -- creative writing, summarization, open-ended conversation -- have no deterministic verifier, so RLHF with learned reward models remains necessary for those domains. Each variant serves different use cases.",
+      "RLHF is always superior to RLVR",
+      "Both RLHF and RLVR will be replaced by SFT"
+    ],
+    correct: 1,
+    explanation: "The lecture presents RLVR as using deterministic verification (code execution, math proof checkers), which eliminates the need for a reward model. However, this only works for tasks with clear right/wrong answers. Many important LLM capabilities -- creative writing, nuanced conversation, summarization quality -- cannot be verified deterministically. RLHF's learned reward model captures subjective human preferences that RLVR cannot. They are complementary, not substitutes."
+  },
+  {
+    id: 45, module: 5,
+    text: "The lecture mentions that layer normalization may have been discovered accidentally (axis=-1 instead of axis=1). Evaluate what this anecdote reveals about deep learning research methodology.",
+    options: [
+      "It illustrates that empirical discovery often precedes theoretical explanation in deep learning -- many breakthroughs are found by experimentation (sometimes accidental), and the theoretical justification is constructed afterward to explain why the technique works",
+      "It shows that deep learning research is entirely random and unprincipled",
+      "It proves that theory is unnecessary in deep learning",
+      "It shows that normalization techniques are interchangeable"
+    ],
+    correct: 0,
+    explanation: "The lecture's anecdote (an intern accidentally setting axis=-1 instead of axis=1, and the model training successfully) illustrates a common pattern in deep learning: empirical results precede theoretical understanding. Layer normalization worked in practice before anyone fully understood why normalizing across features (per token) rather than across batches was better for transformers. This reflects the field's empirical nature -- try it, observe, then explain."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design an inference optimization strategy for a chatbot serving 10,000 concurrent users with long conversations (2000+ tokens). Which techniques from the lecture would you combine?",
+    options: [
+      "Simply buy more GPUs and scale horizontally",
+      "Only use temperature scaling to speed up generation",
+      "Combine KV Caching (store previously computed K,V to avoid recomputation), Pre-filling (batch-process each user's prompt in parallel), and optimized decoding steps. Additionally, use Top-K/Top-P to limit vocabulary search and appropriate temperature to balance quality and speed.",
+      "Reduce the model size to fit on a single GPU"
+    ],
+    correct: 2,
+    explanation: "For 10,000 concurrent users with long conversations, you need all three Inference Engineering techniques: KV Caching prevents recomputing attention keys/values for the 2000+ token history on each new token. Pre-filling processes each user's prompt in parallel before sequential decoding. Optimized decoding steps handle the autoregressive phase efficiently. Top-K/Top-P filtering limits the search space, and temperature controls output quality."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a complete post-training pipeline for a base LLM that needs to become a helpful coding assistant. Synthesize the techniques from the lecture into an ordered pipeline.",
+    options: [
+      "Stage 1: SFT on curated code instruction-response pairs (English specification -> working code). Stage 2: RLVR using code execution as the deterministic verifier. Stage 3: RLAIF or RLHF for subjective quality (code style, explanation clarity). Optionally use LoRA/QLoRA if compute is limited.",
+      "RLHF only, skip SFT entirely",
+      "Just deploy the base model with a good system prompt",
+      "Pre-train again on a larger code dataset"
+    ],
+    correct: 0,
+    explanation: "Synthesizing the lecture's techniques: (1) SFT provides the foundation with expert-curated code examples, (2) RLVR is ideal for code because outputs can be deterministically verified through execution and test cases -- no reward model needed, (3) RLHF or RLAIF handles subjective qualities (code style, explanation quality) that cannot be verified deterministically. LoRA/QLoRA can be used if compute is limited. This pipeline leverages each technique where it is strongest."
+  },
+  {
+    id: 48, module: 6,
+    text: "Design a transformer-based architecture for a multilingual translation model, specifying key dimensions and components based on the GPT-2 architecture walkthrough from the lecture.",
+    options: [
+      "Use a simple lookup table from one language to another",
+      "Use separate models for each language pair",
+      "A decoder-only transformer with: expanded vocabulary (100K+ tokens for multiple languages via multilingual BPE), D_model=1024, 16 attention heads (d_k=64), FFN hidden dim=4096 (4x expansion), 24 transformer blocks, pre-norm layer normalization, SwiGLU activation, skip connections, and a shared embedding/un-embedding matrix with weight tying.",
+      "Use a CNN-based architecture with attention at the final layer"
+    ],
+    correct: 2,
+    explanation: "Synthesizing the lecture's architecture walkthrough: the design follows the full transformer pipeline but scales up. Key decisions based on the lecture: expanded vocabulary for multilingual BPE tokenization, D_model and heads following the d_k=64 per-head convention, 4x FFN expansion ratio, pre-norm (modern, more stable than post-norm), SwiGLU (state-of-the-art activation), skip connections for gradient flow, and weight tying to reduce parameters. The 24 blocks provide sufficient depth for cross-lingual representation."
+  },
+  {
+    id: 49, module: 6,
+    text: "Propose an inference-time compute scaling strategy for a math tutoring system that needs to solve problems of varying difficulty. How would you combine the four methods from the lecture?",
+    options: [
+      "Use the same amount of compute for every problem",
+      "Apply Chain-of-Thought for all problems regardless of difficulty",
+      "Difficulty-adaptive strategy: Simple problems get direct answers (no CoT). Medium problems use CoT for step-by-step reasoning. Hard problems use Best-of-N with a Process Reward Model scoring each reasoning step, pruning bad paths via tree search. Use an ORM for initial difficulty classification.",
+      "Only use Tree Search for all problems"
+    ],
+    correct: 2,
+    explanation: "This synthesizes all four inference-time scaling methods from the lecture into a difficulty-adaptive system: (1) Simple problems skip CoT to avoid wasteful token generation, (2) Medium problems use CoT for step-by-step decomposition, (3) Hard problems combine Best-of-N diversity with PRM for dense per-step scoring and tree search for path exploration/pruning, (4) An ORM can serve as a lightweight initial classifier for difficulty routing. This optimizes the compute-quality trade-off per problem."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design a VLA (Vision-Language-Action) system for an industrial robot that performs quality inspection on a manufacturing line. Apply the VLA concept and the full transformer pipeline from the lecture.",
+    options: [
+      "Use a simple rule-based system with threshold sensors",
+      "Train a CNN classifier on defect images",
+      "Deploy a generic chatbot with image upload capability",
+      "Collect egocentric data from expert inspectors (camera feed + actions: accept/reject/flag/adjust). Post-train a vision-language model with an action head that predicts inspection actions from visual input. The action layer maps to tool calls (conveyor belt control, robotic arm adjustments, alert systems). Use SFT on expert demonstrations, then RLVR with production outcome verification."
+    ],
+    correct: 3,
+    explanation: "Applying the VLA framework from the lecture: (1) Collect egocentric data from expert human inspectors -- their visual field (camera) plus their actions (accept, reject, flag, adjust), (2) Post-train a vision-language model on this paired data, (3) The action layer is analogous to tool calling -- mapping model outputs to physical actions (conveyor control, robotic arm adjustments, alerts), (4) Use SFT on expert demonstrations for initial training, then RLVR with production outcomes (verified defect rates) as deterministic rewards. This extends the language model paradigm to physical world interaction."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l7_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l7_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l7_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

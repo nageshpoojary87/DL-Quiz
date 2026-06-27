@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 5 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 5 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Training Neural Networks &amp; Gradient Descent &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // =====================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Recall facts, definitions, and terminology
+  // =====================================================
+  {
+    id: 1, module: 1,
+    text: "What are the three abstractions in a neural network, from smallest to largest?",
+    options: [
+      "Neuron, layer, network",
+      "Weight, bias, activation",
+      "Input, hidden, output",
+      "Parameter, gradient, loss"
+    ],
+    correct: 0,
+    explanation: "The three abstractions are: (1) Neuron (node) -- the fundamental learning unit, (2) Layer -- a collection of neurons, and (3) Network -- a stack of layers. This hierarchy defines the organizational structure of all neural networks."
+  },
+  {
+    id: 2, module: 1,
+    text: "What are the two properties (types of parameters) that belong to a neuron?",
+    options: [
+      "Gradient and loss",
+      "Learning rate and batch size",
+      "Input and output dimensions",
+      "Weights and biases"
+    ],
+    correct: 3,
+    explanation: "A neuron's parameters are its weights (which live on connections to upstream neurons) and its bias (one number per neuron). Together, weights and biases constitute the learnable parameters. As emphasized in lecture: 'A parameter is a property of the neuron. Parameters are weights and biases. Parameters are NOT the data.'"
+  },
+  {
+    id: 3, module: 1,
+    text: "Which three layer types were identified as the most important in modern neural networks?",
+    options: [
+      "Dense, pooling, and dropout layers",
+      "Embedding, normalization, and softmax layers",
+      "Dense, convolutional, and masked multi-head attention layers",
+      "Recurrent, LSTM, and GRU layers"
+    ],
+    correct: 2,
+    explanation: "The three most important layer types are: (1) Dense layers (fully connected), (2) Convolutional layers, and (3) Masked Multi-Head Attention layers. However, as of 2026, most applications use only dense + masked multi-head attention layers."
+  },
+  {
+    id: 4, module: 1,
+    text: "What output activation function is used for regression tasks?",
+    options: [
+      "Softmax",
+      "Linear (identity)",
+      "Sigmoid",
+      "ReLU"
+    ],
+    correct: 1,
+    explanation: "For regression tasks where the model predicts a continuous number, the output layer uses a linear (identity) activation function f(z) = z, allowing the output to take any real value. Softmax is for multi-class classification, sigmoid for binary classification, and ReLU for hidden layers."
+  },
+  {
+    id: 5, module: 1,
+    text: "What loss function is paired with a sigmoid output for binary classification?",
+    options: [
+      "Binary cross-entropy loss",
+      "Cross-entropy loss",
+      "Mean squared error",
+      "Hinge loss"
+    ],
+    correct: 0,
+    explanation: "Binary cross-entropy (BCE) is the standard loss function for binary classification problems. It works with a sigmoid activation in the output layer, which squashes the output to a probability between 0 and 1 for a single class."
+  },
+  {
+    id: 6, module: 1,
+    text: "In the gradient descent update rule, what does the symbol eta represent?",
+    options: [
+      "The learning rate",
+      "The gradient magnitude",
+      "The loss value",
+      "The number of parameters"
+    ],
+    correct: 0,
+    explanation: "In the update rule w(t+1) = w(t) - eta * (dL/dw), the symbol eta represents the learning rate -- the size of the step taken in the direction of steepest descent. It is an algorithmic hyperparameter that controls how much parameters change per iteration."
+  },
+  {
+    id: 7, module: 1,
+    text: "What three enablers drove the deep learning revolution after 2012?",
+    options: [
+      "Faster CPUs, better compilers, more memory",
+      "Data, GPUs, and the gradient descent algorithm",
+      "Cloud computing, open-source software, and venture capital",
+      "New activation functions, dropout, and batch normalization"
+    ],
+    correct: 1,
+    explanation: "The deep learning revolution was enabled by three factors: (1) Data -- massive labeled datasets became available, (2) GPUs -- enabled training deep stacks of neurons efficiently, and (3) The gradient descent algorithm -- provided efficient parameter estimation for large models."
+  },
+  {
+    id: 8, module: 1,
+    text: "In the development-testing paradigm, what is the purpose of the validation set?",
+    options: [
+      "To learn the model parameters via SGD",
+      "To tune hyperparameters and decide when to stop training",
+      "To provide the final performance report",
+      "To augment the training data"
+    ],
+    correct: 1,
+    explanation: "The validation set is used to tune hyperparameters (learning rate, architecture, etc.) and to decide when to stop training. It is part of the development set. Crucially, we never use validation data to compute gradients -- we only use it to monitor generalization performance."
+  },
+  {
+    id: 9, module: 1,
+    text: "What does the term 'state of a model' refer to?",
+    options: [
+      "The architecture of the model",
+      "The loss function being used",
+      "The training data it was trained on",
+      "The current values of all weights and biases"
+    ],
+    correct: 3,
+    explanation: "The 'state' of a model refers to its current parameters -- all the current weights and biases at a given point in training. This is why epoch 2 starts from the state (parameters) where epoch 1 ended; the state carries forward continuously."
+  },
+  {
+    id: 10, module: 1,
+    text: "In PyTorch/TensorFlow, categorical cross-entropy accepts class indices instead of one-hot vectors. Why?",
+    options: [
+      "One-hot vectors are not supported",
+      "One-hot encoding has been deprecated",
+      "Class indices are more accurate",
+      "It internally converts and computes log probabilities more efficiently"
+    ],
+    correct: 3,
+    explanation: "Frameworks accept class indices (numerals like 0, 1, 2...) rather than one-hot vectors because they internally convert them and compute the log probabilities more efficiently. Since only one entry in the one-hot vector is 1, you only need to compute log(p) for that single class index, avoiding unnecessary computation."
+  },
+
+  // =====================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Explain concepts, interpret meaning, paraphrase
+  // =====================================================
+  {
+    id: 11, module: 2,
+    text: "Why is classification disproportionately important for understanding generative AI?",
+    options: [
+      "Generative models are just classifiers with more layers",
+      "Generative AI always starts with a classification pre-training step",
+      "Classification is easier to teach than generation",
+      "Every token generation step in an LLM is fundamentally a multi-class classification over the vocabulary"
+    ],
+    correct: 3,
+    explanation: "At the core of every LLM, each step of autoregressive generation is a classification problem. The model must select the next token from a vocabulary of ~200,000 tokens. For example, completing 'IISc is located in ____' requires classifying 'Bangalore' from the entire vocabulary. Even though LLMs are 'generative,' every single token step is a multi-class classification."
+  },
+  {
+    id: 12, module: 2,
+    text: "What does the 'crumpled paper ball' analogy illustrate about neural networks?",
+    options: [
+      "Neural networks compress data by removing noise",
+      "Neural networks work by randomly crumpling input data",
+      "Layers progressively unfold complex data manifolds into linearly separable representations",
+      "Deeper networks create more complex data representations"
+    ],
+    correct: 2,
+    explanation: "The crumpled paper ball analogy illustrates representation learning. Imagine data in a complex manifold as a crumpled ball of paper. Each layer of the neural network progressively unfolds this crumpled ball into a flat sheet where the classification task becomes trivial (linearly separable). This is the geometric essence of what deep learning does."
+  },
+  {
+    id: 13, module: 2,
+    text: "Why does SGD use random batches instead of the entire training set for gradient computation?",
+    options: [
+      "Random batches give more accurate gradients",
+      "Different batches create different loss surfaces, preventing the optimizer from getting stuck in local minima",
+      "Using the full dataset is always faster",
+      "Batches are required by GPU hardware"
+    ],
+    correct: 1,
+    explanation: "SGD computes gradients on random batches because different subsets of data produce different loss surfaces. On one batch's loss surface you might be stuck in a local minimum, but on the next batch's surface that local minimum might not exist -- allowing continued descent. The stochasticity is beneficial: on average (in expectation) the gradient points in the correct direction, while the noise prevents getting stuck."
+  },
+  {
+    id: 14, module: 2,
+    text: "What does it mean geometrically when weights perform a 'rotation' and biases perform a 'translation'?",
+    options: [
+      "Weights spin the data randomly and biases move it to the origin",
+      "Weights normalize the data and biases denormalize it",
+      "Weights reduce dimensionality and biases increase it",
+      "Weights transform the data orientation in high-dimensional space and biases shift the data position"
+    ],
+    correct: 3,
+    explanation: "In the geometric interpretation of neural network layers, the weight matrix performs a rotation (or more precisely, a linear transformation) that reorients data in high-dimensional space. The bias vector then translates (shifts) the data to a new position. Together, each layer transforms the data representation to make the downstream task progressively easier."
+  },
+  {
+    id: 15, module: 2,
+    text: "Why is reaching the global minimum of the training loss generally undesirable?",
+    options: [
+      "The global minimum is computationally unreachable",
+      "Local minima always generalize better than global minima",
+      "The global minimum always has high loss",
+      "It means the model has memorized the training data (overfitting), and will fail on unseen data"
+    ],
+    correct: 3,
+    explanation: "Neural networks have the capacity to memorize ANY training data -- driving training loss to exactly zero -- as long as parameters exceed training samples. Reaching the global minimum means the model has memorized the data, which is overfitting. We want generalization, not memorization. As the professor said: 'We desist getting global minima. We are happy with local minima.'"
+  },
+  {
+    id: 16, module: 2,
+    text: "What is the key distinction between 'learning' and 'optimization' as taught in this lecture?",
+    options: [
+      "Optimization seeks the global minimum of training loss; learning seeks parameters that generalize to unseen data",
+      "Learning uses data while optimization uses formulas",
+      "Learning is faster than optimization",
+      "They are the same thing with different names"
+    ],
+    correct: 0,
+    explanation: "This was emphasized as the most important conceptual lesson. Optimization aims to find the global minimum of training loss. Learning aims to find parameters that generalize well on unseen data. Learning is done VIA optimization, but learning IS DIFFERENT from optimization. We use optimization as a tool but stop before it fully converges."
+  },
+  {
+    id: 17, module: 2,
+    text: "Why is shuffling data between epochs often not necessary in practice?",
+    options: [
+      "Data movement is slow on GPUs while compute is fast, and sequential batches already provide sufficient randomness",
+      "Modern optimizers automatically shuffle internally",
+      "Shuffling degrades model performance",
+      "Frameworks do not support shuffling"
+    ],
+    correct: 0,
+    explanation: "While theoretically shuffling data before each epoch improves stochasticity, in practice it is not necessary and can be detrimental on modern GPUs. This is because data movement is slow compared to compute speed, and sequential batches already provide sufficient randomness for effective SGD training."
+  },
+  {
+    id: 18, module: 2,
+    text: "What does it mean that the SGD gradient is an 'unbiased estimator'?",
+    options: [
+      "The gradient is always zero on average",
+      "The expected value of the batch gradient equals the gradient computed on the full dataset",
+      "The gradient never points in the wrong direction",
+      "Each batch gradient is identical to the full gradient"
+    ],
+    correct: 1,
+    explanation: "SGD's unbiased estimator property means E[gradient_batch(L)] = gradient_full(L). On average (in expectation), the gradient computed on a random batch points in the same direction as the gradient computed on the full training set. Individual batch gradients may differ, but their expected value is correct."
+  },
+  {
+    id: 19, module: 2,
+    text: "Why can't parameters and hyperparameters be optimized simultaneously?",
+    options: [
+      "There are too many of them combined",
+      "It is mathematically an ill-posed problem; they must be tuned and learned as two separate steps",
+      "GPUs cannot handle both at once",
+      "They use different programming languages"
+    ],
+    correct: 1,
+    explanation: "As stated in the lecture: 'It is mathematically impossible to optimize parameters and hyperparameters together. It is an ill-posed problem.' Hyperparameters define the learning process itself (learning rate, architecture), so they must be tuned externally. Parameters are then learned within that fixed hyperparameter setting."
+  },
+  {
+    id: 20, module: 2,
+    text: "What does it mean when we say frontier models share the 'same architecture' but differ in 'hyperparameters'?",
+    options: [
+      "They all use attention + tokenization + embedding + dense layers, but differ in data mixing, embedding dimensions, alignment, and training recipes",
+      "They all use identical code but different hardware",
+      "They are all copies of GPT-4",
+      "They use different programming frameworks"
+    ],
+    correct: 0,
+    explanation: "All frontier models (GPT, Claude, Gemini, Llama) share the same core architecture: multi-head attention + tokenization + positional embedding + dense layers + skip connections + LM head. What differentiates them is hyperparameters: data mixing order/proportions, embedding dimensions, vocabulary treatment, alignment factors, layer normalization approaches, and post-training recipes."
+  },
+
+  // =====================================================
+  // MODULE 3: APPLY (10 questions)
+  // Use knowledge in new situations, compute, solve
+  // =====================================================
+  {
+    id: 21, module: 3,
+    text: "A network has an input layer of 784 neurons, followed by a hidden layer of 100 neurons. How many weights (NOT total parameters) connect these two layers?",
+    options: [
+      "884",
+      "78,500",
+      "78,400",
+      "100"
+    ],
+    correct: 2,
+    explanation: "In a dense layer, every neuron in the current layer connects to every neuron in the previous layer. With 784 inputs and 100 neurons, the number of weights = 784 x 100 = 78,400. The 100 biases (one per neuron) are additional parameters but are NOT weights."
+  },
+  {
+    id: 22, module: 3,
+    text: "Given 60,000 training samples and a batch size of 500, how many iterations are needed for 3 complete epochs?",
+    options: [
+      "120",
+      "180",
+      "360",
+      "60,000"
+    ],
+    correct: 2,
+    explanation: "Iterations per epoch = 60,000 / 500 = 120 iterations. For 3 epochs, total iterations = 120 x 3 = 360 iterations. Each iteration processes one batch and updates ALL parameters once."
+  },
+  {
+    id: 23, module: 3,
+    text: "A model has layers: Input(200) -> Hidden(80) -> Hidden(40) -> Output(5). What is the total parameter count?",
+    options: [
+      "19,525",
+      "19,445",
+      "16,280",
+      "16,080"
+    ],
+    correct: 0,
+    explanation: "Layer 1 to 2: 200*80 + 80 = 16,080. Layer 2 to 3: 80*40 + 40 = 3,240. Layer 3 to Output: 40*5 + 5 = 205. Total = 16,080 + 3,240 + 205 = 19,525. Each layer contributes n*(m+1) parameters where n = neurons in current layer, m = neurons in previous layer."
+  },
+  {
+    id: 24, module: 3,
+    text: "Using the gradient descent update rule, if w = 3.0, learning rate = 0.1, and dL/dw = -4.0, what is the updated weight?",
+    options: [
+      "2.6",
+      "2.96",
+      "3.4",
+      "3.04"
+    ],
+    correct: 2,
+    explanation: "Applying the update rule: w_new = w_old - eta * (dL/dw) = 3.0 - 0.1 * (-4.0) = 3.0 + 0.4 = 3.4. The negative gradient means the loss decreases when w increases, so the update pushes w higher."
+  },
+  {
+    id: 25, module: 3,
+    text: "For MNIST digit recognition, the input is a 28x28 image. If the network must output probabilities for digits 0-9, what activation function should the output layer use?",
+    options: [
+      "ReLU",
+      "Softmax",
+      "Sigmoid",
+      "Linear"
+    ],
+    correct: 1,
+    explanation: "MNIST is a 10-class classification problem (digits 0-9), so the output layer needs softmax activation. Softmax converts 10 raw logits into a probability distribution that sums to 1, giving the probability for each digit class. Sigmoid is for binary, linear for regression, and ReLU for hidden layers."
+  },
+  {
+    id: 26, module: 3,
+    text: "You split 10,000 samples into 80% development and 20% test. Within development, you use 80% for training and 20% for validation. How many samples are in each set?",
+    options: [
+      "Train: 6400, Val: 1600, Test: 2000",
+      "Train: 6000, Val: 2000, Test: 2000",
+      "Train: 8000, Val: 1000, Test: 1000",
+      "Train: 7000, Val: 1000, Test: 2000"
+    ],
+    correct: 0,
+    explanation: "Development set = 80% of 10,000 = 8,000. Test set = 20% of 10,000 = 2,000. Within development: Training = 80% of 8,000 = 6,400. Validation = 20% of 8,000 = 1,600. So: Train: 6,400, Val: 1,600, Test: 2,000."
+  },
+  {
+    id: 27, module: 3,
+    text: "The weight matrix of a dense layer connecting 784 inputs to 100 neurons has shape (784 x 100). The input batch has shape [N x 784]. What is the shape of the output before adding bias?",
+    options: [
+      "[N x 784]",
+      "[100 x N]",
+      "[784 x 100]",
+      "[N x 100]"
+    ],
+    correct: 3,
+    explanation: "The operation is X * W where X has shape [N x 784] and W has shape [784 x 100]. By matrix multiplication rules: [N x 784] * [784 x 100] = [N x 100]. Each of the N data points is transformed from 784 dimensions to 100 dimensions."
+  },
+  {
+    id: 28, module: 3,
+    text: "You are training a model to predict house prices (a continuous value). Which loss function and output activation should you use?",
+    options: [
+      "Mean squared error with linear activation",
+      "Binary cross-entropy with sigmoid",
+      "Cross-entropy loss with softmax",
+      "Cross-entropy loss with linear activation"
+    ],
+    correct: 0,
+    explanation: "Predicting house prices is a regression task (continuous output). The correct pairing is MSE (mean squared error) loss with a linear activation function in the output layer. MSE penalizes the squared difference between predicted and actual values, and linear activation allows unrestricted real-valued outputs."
+  },
+  {
+    id: 29, module: 3,
+    text: "A model trained on ImageNet achieves 95% accuracy. You want to use it for medical image classification with only 500 labeled images. What approach should you take?",
+    options: [
+      "Train a new model from scratch on 500 images",
+      "Increase the 500 images to 50,000 by duplicating them",
+      "Use the pre-trained model as a starting checkpoint and fine-tune it on the medical images",
+      "Use the pre-trained model directly without any modification"
+    ],
+    correct: 2,
+    explanation: "Transfer learning is the correct approach. Starting from a pre-trained checkpoint that is already in a 'good region' of parameter space, you fine-tune on your small medical dataset. This leverages features already learned from ImageNet. As noted in lecture: 'No one trains from scratch anymore -- even frontier labs build on existing checkpoints.'"
+  },
+  {
+    id: 30, module: 3,
+    text: "Log-softmax is defined as log(softmax(z_k)) = z_k - log(sum_j(exp(z_j))). Why is this formulation preferred inside cross-entropy computation?",
+    options: [
+      "It avoids computing the exponential altogether",
+      "It eliminates the need for one-hot encoding",
+      "It produces larger gradients",
+      "It is numerically more stable and computationally more efficient than computing softmax then log separately"
+    ],
+    correct: 3,
+    explanation: "Computing softmax first (which involves exp and division) and then taking log can lead to numerical instability (overflow/underflow from large exponentials). The log-softmax formulation simplifies to z_k - log(sum(exp(z_j))), which can be computed more stably using the log-sum-exp trick, and is more efficient since it avoids redundant operations."
+  },
+
+  // =====================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Break down, compare, distinguish, infer
+  // =====================================================
+  {
+    id: 31, module: 4,
+    text: "A student claims: 'In each training iteration, only the parameters connected to the neurons that received non-zero inputs are updated.' What is wrong with this claim?",
+    options: [
+      "Only some layers are updated per iteration",
+      "Parameters are only updated at the end of each epoch",
+      "ALL trainable parameters across ALL layers are updated in every single iteration, regardless of input values",
+      "Only biases are updated; weights remain fixed"
+    ],
+    correct: 2,
+    explanation: "This addresses a critical misconception from the lecture. In every single iteration, ALL trainable parameters across all layers are updated simultaneously via backpropagation. Even if some activations are zero (e.g., from ReLU), the gradients still flow through the network and all parameters receive updates. The 'partial update' misconception confuses the partial data (batch) with partial parameter updates."
+  },
+  {
+    id: 32, module: 4,
+    text: "Compare feature engineering in the SVM era vs. representation learning in deep learning. What is the fundamental difference?",
+    options: [
+      "SVMs use more data than deep learning",
+      "Feature engineering is always more accurate",
+      "Deep learning uses the same features as SVMs but with more layers",
+      "In feature engineering, humans handcraft features; in representation learning, the network learns features automatically from data"
+    ],
+    correct: 3,
+    explanation: "Before deep learning, features were handcrafted by domain experts (e.g., counting horizontal/vertical lines for digit recognition). Deep learning's revolution was automatic representation learning: the network learns to discover the ideal features (representations) directly from data through gradient descent. As stated: 'The whole field of deep learning is our quest in search of ideal representations.'"
+  },
+  {
+    id: 33, module: 4,
+    text: "Examine the Nandi Hills analogy for gradient descent. What corresponds to 'the mountain changing with every step' in SGD?",
+    options: [
+      "The learning rate changes each iteration",
+      "Each batch produces a different loss surface, so the gradient landscape shifts every iteration",
+      "The model architecture changes during training",
+      "The activation functions switch between iterations"
+    ],
+    correct: 1,
+    explanation: "In the SGD analogy, each batch of data produces a DIFFERENT loss surface (a different 'mountain'). On one batch's mountain you might be stuck in a puddle (local minimum), but the next batch's mountain might not have that puddle. This 'changing mountain' is why SGD escapes local minima -- the gradient at each iteration is a random variable from a different loss landscape."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze why Ola Krutrim's attempt to train a foundational model from scratch failed, according to the lecture.",
+    options: [
+      "They used the wrong programming language",
+      "They lacked sufficient GPU memory",
+      "Companies like OpenAI have a 5-year head start; their models are already in a good region of parameter space, making starting from scratch extremely expensive and unnecessary",
+      "Indian data is not suitable for training LLMs"
+    ],
+    correct: 2,
+    explanation: "The lecture cited Ola Krutrim as a cautionary example of trying to train from scratch. Frontier labs like OpenAI and Anthropic have a multi-year head start, and their pre-trained models are already in a 'good state' of parameter space. Building on existing checkpoints via transfer learning is far more efficient than starting from random initialization, which burned millions of rupees."
+  },
+  {
+    id: 35, module: 4,
+    text: "A model achieves training loss of 0.01 and validation loss of 2.5. Another model achieves training loss of 0.3 and validation loss of 0.35. Which model would you deploy and why?",
+    options: [
+      "Model 1, because its training loss is much lower",
+      "Neither -- both need more training",
+      "Model 1, because lower training loss always means better performance",
+      "Model 2, because its small train-val gap indicates generalization without overfitting"
+    ],
+    correct: 3,
+    explanation: "Model 1 has a massive gap between training loss (0.01) and validation loss (2.5), indicating severe overfitting -- it memorized training data but fails on new data. Model 2 has a small gap (0.3 vs 0.35), indicating it generalizes well. We care about generalization to unseen data, not just training performance. Learning is different from optimization."
+  },
+  {
+    id: 36, module: 4,
+    text: "Why does SGD noise actually help find better solutions, beyond just escaping local minima?",
+    options: [
+      "Noise speeds up computation",
+      "Noise prevents the optimizer from settling into sharp minima, favoring flatter minima that generalize better to unseen data",
+      "Noise reduces the number of parameters",
+      "Noise increases the learning rate automatically"
+    ],
+    correct: 1,
+    explanation: "SGD noise serves a dual purpose: it escapes local minima AND it has an implicit regularization effect. Sharp minima (narrow valleys in the loss landscape) are sensitive to small perturbations in data -- a model at a sharp minimum will perform differently on slightly different data. SGD noise naturally prevents settling into these sharp minima, favoring flatter minima that are more robust and generalize better."
+  },
+  {
+    id: 37, module: 4,
+    text: "Consider two hyperparameter types: 'number of layers' and 'learning rate.' How do they differ in their effect on the training process?",
+    options: [
+      "Both affect only the speed of training",
+      "Both are model hyperparameters",
+      "'Number of layers' is a model hyperparameter that defines the architecture's capacity; 'learning rate' is an algorithmic hyperparameter that controls step size during optimization",
+      "Both are algorithmic hyperparameters"
+    ],
+    correct: 2,
+    explanation: "The lecture distinguishes two types of hyperparameters: Model hyperparameters (depth, width, layer type, activation function) define the architecture and its capacity to represent complex functions. Algorithmic hyperparameters (learning rate, batch size, optimizer choice, regularization) control the training process itself. They serve fundamentally different roles."
+  },
+  {
+    id: 38, module: 4,
+    text: "If all frontier models (GPT, Claude, Gemini, Llama) give identical answers to specific esoteric queries, what can be inferred?",
+    options: [
+      "They were likely trained on overlapping data from standardized third-party providers",
+      "They all use the same model weights",
+      "One company stole from another",
+      "The questions are too easy"
+    ],
+    correct: 0,
+    explanation: "The lecture pointed out that identical answers to esoteric queries suggest standardized 3rd-party data providers and RLHF data vendors. The competitive moat is HOW data is used (mixing order, proportions, alignment recipes), not WHAT data each company has. The hyperparameter search space is so huge that models end up being very different despite similar data sources."
+  },
+
+  // =====================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Judge, critique, justify decisions
+  // =====================================================
+  {
+    id: 39, module: 5,
+    text: "A colleague proposes: 'Our test accuracy is 72%. Let us adjust the learning rate and retrain, then re-evaluate on the test set until we reach 85%.' Evaluate this proposal.",
+    options: [
+      "This is a sound iterative improvement strategy",
+      "This violates test set sanctity -- using test feedback to tune hyperparameters contaminates the test set and produces misleading performance estimates",
+      "This is fine as long as you only change the learning rate",
+      "This would work if you use a larger test set"
+    ],
+    correct: 1,
+    explanation: "This is a textbook violation of test set sanctity. The lecture emphasized: 'The sanctity of the test set is paramount. We CANNOT at any cost allow test set leakage into our development process.' Using test set feedback to tune hyperparameters contaminates the test set. The correct approach: tune on the validation set, and only touch the test set once at the very end."
+  },
+  {
+    id: 40, module: 5,
+    text: "A team argues: 'We should always train until convergence (training loss approaches zero) to get the best model.' Critique this position.",
+    options: [
+      "They are correct -- lower training loss always means better models",
+      "They are correct but should use a smaller learning rate",
+      "They confuse optimization with learning; training to convergence means memorization (overfitting), and the best model checkpoint is where validation loss is minimized, NOT where training loss is minimized",
+      "They should train even longer than convergence"
+    ],
+    correct: 2,
+    explanation: "This position confuses optimization with learning. Training loss approaching zero means the model has memorized the training data. The best model is found at the 'sweet spot' where validation loss is minimized -- after that point, continued training causes overfitting. As the professor said: 'Memorizing the entire textbook = reaching the global minimum. But can you answer out-of-distribution questions?'"
+  },
+  {
+    id: 41, module: 5,
+    text: "Evaluate the claim: 'Hyperparameter tuning is a solved problem because we can simply grid-search over all possible values.'",
+    options: [
+      "Incorrect -- the hyperparameter search space is so vast that exhaustive search is impractical; tuning is described as 'art, not science' requiring experience and intuition",
+      "Correct -- grid search guarantees finding the best hyperparameters",
+      "Correct for small models but not for large ones",
+      "Incorrect because random search is always better"
+    ],
+    correct: 0,
+    explanation: "The lecture explicitly stated that hyperparameter tuning is 'art, not science' and involves gut feeling and experience. The search space is enormous -- frontier models differ primarily in hyperparameter choices despite sharing the same architecture. Grid search over all combinations would be computationally infeasible for practical deep learning systems."
+  },
+  {
+    id: 42, module: 5,
+    text: "A startup decides to build their own frontier LLM from scratch rather than fine-tuning an existing model. Based on the lecture, evaluate this strategy.",
+    options: [
+      "Excellent strategy -- it gives them full control",
+      "Risky and likely wasteful -- frontier labs have years of head start; transfer learning from existing checkpoints is far more cost-effective, as demonstrated by the Ola Krutrim failure",
+      "Only viable if they have more data than OpenAI",
+      "Good strategy if they use the latest GPUs"
+    ],
+    correct: 1,
+    explanation: "The lecture used the Ola Krutrim example as a cautionary tale -- they tried to train from scratch and failed, burning millions. Modern transfer learning updates all weights starting from a pre-trained checkpoint that is already in a 'good region' of parameter space. No one trains from scratch anymore, even frontier labs build on existing checkpoints."
+  },
+  {
+    id: 43, module: 5,
+    text: "Your model's validation loss has been increasing for the last 10 epochs while training loss keeps decreasing. Should you continue training?",
+    options: [
+      "No -- you should stop and revert to the checkpoint where validation loss was at its minimum, since increasing validation loss indicates overfitting",
+      "Yes -- the training loss is still improving",
+      "Yes -- validation loss fluctuates normally",
+      "No -- but you should reset all weights and restart"
+    ],
+    correct: 0,
+    explanation: "Increasing validation loss while training loss decreases is the classic overfitting signal. You should stop training and use the model checkpoint from when validation loss was at its minimum -- that is the 'sweet spot' where the model generalizes best. Continuing training would only deepen the overfitting. You never reset weights; you revert to the best saved checkpoint."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate why gradient descent is guaranteed to find the global minimum on a convex loss landscape but not on a non-convex one.",
+    options: [
+      "Convex landscapes have no gradients",
+      "A convex landscape has only one minimum (the global minimum) with no local minima or saddle points, so following the gradient always leads there; non-convex landscapes have multiple local minima and saddle points where the gradient can be zero",
+      "Convex landscapes are always two-dimensional",
+      "Non-convex landscapes have infinite minima"
+    ],
+    correct: 1,
+    explanation: "A convex loss landscape is 'perfectly smooth, no boulders, no puddles, no local valleys' -- it has exactly one minimum which is the global minimum. Any downhill path leads to it. Neural network landscapes are always non-convex, containing multiple local minima, saddle points, and flat regions where the gradient can vanish. This is why SGD's stochasticity is essential."
+  },
+  {
+    id: 45, module: 5,
+    text: "A researcher reports their model has 70 billion parameters and claims this alone makes it a frontier model. Assess this claim.",
+    options: [
+      "Correct -- more parameters always means better models",
+      "Correct if the parameters are all weights with no biases",
+      "Incorrect -- parameter count is necessary but not sufficient; frontier models are differentiated by hyperparameter choices (data mixing, alignment, training recipes), not just scale",
+      "Incorrect -- frontier models need at least 200 billion parameters"
+    ],
+    correct: 2,
+    explanation: "Having 70 billion parameters means the model has the capacity, but frontier performance depends on much more. All frontier models share similar architectures -- what differentiates them is the vast hyperparameter search space: data mixing order and proportions, embedding dimensions, vocabulary treatment, alignment factors, and post-training recipes. Parameter count alone does not determine quality."
+  },
+
+  // =====================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design, propose, construct novel solutions
+  // =====================================================
+  {
+    id: 46, module: 6,
+    text: "You need to design a neural network for a task with 1000-dimensional input and 25 output classes. Propose an appropriate architecture with reasonable parameter choices.",
+    options: [
+      "Input(1000) -> Output(25) with softmax -- minimal parameters",
+      "Input(1000) -> Dense(25, softmax) -> Dense(1000, ReLU) -> Output(25, linear)",
+      "Input(1000) -> Dense(10000, ReLU) -> Dense(10000, ReLU) -> Output(25, sigmoid) with MSE loss",
+      "Input(1000) -> Dense(512, ReLU) -> Dense(128, ReLU) -> Output(25, softmax) with cross-entropy loss"
+    ],
+    correct: 3,
+    explanation: "A well-designed architecture progressively reduces dimensionality: 1000 -> 512 -> 128 -> 25, using ReLU in hidden layers for non-linearity, softmax at the output for multi-class classification, and cross-entropy loss. Option A has no hidden layers (cannot learn complex representations). Option C is massively over-parameterized with wrong loss/activation. Option D has an illogical structure."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design an experiment to determine the optimal learning rate for a new model. Which approach is most principled?",
+    options: [
+      "Train with learning rates [0.1, 0.01, 0.001, 0.0001], evaluate each on the validation set using cross-validation, select the rate with the lowest validation loss",
+      "Pick 0.001 because it works for most models",
+      "Use the test set to compare different learning rates",
+      "Start with a very large learning rate and never change it"
+    ],
+    correct: 0,
+    explanation: "The principled approach is to define a set of hyperparameter candidates, train each configuration on the training set, evaluate on the validation set (using cross-validation for robustness), and select the combination with the best validation performance. Never use the test set for hyperparameter selection, and never rely on a single default value without validation."
+  },
+  {
+    id: 48, module: 6,
+    text: "You are building a Kannada handwritten character recognition system with 49 character classes and only 5,000 labeled images. Propose the best development strategy.",
+    options: [
+      "Train a deep network from scratch on the 5,000 images",
+      "Use a rule-based system with handcrafted features like stroke counting",
+      "Use a pre-trained image model checkpoint, replace the classification head with a 49-class output layer with softmax, and fine-tune on the 5,000 images using cross-entropy loss, with careful train/validation/test splitting",
+      "Collect 5 million more images before attempting any model"
+    ],
+    correct: 2,
+    explanation: "With only 5,000 images, transfer learning is essential. Start from a pre-trained model (already in a good parameter space region), attach a new 49-class softmax head, and fine-tune. Use proper data splitting (dev/test paradigm) with the limited data. Training from scratch with 5,000 images would severely overfit. While handcrafted features were the pre-2012 approach, modern transfer learning is far superior."
+  },
+  {
+    id: 49, module: 6,
+    text: "Propose a training monitoring system that would prevent the common pitfalls discussed in this lecture (overfitting, test set contamination, training too long).",
+    options: [
+      "Only monitor training loss and stop when it reaches zero",
+      "Compare training loss with test loss every epoch to ensure they match",
+      "Monitor GPU utilization and stop when it drops below 80%",
+      "Track both training and validation loss per epoch; save model checkpoints at each validation improvement; implement early stopping when validation loss increases for N consecutive epochs; keep the test set completely isolated until final evaluation"
+    ],
+    correct: 3,
+    explanation: "A proper monitoring system must: (1) Track BOTH training and validation loss to detect overfitting (divergence between curves), (2) Save checkpoints at validation improvements (best model so far), (3) Implement early stopping based on validation loss (not training loss), and (4) Never touch the test set during development. Comparing with test loss every epoch would violate test set sanctity."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design an agentic AI system for automated hyperparameter tuning. What components from the lecture's agentic framework would it need?",
+    options: [
+      "Just a loop that tries random hyperparameters",
+      "Goal: minimize validation loss; Perceive: read training/validation metrics; Plan: select next hyperparameter configuration based on past results; Execute: launch training run; Evaluate: compare validation performance against best so far, loop until budget exhausted",
+      "A single model that outputs optimal hyperparameters directly",
+      "A database of previously used hyperparameters"
+    ],
+    correct: 1,
+    explanation: "An agentic system requires goal-directedness with the perceive-plan-execute-evaluate loop. For hyperparameter tuning: Goal = find hyperparameters that minimize validation loss. Perceive = observe training/validation metrics. Plan = intelligently select the next configuration (e.g., Bayesian optimization). Execute = run the training job. Evaluate = compare against current best and decide whether to continue or terminate. This directly applies the agentic framework from the lecture."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l5_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l5_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l5_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

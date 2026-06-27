@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 8 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 8 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Post-Training (RLHF) &amp; Context Engineering (RAG) &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "What type of attention mask does a transformer decoder block (e.g., GPT, Claude) use?",
+    options: [
+      "No mask -- attend to all tokens bidirectionally",
+      "Causal mask -- attend only to upstream (previous) tokens",
+      "Random mask -- attend to a random subset of tokens",
+      "Cross-attention mask -- attend only to encoder outputs"
+    ],
+    correct: 1,
+    explanation: "The lecture stated that a transformer decoder block uses masked multi-head attention with a causal mask, where each token's representation is transformed only by attending to the tokens that are upstream of it. This creates unidirectional (left-to-right) context, as used by GPT and Claude."
+  },
+  {
+    id: 2, module: 1,
+    text: "What is the pre-training task for large language models, as described in the lecture?",
+    options: [
+      "Masked language modeling (predicting masked tokens)",
+      "Sentence-level classification",
+      "Next token prediction using cross-entropy loss",
+      "Contrastive learning between text pairs"
+    ],
+    correct: 2,
+    explanation: "The lecture explicitly stated: 'The core idea is that the pre-training task is simply next token prediction. There is no specific label -- it is a corpus of text used for next token prediction.' The loss function used is cross-entropy, and the data comes from massive, diverse text corpora."
+  },
+  {
+    id: 3, module: 1,
+    text: "What does SFT stand for in the context of post-training?",
+    options: [
+      "Stochastic Feature Transformation",
+      "Sequential Feature Transfer",
+      "Self-Feedback Training",
+      "Supervised Fine-Tuning"
+    ],
+    correct: 3,
+    explanation: "SFT stands for Supervised Fine-Tuning, which uses human-labeled, task-specific data (instruction-response pairs) to adapt a pre-trained model. The lecture described it as using the same mechanism as pre-training but on curated, domain-specific data where weights and biases are updated."
+  },
+  {
+    id: 4, module: 1,
+    text: "According to the lecture, what approximate cost per translation pair was estimated for SFT data collection?",
+    options: [
+      "Approximately 100 rupees per pair",
+      "Approximately 25 rupees per pair",
+      "Approximately 10 rupees per pair",
+      "Approximately 500 rupees per pair"
+    ],
+    correct: 0,
+    explanation: "The lecture provided a concrete cost example: an expert translator can do about 5 sentence pairs per hour at approximately 4,000 rupees per day, which works out to roughly 100 rupees per translation pair. For 100,000 pairs, the total cost would be approximately 1 crore rupees."
+  },
+  {
+    id: 5, module: 1,
+    text: "What does BM25 stand for?",
+    options: [
+      "Best Matching 25",
+      "Bayesian Model 25",
+      "Binary Metric 25",
+      "Bi-directional Matching 25"
+    ],
+    correct: 0,
+    explanation: "BM25 stands for Best Matching 25. The lecture described it as an algorithm that adjusts IDF (Inverse Document Frequency) for document length and powers Elasticsearch. BM25 has been iterating since approximately 1980-1997 and remains production-grade for term-based retrieval."
+  },
+  {
+    id: 6, module: 1,
+    text: "What does HNSW stand for in the context of ANN algorithms?",
+    options: [
+      "High-dimensional Nearest Search Workflow",
+      "Hierarchical Navigable Small World",
+      "Hybrid Neighbor Selection Weighting",
+      "Hash-based Nearest Similarity Worker"
+    ],
+    correct: 1,
+    explanation: "HNSW stands for Hierarchical Navigable Small World. The lecture described it as a multi-layer proximity graph that works from coarse to fine levels and identified it as the state-of-the-art ANN algorithm for recall/speed trade-off. Milvus is an example of an HNSW-based vector database."
+  },
+  {
+    id: 7, module: 1,
+    text: "What does HyDE stand for?",
+    options: [
+      "Hybrid Document Extraction",
+      "Hypothetical Document Embeddings",
+      "Hierarchical Document Encoding",
+      "High-yield Data Enhancement"
+    ],
+    correct: 1,
+    explanation: "HyDE stands for Hypothetical Document Embeddings. It is an advanced retrieval technique where the LLM generates hypothetical answers to a query, those answers are embedded (not the original question), and the embeddings are used to search the vector database for real documents with similar content."
+  },
+  {
+    id: 8, module: 1,
+    text: "Which RL algorithm was specifically named as 'Proximal Policy Optimization' in the lecture?",
+    options: [
+      "DPO",
+      "GRPO",
+      "PPO",
+      "RLHF"
+    ],
+    correct: 2,
+    explanation: "PPO stands for Proximal Policy Optimization. The lecture mentioned it alongside DPO (Direct Preference Optimization) and GRPO (Group Relative Policy Optimization) as key algorithms for reinforcement learning-based fine-tuning of LLMs, though their full details were noted as requiring a semester-long course."
+  },
+  {
+    id: 9, module: 1,
+    text: "What are the two dominating patterns for context engineering, according to the lecture?",
+    options: [
+      "Fine-tuning and prompt engineering",
+      "Few-shot prompting and chain-of-thought",
+      "Supervised learning and unsupervised learning",
+      "RAG (Retrieval-Augmented Generation) and Agents"
+    ],
+    correct: 3,
+    explanation: "The lecture identified two dominating patterns for context engineering: RAG (Retrieval-Augmented Generation), which retrieves context from external memory, and Agents, which use tools, environment, and memory to gather context dynamically. These represent the two main approaches to providing the right information to an LLM."
+  },
+  {
+    id: 10, module: 1,
+    text: "What does RRF stand for in the context of hybrid RAG?",
+    options: [
+      "Recursive Relevance Filtering",
+      "Relevance Re-ranking Framework",
+      "Random Rank Fusion",
+      "Reciprocal Rank Fusion"
+    ],
+    correct: 3,
+    explanation: "RRF stands for Reciprocal Rank Fusion. The lecture described it as the method used to merge two ranked lists (from lexical and semantic search) in hybrid RAG. It was compared to percentile-based rank fusion in JEE Mains and was noted to improve context recall by 10-30%."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why is preference-based fine-tuning (RLHF) cheaper than Supervised Fine-Tuning (SFT)?",
+    options: [
+      "Because RLHF uses smaller models that cost less to train",
+      "Because RLHF uses less training data overall",
+      "Because RLHF does not require any human involvement",
+      "Because humans are asked to compare two model outputs rather than write full correct answers, which is faster and cheaper per unit of human effort"
+    ],
+    correct: 3,
+    explanation: "The lecture gave a concrete comparison: SFT requires humans to write complete outputs (approximately 100 rupees per translation pair), while preference-based training only asks humans to read two options and pick the better one (approximately 25 rupees per rating). Humans are better at comparing (A vs B) than at absolute rating, making the data both cheaper and cleaner."
+  },
+  {
+    id: 12, module: 2,
+    text: "Explain what the Netflix rating analogy illustrates about human preference collection.",
+    options: [
+      "That Netflix uses AI to generate movie ratings automatically",
+      "That Netflix trains its recommendation model using reinforcement learning",
+      "That humans give cleaner, more reliable signals when comparing (thumbs up/down) than when providing absolute ratings (1-5 stars), because they became noisy 'movie critics' with star ratings",
+      "That star ratings are always superior to binary ratings for training"
+    ],
+    correct: 2,
+    explanation: "The lecture used Netflix's transition from 1-5 star ratings (pre-2018) to thumbs up/thumbs down (post-2018) to illustrate a key insight: humans give noisy signals when asked for absolute ratings (they become inconsistent 'movie critics'), but provide much cleaner signals when simply comparing options. This same principle underlies why RLHF uses preference data."
+  },
+  {
+    id: 13, module: 2,
+    text: "What is the role of a reward model in the RLHF pipeline?",
+    options: [
+      "It generates the training data for pre-training",
+      "It selects which tokens to mask during training",
+      "It determines the learning rate for fine-tuning",
+      "It replaces the human in the feedback loop by predicting human preferences at scale, having been trained on human preference data"
+    ],
+    correct: 3,
+    explanation: "The lecture described the reward model as a simpler classification model (e.g., BERT-based) trained on human preference data. Its role is to take model output as input and predict human rating/preference, effectively replacing the human in the feedback loop to achieve scale and speed. It is still noisy, but RL algorithms can handle noisy rewards."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why can't standard cross-entropy loss be used directly with preference data for fine-tuning?",
+    options: [
+      "Because preference data provides a single reward for the entire generated sequence, not per-token labels, so cross-entropy (which operates at the token level) cannot be applied directly",
+      "Because cross-entropy is too computationally expensive",
+      "Because cross-entropy only works with image data",
+      "Because preference data is always noisy"
+    ],
+    correct: 0,
+    explanation: "The lecture explained that cross-entropy loss works at the token level (one loss value per predicted token), but preference/reward data gives one scalar reward for an entire generated sequence. This mismatch means RL algorithms like PPO, DPO, and GRPO are needed because they can update model weights using sparse, late, noisy sequence-level rewards."
+  },
+  {
+    id: 15, module: 2,
+    text: "What is the 'hot dog problem' in term-based retrieval?",
+    options: [
+      "A problem where food-related queries always return wrong results",
+      "A benchmark test for evaluating retrieval systems",
+      "The issue where searching for 'brown coloured dog' using lexical matching also retrieves documents about 'hot dog' because the word 'dog' appears in both, even though they are completely different concepts",
+      "A problem specific to vector databases"
+    ],
+    correct: 2,
+    explanation: "The lecture used this example to illustrate a fundamental weakness of term-based/lexical retrieval: searching for 'brown coloured dog' matches 'hot dog' because both contain the word 'dog,' despite being completely different concepts. This lexical gap is why semantic/embedding-based retrieval is needed -- it understands meaning, not just word overlap."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why does the lecture say that providing the entire database as context to an LLM is impractical?",
+    options: [
+      "Because databases use SQL which LLMs cannot understand",
+      "Because a typical database might contain 30 trillion tokens, and the quadratic attention computation (30T squared) makes it computationally impossible",
+      "Because LLMs can only process text, not database records",
+      "Because database records are always confidential"
+    ],
+    correct: 1,
+    explanation: "The lecture gave a concrete argument: providing a full database as context could mean 30 trillion tokens, which with the quadratic attention mechanism means 30T squared operations -- computationally impossible. The alternative of fine-tuning on the database would cost $500M and take 3 weeks per query. This is precisely why RAG uses efficient chunking and retrieval of only relevant parts."
+  },
+  {
+    id: 17, module: 2,
+    text: "What does Maximum Marginal Relevance (MMR) achieve in retrieval?",
+    options: [
+      "After finding the N most similar chunks, it selects K that are both similar to the query AND diverse from each other, avoiding redundant chunks from the same context",
+      "It maximizes the total number of retrieved documents",
+      "It ranks documents purely by cosine similarity",
+      "It removes all duplicate documents from the database"
+    ],
+    correct: 0,
+    explanation: "The lecture described MMR as a method that, after finding N most similar chunks, selects K that are both similar to the query AND diverse from each other. This avoids returning redundant chunks from the same context. The selection considers C(N,K) possible combinations, scoring each for relevance plus diversity."
+  },
+  {
+    id: 18, module: 2,
+    text: "What is the difference between a bi-encoder and a cross-encoder in the re-ranking pipeline?",
+    options: [
+      "Bi-encoders are more accurate but slower than cross-encoders",
+      "Bi-encoders encode query and documents independently for fast retrieval (top ~100), while cross-encoders encode query WITH each document together for much higher precision (top 5) but are slower",
+      "Cross-encoders are used for indexing while bi-encoders are used for querying",
+      "There is no practical difference between them"
+    ],
+    correct: 1,
+    explanation: "The lecture described a two-stage re-ranking pipeline: Stage 1 uses bi-encoders that encode query and documents independently for fast vector similarity search (retrieve top ~100). Stage 2 uses cross-encoders that encode the query WITH each document (allowing interaction between them) for much higher precision but at a slower speed (pick top 5 from the 100)."
+  },
+  {
+    id: 19, module: 2,
+    text: "What does 'verifiable rewards' (RLVR) mean in the context of LLM training?",
+    options: [
+      "Rewards that are verified by multiple human annotators",
+      "Financial incentives given to human labelers",
+      "Rewards that come from a certified reward model",
+      "A deterministic system that checks if the model's output is objectively correct, such as math problems with known answers or code that can be executed and tested"
+    ],
+    correct: 3,
+    explanation: "The lecture described verifiable rewards as a deterministic system that checks if output is correct, used for tasks like math problems (known correct answers), code execution, and physics reasoning. No human or reward model is needed -- just verify against known ground truth. This is the cheapest form of feedback for applicable tasks."
+  },
+  {
+    id: 20, module: 2,
+    text: "What does the 'passbook analogy' from the lecture illustrate about context engineering?",
+    options: [
+      "That a model needs not just good instructions (what to do) but also the right context (which bank, location, account number, etc.) to perform a task correctly",
+      "That AI models need financial data to work properly",
+      "That passbooks are being replaced by digital banking AI",
+      "That context must always come from a database"
+    ],
+    correct: 0,
+    explanation: "The lecture used the passbook analogy: telling a personal assistant to 'update your passbook' is a vague instruction. They also need context -- which bank, location, account number, customer details. This illustrates that a model needs two things to solve a task: good instructions (prompt) and the right context (necessary information). Context engineering provides both."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A company has 50,000 customer support transcripts and wants to fine-tune an LLM to handle support queries. Using the cost analysis from the lecture, which approach should they consider first?",
+    options: [
+      "SFT using all 50,000 transcripts as instruction-response pairs",
+      "Pre-train a new LLM from scratch on the transcripts",
+      "Generate multiple model responses per query, have humans compare which is better, then use RLHF -- since preference collection is approximately 4x cheaper than writing full labels",
+      "Use the transcripts only for RAG without any fine-tuning"
+    ],
+    correct: 2,
+    explanation: "Applying the lecture's cost analysis: SFT requires human-written outputs at approximately 100 rupees per pair (50,000 pairs = very expensive). RLHF uses preference data at approximately 25 rupees per rating -- roughly 4x cheaper. The lecture explicitly argued that preference collection is a cheaper alternative because humans are better at comparing two options than writing complete answers."
+  },
+  {
+    id: 22, module: 3,
+    text: "You are building a medical Q&A system and a user asks: 'What did the second paper say about treatment X?' Apply query rewriting to improve retrieval.",
+    options: [
+      "Search the vector database directly with the original query",
+      "Return all documents mentioning 'paper' and 'treatment'",
+      "Use the LLM to rewrite the vague query into an explicit version like 'What is the main finding of [Actual Paper Title] regarding treatment X?' and use the rewritten query for retrieval",
+      "Ask the user to rephrase their question manually"
+    ],
+    correct: 2,
+    explanation: "Applying the query rewriting technique from the lecture: the original query references 'the second paper' which is ambiguous. The LLM should rewrite it to an explicit version that names the actual paper and topic. The lecture gave a similar example where 'What is the second paper's main contribution?' was rewritten to include the actual paper title, yielding much better retrieval results."
+  },
+  {
+    id: 23, module: 3,
+    text: "A legal tech startup is building a contract analysis tool. They have a database of 10 million legal documents. Apply the RAG architecture from the lecture to design the retrieval pipeline.",
+    options: [
+      "Fine-tune the LLM on all 10 million documents",
+      "Index documents by splitting into chunks, embed with an embedding model, store in a vector database, then at query time embed the query, retrieve top-K similar chunks, augment the prompt with retrieved context, and generate the answer",
+      "Load all documents into the LLM's context window",
+      "Use keyword search only with Elasticsearch"
+    ],
+    correct: 1,
+    explanation: "Applying the RAG architecture from the lecture: the retriever has two jobs -- indexing (process and store documents for efficient search) and querying (find relevant chunks). The pipeline is: split documents into chunks, pass through embedding model, store in vector database. At query time: embed query, compute cosine similarity, retrieve top-K chunks, augment the prompt with context, and generate. Loading all 10M documents as context is computationally impossible."
+  },
+  {
+    id: 24, module: 3,
+    text: "A team's naive RAG system fails to answer 'How does drug A interact with drug B when taken with food?' because the relevant information is spread across three different documents. Which failure mode from the lecture explains this?",
+    options: [
+      "Lexical gaps",
+      "No re-ranking",
+      "No evaluation",
+      "Single-hop only -- the system cannot follow leads across multiple chunks to synthesize information"
+    ],
+    correct: 3,
+    explanation: "This is the 'single-hop only' failure mode from the lecture. Naive RAG retrieves relevant chunks in a single pass but cannot follow leads across multiple documents. The government office analogy from the lecture applies: 'you go to one officer, they guide you to another. That is multi-hop. Naive RAG is like going to one person, taking whatever they say, and leaving.'"
+  },
+  {
+    id: 25, module: 3,
+    text: "You want to train a reward model for a coding assistant. The LLM generates two solutions for each coding problem. Apply the preference collection process from the lecture.",
+    options: [
+      "Have human experts write the correct solution from scratch",
+      "Run both solutions through automated tests (verifiable rewards) to determine which is correct, since code correctness can be objectively verified without human judgment",
+      "Ask users to rate each solution on a scale of 1 to 5",
+      "Use the longer solution as the preferred one"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's concept of verifiable rewards (RLVR): for code, the output can be objectively verified by executing it and running tests. This is even cheaper than human preference collection because it is deterministic -- no human or reward model needed. The lecture identified math problems and code execution as prime candidates for verifiable rewards."
+  },
+  {
+    id: 26, module: 3,
+    text: "Your company uses Elasticsearch for product search but customers complain that searching 'affordable laptop for students' returns irrelevant results. Apply the hybrid RAG approach from the lecture.",
+    options: [
+      "Combine Elasticsearch (BM25 for keyword matching) with a vector database (dense embeddings for semantic meaning), merge results using Reciprocal Rank Fusion (RRF), and add cross-encoder re-ranking for the final top-K results",
+      "Replace Elasticsearch entirely with a vector database",
+      "Add more keywords to the product descriptions",
+      "Ask customers to use exact product names"
+    ],
+    correct: 0,
+    explanation: "Applying the hybrid RAG approach from the lecture: combine BM25/Elasticsearch (lexical search, good for exact terms like product names) with vector DB (semantic search, understands 'affordable' and 'students'). Merge using RRF to improve recall by 10-30%. Add cross-encoder re-ranking for precision. The lecture identified this as the production standard for RAG."
+  },
+  {
+    id: 27, module: 3,
+    text: "A research team wants to apply HyDE to improve retrieval for their scientific paper search engine. Apply the HyDE pipeline from the lecture to the query: 'What causes neurodegenerative diseases?'",
+    options: [
+      "Use the LLM to generate hypothetical answer paragraphs about causes of neurodegenerative diseases, embed those hypothetical answers, search the vector DB using those embeddings, then use the actual retrieved documents (not the hypothetical ones) for final generation",
+      "Search the vector database directly with the query embedding",
+      "Rewrite the query to be more specific and search again",
+      "Use BM25 to find documents containing 'neurodegenerative'"
+    ],
+    correct: 0,
+    explanation: "Applying the HyDE pipeline from the lecture: (1) use step-back prompting to abstract the query, (2) have the LLM generate hypothetical answers about what causes neurodegenerative diseases, (3) embed those hypothetical answers (not the original query), (4) search the vector DB using those embeddings, (5) use only the actual retrieved documents for final generation. The hypothetical answers contain more contextual information and are in the same semantic space as real document content."
+  },
+  {
+    id: 28, module: 3,
+    text: "During SFT of a pre-trained model, a team debates whether to freeze some layers. Apply the guidance from the lecture.",
+    options: [
+      "Update all parameters with a lower learning rate than pre-training, because in a small subspace around current weights the loss landscape is approximately convex, so SGD works",
+      "Freeze the embedding layer only",
+      "Freeze all layers except the last one",
+      "Randomly freeze half the layers for each batch"
+    ],
+    correct: 0,
+    explanation: "The lecture addressed this directly in the Q&A section: update all parameters with a smaller learning rate than pre-training. The rationale is that in a small subspace around the current weights, the loss landscape is approximately convex, so SGD works effectively. No layers need to be frozen."
+  },
+  {
+    id: 29, module: 3,
+    text: "An employee onboarding chatbot uses semantic search to answer questions like 'How do I apply for leave?' A consultant suggests this is over-engineered. Apply the lecture's critique.",
+    options: [
+      "Semantic search is always necessary for any chatbot",
+      "The consultant is wrong because semantic search is always better",
+      "The consultant is correct -- for simple, well-defined queries like 'how to apply for leave,' a well-implemented Elasticsearch/BM25 system would work just as well and is simpler, because semantic search is overkill when queries closely match document terms",
+      "The chatbot should use no search at all"
+    ],
+    correct: 2,
+    explanation: "The lecture explicitly addressed this in the Q&A: 'Many naive RAG applications could have been replaced by a well-implemented Elasticsearch/BM25 system. Semantic search was overkill for queries like how to apply for leave.' When queries closely match document terminology (as in HR/onboarding scenarios), term-based retrieval works well and is simpler to maintain."
+  },
+  {
+    id: 30, module: 3,
+    text: "You need to choose a vector database for a production RAG system. Your team already uses Redis for caching. Apply the selection guidance from the lecture.",
+    options: [
+      "Always use Pinecone because it is the most powerful",
+      "Always use Chroma because it is the most popular",
+      "Use Redis Search since you already have Redis infrastructure, as the lecture advises choosing based on existing infrastructure -- all vector databases implement similar ANN algorithms",
+      "Build a custom vector database from scratch"
+    ],
+    correct: 2,
+    explanation: "The lecture directly addressed vector database selection: 'Depends on existing infrastructure and budget. If already using Redis, use Redis Search.' The professor emphasized not overthinking the choice because they all implement similar ANN algorithms. Since the team already has Redis infrastructure, Redis Search is the pragmatic choice."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Compare the signal types used in SFT versus RLHF. How does this fundamental difference affect the training approach?",
+    options: [
+      "Both use the same cross-entropy loss, just on different data",
+      "RLHF uses cross-entropy while SFT uses reward signals",
+      "SFT uses token-level cross-entropy loss (one signal per predicted token), while RLHF uses sequence-level reward (one scalar for the entire response), which is why RL algorithms like PPO are needed -- cross-entropy cannot work with a single reward for a whole sequence",
+      "The signal types are identical but applied at different training stages"
+    ],
+    correct: 2,
+    explanation: "The lecture contrasted these explicitly: SFT provides token-level supervision through cross-entropy loss (each predicted token has a label). RLHF provides sequence-level supervision through a reward signal (one score for the entire generated response). This fundamental mismatch is why standard cross-entropy cannot be used for preference data and why RL algorithms (PPO, DPO, GRPO) are required."
+  },
+  {
+    id: 32, module: 4,
+    text: "Analyze the three sources of reward signals discussed in the lecture. How do they relate in terms of cost, quality, and applicability?",
+    options: [
+      "They are all equivalent in cost and quality",
+      "Human feedback is most expensive but highest quality and universally applicable; reward models are cheaper but trained on human data so inherit its biases; verifiable rewards are cheapest and most objective but only apply to tasks with deterministic correct answers like math and code",
+      "Verifiable rewards are always superior to human feedback",
+      "Reward models are the most expensive option"
+    ],
+    correct: 1,
+    explanation: "The lecture presented a clear hierarchy: Human Feedback (most expensive, highest quality, works for any task), Reward Models (trained on human data, cheaper to run at scale, but inherently noisy), and Verifiable Rewards (deterministic, cheapest, but limited to tasks with objectively correct answers like math and code). This gives practitioners a decision framework based on task type and budget."
+  },
+  {
+    id: 33, module: 4,
+    text: "Analyze why the lecture describes RL as well-suited for LLM fine-tuning despite rewards being 'sparse, late, and noisy.'",
+    options: [
+      "Because RL has been redesigned specifically for language models",
+      "Because the rewards are actually not noisy when using reward models",
+      "Because RL was fundamentally designed to handle sparse, late, noisy rewards -- this is exactly the scenario in LLM preference training where one reward signal comes after an entire sequence, and algorithms like PPO can update weights effectively even with noisy reward signals",
+      "Because RL eliminates the need for reward signals entirely"
+    ],
+    correct: 2,
+    explanation: "The lecture explicitly made this connection: RL is designed for environments with sparse (infrequent), late (delayed until sequence completion), and noisy (imprecise) rewards -- which is exactly the situation with LLM preference training. The professor noted that at the scale of modern LLMs, algorithms like PPO and GRPO can update weights effectively even with these noisy reward signals."
+  },
+  {
+    id: 34, module: 4,
+    text: "Compare sparse (term-based) and dense (embedding-based) retrieval across their strengths and weaknesses.",
+    options: [
+      "Dense retrieval is superior in every dimension",
+      "They are identical in functionality but differ only in speed",
+      "Sparse retrieval is always more accurate than dense retrieval",
+      "Sparse retrieval is faster, requires no GPU, and excels at exact/rare term matching, but fails on semantic gaps; dense retrieval handles synonyms and cross-lingual similarity but requires an embedding model and GPU -- neither alone is sufficient, which is why hybrid approaches exist"
+    ],
+    correct: 3,
+    explanation: "The lecture presented a detailed comparison: sparse/term-based (BM25, TF-IDF) is fast, needs no GPU, and excels at rare term matching but suffers from the 'hot dog problem' (lexical gaps). Dense/embedding-based handles synonyms and semantic similarity but needs an embedding model and GPU. Neither alone is sufficient -- the hot dog problem shows sparse limitations, while rare terms can challenge dense retrieval. This motivates hybrid RAG."
+  },
+  {
+    id: 35, module: 4,
+    text: "Analyze the evolution from Naive RAG to Hybrid RAG to Agentic RAG. What problem does each stage solve that the previous one could not?",
+    options: [
+      "Naive RAG does single-hop retrieval but fails on lexical gaps and multi-hop queries; Hybrid RAG combines BM25 + dense retrieval with re-ranking to address lexical gaps and precision; Agentic RAG adds agent capabilities to handle multi-hop reasoning, dynamic tool use, and iterative refinement",
+      "Each stage just adds more documents to the database",
+      "The stages differ only in the LLM used for generation",
+      "Hybrid RAG and Agentic RAG are the same approach with different names"
+    ],
+    correct: 0,
+    explanation: "The lecture traced a clear evolution: Naive RAG suffers from four failures (single-hop, lexical gaps, no re-ranking, no evaluation). Hybrid RAG addresses lexical gaps by combining BM25 + dense retrieval with RRF, and adds cross-encoder re-ranking for precision. Agentic RAG combines retrieval with agent capabilities to handle multi-hop queries (following leads across documents), dynamic context gathering, and iterative verification."
+  },
+  {
+    id: 36, module: 4,
+    text: "Examine the relationship between the RL concepts and their LLM equivalents as mapped in the lecture. Why is the 'policy' equivalent to 'weights and biases'?",
+    options: [
+      "Because policies are always represented as neural network weights",
+      "Because weights and biases are fixed during RL training",
+      "Because policy is just another word for model architecture",
+      "Because in RL the policy defines how the agent maps observations to actions; in an LLM the weights and biases define exactly how input prompts are mapped to generated responses -- both are the learned decision-making function that gets updated during training"
+    ],
+    correct: 3,
+    explanation: "The lecture mapped RL concepts to LLMs: the policy in RL defines the agent's behavior (how it maps observations to actions). In an LLM, the weights and biases define the exact mapping from input prompts (observations/states) to generated responses (actions). Both are the learned parameters that encode the decision-making function and get updated during training to maximize rewards."
+  },
+  {
+    id: 37, module: 4,
+    text: "Analyze the two-stage re-ranking pipeline. Why is it designed as two stages rather than using cross-encoders directly on all documents?",
+    options: [
+      "Because cross-encoders are less accurate than bi-encoders",
+      "Because cross-encoders cannot handle text input",
+      "Because bi-encoders and cross-encoders produce identical results",
+      "Because cross-encoders encode the query WITH each document (requiring full attention interaction), making them too slow to run on thousands of documents; bi-encoders first narrow the set to approximately 100 candidates cheaply (independent encoding), then cross-encoders apply expensive but precise scoring only to that small set"
+    ],
+    correct: 3,
+    explanation: "The lecture explained this as a cost-precision trade-off: cross-encoders encode the query together with each document, allowing rich interaction but requiring O(N) forward passes. Running this on thousands of documents is too slow. Bi-encoders encode query and documents independently (can be pre-computed), enabling fast retrieval of approximately 100 candidates. Then cross-encoders apply their expensive but precise scoring only to those 100 candidates to select the top 5."
+  },
+  {
+    id: 38, module: 4,
+    text: "Compare IVF and HNSW as ANN algorithms. What are their fundamental mechanisms and trade-offs?",
+    options: [
+      "IVF uses K-means clustering to partition vectors into cells and queries only nearest centroids (backbone of FAISS); HNSW builds a multi-layer proximity graph navigated coarse-to-fine (state-of-art recall/speed). IVF trades recall for speed through clustering, while HNSW achieves better recall but uses more memory for the graph structure",
+      "IVF and HNSW are identical algorithms with different names",
+      "HNSW is always slower than IVF",
+      "IVF is a graph-based algorithm while HNSW uses clustering"
+    ],
+    correct: 0,
+    explanation: "The lecture compared these: IVF (Inverted File Index) uses K-means clustering to partition vectors, then at query time only searches the nearest centroids' cells -- it is the backbone of FAISS. HNSW (Hierarchical Navigable Small World) builds a multi-layer proximity graph navigated from coarse to fine levels and achieves state-of-the-art recall/speed trade-off. IVF trades recall for speed; HNSW provides better recall but requires more memory."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A team argues that SFT is always better than RLHF because it uses 'real' human-written answers. Critique this claim using the lecture's analysis.",
+    options: [
+      "The claim is correct -- human-written answers are always superior",
+      "The two approaches produce identical results",
+      "RLHF is always better than SFT in every scenario",
+      "The claim ignores critical factors: SFT is approximately 4x more expensive per data point, scales poorly due to human labeling bottlenecks, and human-written outputs are not necessarily better than the best of multiple model-generated outputs selected through preference. RLHF can produce superior outputs by exploring the model's generation space more efficiently"
+    ],
+    correct: 3,
+    explanation: "The lecture's analysis directly addresses this: SFT at approximately 100 rupees/pair vs RLHF at approximately 25 rupees/rating shows a 4x cost difference. SFT is limited by human labeling capacity (scalability bottleneck). Furthermore, the model generates multiple responses using stochastic sampling, and humans select the best -- this can yield superior outputs because the model's generation space may contain better answers than a single human-written one. The choice depends on budget and data availability."
+  },
+  {
+    id: 40, module: 5,
+    text: "A startup claims their RAG system is 'production-ready' because it uses a vector database with cosine similarity search. Evaluate this claim using the lecture's framework.",
+    options: [
+      "The claim is valid -- vector similarity search is sufficient for production",
+      "The claim is questionable: the lecture explicitly states that naive RAG fails in production due to single-hop limitations, lexical gaps, lack of re-ranking, and no evaluation. A production-ready system needs hybrid search (BM25 + dense), RRF fusion, cross-encoder re-ranking, and ideally agentic capabilities",
+      "The claim is valid if they use a good embedding model",
+      "Vector databases are not suitable for RAG systems"
+    ],
+    correct: 1,
+    explanation: "The lecture was direct: 'Don't use naive RAG.' A system with only vector similarity is naive RAG, which fails due to four identified failure modes (single-hop, lexical gaps, no re-ranking, no evaluation). The production standard cited in the lecture is hybrid search (BM25 + dense) with RRF fusion, cross-encoder re-ranking, and ideally Weaviate + Cohere Rerank or similar. The startup's claim overlooks these essential components."
+  },
+  {
+    id: 41, module: 5,
+    text: "Evaluate whether using verifiable rewards (RLVR) for creative writing tasks would be appropriate, based on the lecture's description.",
+    options: [
+      "Yes -- all tasks can benefit from verifiable rewards",
+      "No -- verifiable rewards require deterministic correct answers (like math or code). Creative writing has no objectively 'correct' output, so it needs human preferences or a reward model trained on human aesthetic judgments. Verifiable rewards are only applicable when ground truth exists",
+      "Yes -- creative writing can be verified by grammar checkers",
+      "No -- because RLVR is more expensive than human feedback"
+    ],
+    correct: 1,
+    explanation: "The lecture clearly scoped verifiable rewards to tasks with deterministic correct answers: math problems (known solutions), code execution (can be tested), physics reasoning (verifiable outcomes). Creative writing has no objective ground truth -- 'better' is subjective. For such tasks, human preference feedback or a reward model trained on human aesthetic data is needed. This demonstrates understanding the applicability boundaries of each reward source."
+  },
+  {
+    id: 42, module: 5,
+    text: "A colleague suggests skipping the cross-encoder re-ranking stage to reduce latency. Evaluate this trade-off using the lecture's two-stage pipeline analysis.",
+    options: [
+      "This is a valid trade-off but has significant cost: bi-encoders score documents independently and may rank a less relevant but embedding-similar document higher than a truly relevant one. Cross-encoders capture query-document interactions that bi-encoders miss. The decision depends on whether precision or latency is more critical for the use case",
+      "This is always a good idea because latency is the most important factor",
+      "Cross-encoder re-ranking has no impact on result quality",
+      "Skipping re-ranking is never acceptable in any scenario"
+    ],
+    correct: 0,
+    explanation: "The lecture's two-stage pipeline exists because bi-encoders (Stage 1) encode query and documents independently, so they cannot capture fine-grained query-document interactions. Cross-encoders (Stage 2) encode them together, achieving 'much higher precision.' Skipping Stage 2 saves latency but sacrifices this precision gain. The decision is context-dependent: a real-time chat might accept lower precision for speed, while a medical or legal system needs maximum precision."
+  },
+  {
+    id: 43, module: 5,
+    text: "The lecture mentions that the difference between frontier LLMs is primarily the 'data mix.' Evaluate what this implies about the relative importance of model architecture versus training data.",
+    options: [
+      "Since frontier models use similar transformer architectures but differentiate primarily through their data mix (which sources and in what proportions), this implies that training data curation -- the composition, quality, and proportions of Internet, Wikipedia, books, Reddit, YouTube, research, legal, and medical data -- is the primary competitive differentiator, not architectural novelty",
+      "Model architecture is always more important than training data",
+      "Training data does not matter if the architecture is good enough",
+      "Architecture and data are always equally important"
+    ],
+    correct: 0,
+    explanation: "The lecture stated that the difference between frontier models is 'the data mix -- which sources go in and in what proportions.' Since most frontier models use the transformer architecture with similar scale, the primary differentiator becomes data curation: the specific mix of Internet, Wikipedia, books, Reddit, YouTube comments, research articles, legal, and medical data. This suggests that data strategy is a more significant competitive moat than architectural innovation at the frontier."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate the claim that 'embedding-based retrieval makes BM25 obsolete' using evidence from the lecture.",
+    options: [
+      "The claim is correct -- BM25 is an outdated technology",
+      "The claim is wrong: the lecture advocates hybrid search (BM25 + dense) as the production standard precisely because BM25 excels at exact term matching and rare terms where dense retrieval may fail. RRF fusion of both systems improves recall by 10-30%, proving BM25 remains essential and complementary",
+      "BM25 and embedding-based retrieval serve identical purposes",
+      "The claim is correct for small datasets but wrong for large ones"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly argues against this claim. BM25 has been iterating since 1980-1997 and remains production-grade. Hybrid search (BM25 + dense) with RRF fusion is described as today's production standard, improving context recall by 10-30% over either approach alone. BM25 excels at exact/rare term matching where dense retrieval struggles. The lecture recommends combining both, not replacing one with the other."
+  },
+  {
+    id: 45, module: 5,
+    text: "A team proposes using only LSH (Locality-Sensitive Hashing) for their billion-scale vector search. Evaluate this choice against the ANN algorithms discussed in the lecture.",
+    options: [
+      "LSH is the best choice for billion-scale applications",
+      "LSH trades accuracy for speed through hashing similar vectors into same buckets, but the lecture identifies HNSW as the state-of-the-art for recall/speed trade-off. For billion-scale, FAISS with IVF+PQ (used by Facebook) would be more appropriate, or Milvus/Qdrant with HNSW. LSH alone may sacrifice too much recall for production-quality search",
+      "All ANN algorithms produce identical results at billion scale",
+      "LSH is not an ANN algorithm"
+    ],
+    correct: 1,
+    explanation: "The lecture compared ANN algorithms: LSH hashes similar vectors into same buckets (speed up, accuracy down), while HNSW achieves state-of-the-art recall/speed. For billion-scale, FAISS uses IVF+PQ specifically designed for this scale. LSH alone may sacrifice too much recall. The lecture's guidance is to match the algorithm to the requirement: HNSW for best recall/speed, IVF+PQ for billion-scale memory efficiency."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design a complete post-training pipeline for a domain-specific LLM that assists radiologists in reading X-ray reports. Apply the SFT and RLHF approaches from the lecture.",
+    options: [
+      "Stage 1: SFT on a curated dataset of radiologist-written X-ray interpretations (expensive but establishes domain competence). Stage 2: Generate multiple interpretations per X-ray, have radiologists compare outputs (cheaper preference data), train a reward model, then apply RLHF/PPO to refine. Stage 3: Use verifiable rewards where possible (e.g., detecting known fracture patterns with ground truth)",
+      "Use only RLHF with random preference data",
+      "Use only SFT with human-written radiology reports",
+      "Skip post-training entirely and use prompt engineering"
+    ],
+    correct: 0,
+    explanation: "This design applies all three reward mechanisms from the lecture in a staged approach: SFT first (most expensive, establishes domain knowledge), then RLHF (cheaper preference data from radiologists comparing outputs rather than writing full reports), then verifiable rewards where ground truth exists (e.g., known fracture patterns). This optimizes the cost-quality trade-off at each stage and leverages the strengths of each approach."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a hybrid RAG system for a multinational law firm that operates in English, Hindi, and German. Apply the retrieval techniques from the lecture to handle cross-lingual queries.",
+    options: [
+      "Build three separate search systems, one per language",
+      "Use only BM25 with multilingual keyword matching",
+      "Translate all documents to English before indexing",
+      "Use hybrid search: BM25 for exact legal term matching within each language, plus a multilingual embedding model for dense retrieval that maps all languages into a shared semantic space. Apply RRF to merge lexical and semantic results, cross-encoder re-ranking for precision, and query rewriting to translate/clarify cross-lingual references. MMR ensures diverse results across languages"
+    ],
+    correct: 3,
+    explanation: "This design synthesizes multiple lecture concepts: BM25 for exact legal term matching (crucial for legal terminology), multilingual dense embeddings for cross-lingual semantic search (the lecture noted dense retrieval handles 'cross-lingual similarity'), RRF fusion of both approaches (10-30% recall improvement), cross-encoder re-ranking (precision), query rewriting (handling vague cross-lingual references), and MMR (diverse results avoiding redundancy across languages)."
+  },
+  {
+    id: 48, module: 6,
+    text: "Design an agentic RAG system for a research lab that needs to answer multi-hop questions like 'How does the method in Paper A compare to the baseline used in Paper B, and what does Paper C say about the limitations of both?' Apply the evolution from naive to agentic RAG.",
+    options: [
+      "Use naive RAG with a single vector similarity search",
+      "Use hybrid RAG with BM25 + dense search",
+      "Build an agentic RAG system: (1) Query rewriting to decompose the multi-hop question into sub-queries (Paper A method, Paper B baseline, Paper C limitations), (2) Hybrid retrieval for each sub-query with RRF + re-ranking, (3) An agent that iteratively retrieves, evaluates context completeness, follows leads to additional papers, and (4) HyDE for generating hypothetical comparisons to improve retrieval. The agent synthesizes across retrieved chunks before final generation",
+      "Fine-tune the LLM on all papers in the lab"
+    ],
+    correct: 2,
+    explanation: "This design addresses all four naive RAG failure modes: multi-hop is solved by decomposing into sub-queries and iterative retrieval (not single-hop). Lexical gaps are handled by hybrid search + HyDE. Re-ranking ensures precision. The agent evaluates context completeness before generation. This follows the lecture's evolution: naive RAG (would fail) -> hybrid RAG (partial fix) -> agentic RAG (current best practice combining retrieval with agent capabilities)."
+  },
+  {
+    id: 49, module: 6,
+    text: "Propose an RLHF pipeline for a customer service LLM where some queries have verifiable answers (order status, return policy) and others require subjective judgment (tone, empathy). How would you combine the reward approaches from the lecture?",
+    options: [
+      "Use only human preference feedback for all queries",
+      "Design a hybrid reward system: use verifiable rewards for factual queries (order status checked against database, return policy verified against documentation) since they are cheapest and most accurate. Use a reward model (trained on human preference data about tone and empathy) for subjective queries. Route each query type to its appropriate reward source based on intent classification, optimizing cost and quality",
+      "Use only verifiable rewards for all queries",
+      "Train a single reward model that handles both types"
+    ],
+    correct: 1,
+    explanation: "This design applies the lecture's three-tier reward hierarchy strategically: verifiable rewards (cheapest, most accurate) for queries with deterministic answers, and reward models (trained on human preference data) for subjective qualities like tone and empathy. Intent classification routes each query to the appropriate reward source. This optimizes the cost-quality trade-off that the lecture emphasized, using the cheapest adequate method for each query type."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design a complete context engineering solution for a hospital system where doctors ask questions like 'What are the latest treatment protocols for this patient given their history and recent lab results?' Synthesize RAG, query rewriting, and the passbook analogy from the lecture.",
+    options: [
+      "Give the doctor a search bar to query a medical database",
+      "Fine-tune an LLM on all medical literature",
+      "Build a system that applies context engineering principles: (1) Like the passbook analogy, identify all needed context -- patient history (EHR database), recent lab results (lab system), treatment protocols (medical knowledge base), drug interactions (pharmacology DB). (2) Use query rewriting to make the doctor's query explicit. (3) Hybrid RAG retrieves from all sources with RRF + re-ranking. (4) HyDE generates hypothetical treatment plans to improve protocol retrieval. (5) MMR ensures diverse protocols are surfaced, not redundant ones",
+      "Ask the doctor to provide all context manually in the prompt"
+    ],
+    correct: 2,
+    explanation: "This design synthesizes the lecture's key concepts: the passbook analogy (identify all context sources needed -- patient history, lab results, protocols, drug interactions), query rewriting (make the doctor's natural language query explicit and search-friendly), hybrid RAG with RRF (combine term and semantic search across multiple databases), HyDE (hypothetical treatment plans improve retrieval of relevant protocols), and MMR (diverse, non-redundant results). This is true context engineering: good instructions plus the right context."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l8_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l8_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l8_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>

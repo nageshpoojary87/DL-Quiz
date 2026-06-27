@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA225o Deep Learning - Lecture 11 Quiz</title>
+<style>
+:root {
+  --primary: #6C3CE1;
+  --primary-dark: #4A1DB5;
+  --primary-light: #8B5CF6;
+  --accent: #3B82F6;
+  --accent-light: #60A5FA;
+  --bg: #0F0E17;
+  --bg-card: #1A1932;
+  --bg-card-hover: #222050;
+  --text: #FFFFFE;
+  --text-muted: #A7A9BE;
+  --correct: #10B981;
+  --correct-bg: rgba(16,185,129,0.12);
+  --wrong: #EF4444;
+  --wrong-bg: rgba(239,68,68,0.12);
+  --border: rgba(139,92,246,0.2);
+  --gradient: linear-gradient(135deg, #6C3CE1, #3B82F6);
+  --gradient-subtle: linear-gradient(135deg, rgba(108,60,225,0.15), rgba(59,130,246,0.15));
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 40px 20px 30px;
+  background: var(--gradient-subtle);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.header h1 {
+  font-size: 1.8rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.header .subtitle {
+  font-size: 1.05rem;
+  color: var(--accent-light);
+  margin-top: 4px;
+}
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.toggle-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: #333;
+  border-radius: 22px;
+  transition: 0.3s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  left: 3px; bottom: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Progress */
+.progress-section {
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+.score-display {
+  font-weight: 600;
+  color: var(--accent-light);
+}
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-light);
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.timer-display.warning { color: var(--wrong); }
+
+/* Topic Selector */
+.topic-selector {
+  padding: 20px;
+}
+.topic-selector h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.topic-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.topic-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--gradient);
+  opacity: 0;
+  transition: 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary-light);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+.topic-card:hover::before { opacity: 1; }
+.topic-card.active { border-color: var(--primary); background: var(--bg-card-hover); }
+.topic-card.active::before { opacity: 1; }
+.topic-card h3 {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.topic-card .meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.topic-card .badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.badge-score { background: rgba(16,185,129,0.15); color: var(--correct); }
+
+.start-btn, .action-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--gradient);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.start-btn:hover, .action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(108,60,225,0.4);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Question */
+.question-area { padding: 20px; }
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.question-tag {
+  font-size: 0.75rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: var(--gradient-subtle);
+  color: var(--primary-light);
+  font-weight: 600;
+}
+.question-number {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.question-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 14px 0 22px;
+  line-height: 1.5;
+}
+
+.options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.5;
+}
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary-light);
+  background: rgba(108,60,225,0.08);
+}
+.option-btn .option-letter {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: 0.2s;
+}
+.option-btn:hover:not(.disabled) .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-btn.selected-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.selected-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.selected-wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-btn.selected-wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+.option-btn.reveal-correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-btn.reveal-correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled.selected-correct,
+.option-btn.disabled.selected-wrong,
+.option-btn.disabled.reveal-correct { opacity: 1; }
+
+/* Explanation */
+.explanation {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  animation: fadeIn 0.3s;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.explanation.correct-exp {
+  background: var(--correct-bg);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #a7f3d0;
+}
+.explanation.wrong-exp {
+  background: var(--wrong-bg);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+}
+.explanation strong { color: #fff; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.nav-btn:hover {
+  border-color: var(--primary);
+  background: rgba(108,60,225,0.1);
+}
+.nav-btn.primary-btn {
+  background: var(--gradient);
+  border: none;
+  font-weight: 600;
+}
+.nav-btn.primary-btn:hover {
+  box-shadow: 0 4px 16px rgba(108,60,225,0.3);
+}
+
+/* Results */
+.results-area { padding: 20px; }
+.results-hero {
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.results-hero h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+}
+.results-score {
+  font-size: 3.5rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.results-fraction {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.results-grade {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 24px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.grade-excellent { background: rgba(16,185,129,0.2); color: var(--correct); }
+.grade-good { background: rgba(59,130,246,0.2); color: var(--accent-light); }
+.grade-avg { background: rgba(251,191,36,0.2); color: #FCD34D; }
+.grade-poor { background: rgba(239,68,68,0.2); color: var(--wrong); }
+
+.module-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.module-score-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.module-score-card h4 {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.module-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.module-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+.module-score-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.wrong-answers-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.wrong-answers-section h3 {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+}
+.wrong-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.wrong-item:last-child { border-bottom: none; }
+.wrong-item .wq-text {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.wrong-item .wq-your {
+  color: var(--wrong);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+.wrong-item .wq-correct {
+  color: var(--correct);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.wrong-item .wq-explain {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* Study Mode indicator */
+.study-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(251,191,36,0.15);
+  color: #FCD34D;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container { padding: 10px; }
+  .header h1 { font-size: 1.3rem; }
+  .question-card { padding: 18px; }
+  .question-text { font-size: 1rem; }
+  .option-btn { padding: 12px; font-size: 0.88rem; }
+  .topic-grid { grid-template-columns: 1fr; }
+  .results-score { font-size: 2.5rem; }
+  .controls-bar { gap: 14px; }
+  .module-scores { grid-template-columns: 1fr; }
+  .nav-buttons { flex-direction: column; }
+  .nav-btn { text-align: center; }
+}
+.back-to-index { position: fixed; top: 16px; left: 16px; z-index: 1000; background: linear-gradient(135deg, #6C3CE1, #3B82F6); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(108,60,225,0.3); }
+.back-to-index:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(108,60,225,0.4); }
+</style>
+</head>
+<body>
+<a class="back-to-index" href="index.html">&larr; All Quizzes</a>
+
+<div class="header">
+  <h1>DA225o Deep Learning - Lecture 11 Quiz</h1>
+  <p>Indian Institute of Science, Bangalore &mdash; Summer 2026</p>
+  <div class="subtitle">Exam Review &amp; Core Deep Learning Concepts &bull; 50 Questions</div>
+</div>
+
+<div class="controls-bar" id="controlsBar">
+  <div class="toggle-group">
+    <span>Timer (30s)</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="timerToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+  <div class="toggle-group">
+    <span>Study Mode</span>
+    <label class="toggle-switch">
+      <input type="checkbox" id="studyToggle">
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="progress-section" id="progressSection" style="display:none;">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 50</span>
+    <span>
+      <span class="score-display" id="scoreDisplay">Score: 0</span>
+      <span class="timer-display" id="timerDisplay" style="display:none;"></span>
+    </span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="topicSelector" class="topic-selector"></div>
+  <div id="questionArea" class="question-area" style="display:none;"></div>
+  <div id="resultsArea" class="results-area" style="display:none;"></div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const modules = [
+  { id: 1, name: "Remember", count: 10 },
+  { id: 2, name: "Understand", count: 10 },
+  { id: 3, name: "Apply", count: 10 },
+  { id: 4, name: "Analyze", count: 8 },
+  { id: 5, name: "Evaluate", count: 7 },
+  { id: 6, name: "Create", count: 5 }
+];
+
+const questions = [
+  // ============================================================
+  // MODULE 1: REMEMBER (10 questions)
+  // Direct recall of definitions, facts, and terms from lecture
+  // ============================================================
+  {
+    id: 1, module: 1,
+    text: "What is the core pedagogical principle behind the exam design, as explained by the professor?",
+    options: [
+      "Commit-Correct-Remember: students commit to an answer, get corrected, and retain the correction longer",
+      "Test-Retest-Evaluate methodology from standardized testing",
+      "Passive review followed by active recall testing",
+      "Spaced repetition with increasing difficulty intervals"
+    ],
+    correct: 0,
+    explanation: "The professor explained the Commit-Correct-Remember principle: when students commit to an answer and it turns out wrong, the correction sticks in memory far longer than passive learning. This leverages the brain's natural tendency to search for ways to prove it is correct."
+  },
+  {
+    id: 2, module: 1,
+    text: "According to the lecture, what is a neural network with 2 input neurons, 1 output neuron, no hidden layers, and no nonlinearity mathematically equivalent to?",
+    options: [
+      "A support vector machine with a linear kernel",
+      "A decision tree with one split node",
+      "A linear regression model",
+      "A logistic regression classifier"
+    ],
+    correct: 2,
+    explanation: "A neural network with input layer (2 neurons) + output layer (1 neuron) + no hidden layers + no nonlinearity is exactly a linear regression model. This tests comprehension of translating neural network architecture descriptions into their mathematical equivalents."
+  },
+  {
+    id: 3, module: 1,
+    text: "What is the formula for counting parameters in a dense/linear layer?",
+    options: [
+      "Parameters = n_in + n_out",
+      "Parameters = n_in * n_out * 2",
+      "Parameters = (n_in * n_out) + n_out",
+      "Parameters = (n_in + 1) * (n_out + 1)"
+    ],
+    correct: 2,
+    explanation: "The parameter count in a dense layer is (n_in * n_out) + n_out, which accounts for the weight matrix (n_in * n_out) plus the bias vector (n_out). For example, a layer with d=3 inputs and V=5 outputs has (3*5)+5 = 20 parameters."
+  },
+  {
+    id: 4, module: 1,
+    text: "What does the 'stochastic' in Stochastic Gradient Descent refer to?",
+    options: [
+      "Random mini-batch selection from the training data",
+      "Stochastic starting point selection for optimization",
+      "Random initialization of model weights",
+      "Random perturbation of the loss function"
+    ],
+    correct: 0,
+    explanation: "The 'stochastic' in SGD refers to random mini-batch selection from the training data, not to random starting points. This is a common misconception that AI models (Gemini, GPT without thinking) have also gotten wrong by confusing it with stochastic starting points."
+  },
+  {
+    id: 5, module: 1,
+    text: "In the GPT language model head, temperature is applied at which stage?",
+    options: [
+      "Before the linear layer that produces logits",
+      "After the softmax to scale probabilities",
+      "Before the softmax by dividing logits by T",
+      "During the embedding lookup phase"
+    ],
+    correct: 2,
+    explanation: "Temperature is applied BEFORE softmax by dividing logits by T: Softmax(z_i / T). Applying it after softmax would not change the relative ordering or shape of the distribution. The concept originates from Platt Scaling in model calibration."
+  },
+  {
+    id: 6, module: 1,
+    text: "What are the three primitives of an MCP (Model Context Protocol) server?",
+    options: [
+      "Models, contexts, and predictions",
+      "Tools, resources, and prompts",
+      "Inputs, outputs, and parameters",
+      "Endpoints, schemas, and handlers"
+    ],
+    correct: 1,
+    explanation: "The three primitives of an MCP server are tools, resources, and prompts. This is the core architecture of MCP as discussed in the lecture's review of exam questions about the protocol."
+  },
+  {
+    id: 7, module: 1,
+    text: "Which activation function does modern GPT use in its feed-forward network layers?",
+    options: [
+      "ReLU activation function",
+      "Sigmoid activation function",
+      "SwiGLU activation function",
+      "GeLU activation function from GPT-2"
+    ],
+    correct: 2,
+    explanation: "Modern GPT uses SwiGLU activation, not ReLU, sigmoid, tanh, or GeLU (which was used in the GPT-2 era). This is one of the specific nuances the professor emphasized that differentiates knowledgeable practitioners."
+  },
+  {
+    id: 8, module: 1,
+    text: "According to the lecture, what does the bias of the simplest possible model equal?",
+    options: [
+      "The median of all input feature values",
+      "Zero, since biases start at zero before training",
+      "The expected value (mean) of the target variable Y",
+      "The standard deviation of the training data"
+    ],
+    correct: 2,
+    explanation: "The bias of the simplest model (where all weights = 0, so y = 0*x + c) equals E[Y], the expected value (mean) of the target. The professor illustrated this with real-world analogies: a cricket batter's average score, Uber's estimated arrival time, and Swiggy's expected delivery time."
+  },
+  {
+    id: 9, module: 1,
+    text: "In the BPE tokenization exam question, what was the correct answer for tokenizing 'LOWER' given only the vocabulary?",
+    options: [
+      "LOW + ER using greedy longest match",
+      "L + O + W + E + R using character-level fallback",
+      "Tokenization cannot be determined with provided information",
+      "LO + W + E + R using available merge pairs"
+    ],
+    correct: 2,
+    explanation: "The correct answer is that tokenization cannot be determined from the vocabulary alone. BPE tokenization depends on merge rules (the ORDER in which character pairs were merged during training), not just the vocabulary. The vocabulary was sorted alphabetically, hiding the merge order."
+  },
+  {
+    id: 10, module: 1,
+    text: "According to the lecture, what is the cross-entropy loss formula used in pretraining GPT models?",
+    options: [
+      "Loss = sum of (y_i - p_i) squared",
+      "Loss = sum of absolute(y_i - p_i)",
+      "Loss = -sum of y_i * log(p_i)",
+      "Loss = -sum of p_i * log(y_i)"
+    ],
+    correct: 2,
+    explanation: "The cross-entropy loss for pretraining is Loss = -sum_i y_i * log(p_hat_i), where y_i is the one-hot encoded true label and p_hat_i is the predicted probability. Pretraining as next token prediction is fundamentally a multi-class classification problem using this loss."
+  },
+
+  // ============================================================
+  // MODULE 2: UNDERSTAND (10 questions)
+  // Demonstrate comprehension of concepts, explain meanings
+  // ============================================================
+  {
+    id: 11, module: 2,
+    text: "Why does the professor say that overconfidence in self-assessment is harmful for real-world performance?",
+    options: [
+      "Because students who score X% but self-assess at 2X% have a 'grandiose view' that prevents them from identifying and addressing genuine knowledge gaps",
+      "Because overconfident students tend to study more than necessary",
+      "Because overconfidence leads to choosing harder courses",
+      "Because employers penalize students who report high GPAs"
+    ],
+    correct: 0,
+    explanation: "The professor warned about the self-assessment gap: students who score X% but self-assess at 2X% develop a 'grandiose view' of their abilities. This overconfidence prevents them from recognizing what they do not know, which in the AI era is especially dangerous since the critical skill is verifying whether AI output is correct."
+  },
+  {
+    id: 12, module: 2,
+    text: "Explain why the 0.03 value in Statement B of the exam question is called a 'distractor.'",
+    options: [
+      "It is the actual irreducible error that limits model performance",
+      "It is a rounding error from the data generation process",
+      "It represents the minimum achievable test MSE for the problem",
+      "It appears to come from summing three noise variances (0.01+0.01+0.01), but it conflates irreducible error with training error, which can actually be driven to zero"
+    ],
+    correct: 3,
+    explanation: "The 0.03 is a distractor because it looks like the sum of the three noise variances (epsilon_1, epsilon_2, epsilon_3 each with variance 0.01). Students might think this sets a lower bound on training MSE. But irreducible error (from epsilon_3) applies only to inference/testing MSE, not training MSE, which can be driven to zero with sufficient parameters."
+  },
+  {
+    id: 13, module: 2,
+    text: "What does the lecture mean by saying 'optimization is not the goal of training'?",
+    options: [
+      "Training does not involve any optimization algorithms at all",
+      "The true goal is generalization to unseen data, not reaching the global minimum which would mean memorizing training data",
+      "The learning rate should be set very high to skip optimization",
+      "Optimization is only important during the inference phase"
+    ],
+    correct: 1,
+    explanation: "This is described as a 'profound insight' in the lecture: the goal of training is GENERALIZATION (performing well on unseen data), not optimization. Reaching the global minimum of the loss function would mean memorizing the training data, leading to poor generalization. We need a 'good enough' solution where inference works well."
+  },
+  {
+    id: 14, module: 2,
+    text: "Why does mini-batch gradient computation help SGD escape local minima?",
+    options: [
+      "Mini-batches provide more data for the gradient calculation",
+      "Local minima do not exist in neural network loss surfaces",
+      "Mini-batches reduce the learning rate automatically over time",
+      "Each batch produces a different gradient direction, and this noise provides escape velocity from local minima since the next batch creates a different gradient landscape"
+    ],
+    correct: 3,
+    explanation: "Each mini-batch produces a different gradient direction because it uses different data samples. This stochastic 'noise' from mini-batch sampling provides escape velocity from local minima. The next batch sees different data, creating a different gradient landscape, so the optimizer is not trapped."
+  },
+  {
+    id: 15, module: 2,
+    text: "Explain the difference between BPE and WordPiece tokenization strategies.",
+    options: [
+      "BPE applies merge rules in the order they were learned during training, while WordPiece uses a greedy approach that minimizes the number of tokens",
+      "BPE uses character-level encoding while WordPiece uses word-level encoding",
+      "WordPiece requires merge rules while BPE uses greedy matching",
+      "Both algorithms produce identical tokenizations for all inputs"
+    ],
+    correct: 0,
+    explanation: "BPE tokenization applies merge rules in the exact order they were learned during training -- the merge order matters. WordPiece uses a greedy strategy that minimizes the number of tokens by finding the longest matches. AI models often confuse BPE with WordPiece, giving the greedy (WordPiece) answer when asked about BPE."
+  },
+  {
+    id: 16, module: 2,
+    text: "Why can't temperature be applied after softmax to change the output distribution shape?",
+    options: [
+      "After softmax, dividing all probabilities by T does not change the relative ordering or distribution shape, so it has no effect on sampling behavior",
+      "Softmax outputs are integers and cannot be divided",
+      "Temperature values are always negative after softmax",
+      "The softmax function already incorporates temperature internally"
+    ],
+    correct: 0,
+    explanation: "After softmax, the values are probabilities that sum to 1. Dividing all probabilities by T would just rescale them, but for sampling purposes the relative shape remains the same. Temperature must modify logits BEFORE softmax to actually change how peaked or flat the probability distribution is."
+  },
+  {
+    id: 17, module: 2,
+    text: "What does the lecture mean by 'handcrafted feature engineering' in the context of fitting y = x1^2 + x2^2?",
+    options: [
+      "Using automated feature selection algorithms to choose the best variables",
+      "Training a deep network to automatically discover relevant features",
+      "Removing irrelevant features from the raw dataset before training",
+      "Manually creating new input features (x1^2 and x2^2) so that a linear model can capture the non-linear relationship"
+    ],
+    correct: 3,
+    explanation: "Handcrafted feature engineering means manually creating new input features based on domain knowledge. By inputting x1^2 and x2^2 instead of raw x1 and x2, a linear model can perfectly fit y = w1*x1^2 + w2*x2^2 + b. This was the pre-deep-learning approach (pre-1990s), before SVMs and deep networks could learn features automatically."
+  },
+  {
+    id: 18, module: 2,
+    text: "Why does the professor emphasize that the attention mechanism itself has NO learnable parameters?",
+    options: [
+      "Because attention is not used in modern transformers",
+      "Because attention weights are computed during inference only",
+      "Because attention parameters are frozen during training",
+      "Because the QK^T/sqrt(d) -> Softmax -> times V computation is purely mathematical with no weights, while the learnable parameters live in the QKV projection and FFN layers"
+    ],
+    correct: 3,
+    explanation: "The attention mechanism (computing QK^T/sqrt(d), applying softmax, multiplying by V) involves no learnable parameters -- it is purely mathematical operations on its inputs. All learnable parameters in a transformer reside in the dense/linear layers: embedding layers, QKV projections, output projections, FFN layers, and the final logit layer."
+  },
+  {
+    id: 19, module: 2,
+    text: "What does the lecture mean when it says the system prompt is passed in EVERY LLM call?",
+    options: [
+      "The system prompt is cached and only read once at startup",
+      "The system prompt is only used during the first conversation turn",
+      "The system prompt is stored in the model weights permanently",
+      "The system prompt represents a fixed token cost on every single LLM API call, not just the initial one, because it must be included in the context each time"
+    ],
+    correct: 3,
+    explanation: "In agentic AI patterns, the system prompt is NOT used just once -- it is passed in EVERY LLM call as part of the context. This means it represents a fixed token tax per call, which is important for understanding the cost implications of designing agentic systems with long system prompts."
+  },
+  {
+    id: 20, module: 2,
+    text: "Explain why per-batch updates in SGD are NOT equivalent to computing the average of all batch gradients and updating once per epoch.",
+    options: [
+      "Because averaging gradients is computationally more expensive",
+      "Because per-batch updates compute each gradient at the current (updated) position, while averaging computes all gradients at the same initial position, producing different trajectories",
+      "Because the learning rate changes between batches automatically",
+      "Because batch sizes vary within an epoch"
+    ],
+    correct: 1,
+    explanation: "In per-batch updates, each gradient is computed at the current parameter position AFTER the previous update. In the averaging approach, all gradients are computed at the SAME initial position. Since the gradient depends on where you are in parameter space, these produce fundamentally different optimization trajectories."
+  },
+
+  // ============================================================
+  // MODULE 3: APPLY (10 questions)
+  // Apply concepts to new scenarios, use frameworks
+  // ============================================================
+  {
+    id: 21, module: 3,
+    text: "A neural network has d=4 input dimensions and vocabulary size V=10. How many parameters does the final logit layer have?",
+    options: [
+      "40 parameters total",
+      "44 parameters total",
+      "14 parameters total",
+      "50 parameters total"
+    ],
+    correct: 3,
+    explanation: "Applying the formula: Parameters = (d * V) + V = (4 * 10) + 10 = 40 + 10 = 50. The 40 comes from the weight matrix and the 10 from the bias vector (one bias per output neuron). This is the same formula used in the lecture where d=3, V=5 gave 20 parameters."
+  },
+  {
+    id: 22, module: 3,
+    text: "Given a model with 100 data points and a non-linear relationship y = x^3, which approach would allow a simple linear regression to fit the data?",
+    options: [
+      "Engineer a new feature x^3 and use it as input to the linear model",
+      "Add regularization to prevent the model from overfitting",
+      "Increase the learning rate to converge faster on the cubic pattern",
+      "Use a larger batch size during stochastic gradient descent"
+    ],
+    correct: 0,
+    explanation: "Applying the feature engineering concept from the lecture: just as y = x1^2 + x2^2 can be fit by a linear model using features x1^2 and x2^2, a cubic relationship y = x^3 can be fit by creating the feature x^3 as input. Then y = w1*x^3 + b is a linear model in the engineered feature space."
+  },
+  {
+    id: 23, module: 3,
+    text: "A student trains a model with 200 parameters on 50 data points and achieves zero training MSE. Is this surprising? Apply the concept from the lecture.",
+    options: [
+      "Yes, zero training error indicates a bug in the training code",
+      "No, with 200 parameters exceeding 50 data points, the model has enough capacity to perfectly memorize the training data",
+      "Yes, irreducible error should prevent training MSE from reaching zero",
+      "No, but only if the model uses non-linear activation functions"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's principle: a neural network can achieve zero training error if it has at least as many parameters as data points. With 200 parameters and only 50 data points, the model has far more capacity than needed, so zero training MSE is expected -- it simply memorizes all 50 examples."
+  },
+  {
+    id: 24, module: 3,
+    text: "A language model has logits [2.0, 1.0, 0.5] for a 3-word vocabulary. If temperature T=0.5 is applied, what happens to the logits before softmax?",
+    options: [
+      "They become [1.0, 0.5, 0.25] by multiplying each logit by T",
+      "They remain [2.0, 1.0, 0.5] since T only affects softmax",
+      "They become [2.5, 1.5, 1.0] by adding T to each logit",
+      "They become [4.0, 2.0, 1.0] by dividing each logit by T"
+    ],
+    correct: 3,
+    explanation: "Temperature is applied by dividing logits by T before softmax. With T=0.5: [2.0/0.5, 1.0/0.5, 0.5/0.5] = [4.0, 2.0, 1.0]. Dividing by a value less than 1 makes logits larger, which makes the distribution sharper (more peaked), leading to more deterministic output."
+  },
+  {
+    id: 25, module: 3,
+    text: "A deployed loan default model achieved 99.5% test accuracy during development but loan defaults doubled after 2 quarters. The team suspects overfitting. Apply the lecture's reasoning to evaluate this claim.",
+    options: [
+      "The team is correct -- overfitting explains the deployment failure",
+      "The team should reduce the model size to address overfitting",
+      "The team needs to retrain with more epochs to fix the overfitting",
+      "The team is wrong -- if the model were overfit, test accuracy would have been low during development, not 99.5%"
+    ],
+    correct: 3,
+    explanation: "Applying the lecture's key concept: overfitting is identified during model development by a gap between training and test accuracy. Since the model achieved 99.5% on the test set, overfitting was NOT the issue. The likely causes are distribution shift (deployment data differs from training data) or data leakage (Claude using test data during development)."
+  },
+  {
+    id: 26, module: 3,
+    text: "In the Commit-Correct-Remember framework, a student retakes the exam with AI assistance after the initial attempt. What cognitive state does the professor's post-exam discussion exploit?",
+    options: [
+      "The student's relaxed state after completing the exam",
+      "The student's curiosity about topics they found interesting",
+      "The student's desire to achieve a higher grade on the retake",
+      "The student's argumentative 'prove the professor wrong' mindset, which leads to deeper encoding of correct concepts"
+    ],
+    correct: 3,
+    explanation: "The professor explained that when discussing mistakes after the exam, students' brains are in 'prove the professor wrong' mode. This argumentative state, combined with having committed to specific answers, leads to deeper encoding of the correct concepts than passive learning would achieve."
+  },
+  {
+    id: 27, module: 3,
+    text: "You have a BPE vocabulary sorted alphabetically: {A, AB, B, BA, C, CA}. A student claims 'ABCA' tokenizes as 'AB' + 'CA'. Apply the lecture's BPE insight to evaluate this claim.",
+    options: [
+      "The claim cannot be verified because an alphabetically-sorted vocabulary does not reveal the merge order needed for BPE tokenization",
+      "The student is wrong because 'A' + 'B' + 'C' + 'A' is the only valid tokenization",
+      "The student is correct because those are the longest available matches",
+      "The student is correct because BPE always uses greedy matching"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's critical BPE insight: from an alphabetically-sorted vocabulary, you cannot reconstruct the merge order. Different merge orders could produce different tokenizations of 'ABCA'. The student's answer uses greedy matching (WordPiece strategy), but BPE requires knowing the specific merge rule order."
+  },
+  {
+    id: 28, module: 3,
+    text: "An MCP client needs to access a remote database server for a production application. Which transport protocol should be used?",
+    options: [
+      "Only STDIO is supported for all MCP communication",
+      "HTTP transport, since the server is remote and not on the same machine",
+      "Direct memory sharing between client and server processes",
+      "FTP protocol for file-based data transfer"
+    ],
+    correct: 1,
+    explanation: "Applying the lecture's MCP architecture knowledge: while STDIO is used for local communication (client and server on the same machine), HTTP and other transport protocols are supported for remote server communication. The exam statement that 'MCP client and server always live on same machine' was marked FALSE because production deployments use remote servers."
+  },
+  {
+    id: 29, module: 3,
+    text: "A model predicts delivery times. With no additional information about a specific order, what should the model predict according to the lecture's bias discussion?",
+    options: [
+      "The expected value (mean) of all delivery times in the training data",
+      "The median delivery time from historical records",
+      "The fastest delivery time recorded in the training data",
+      "Zero minutes, since the bias starts at zero before training"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's bias concept: under no additional information, the best prediction is the expected value (mean) of the target variable. The professor used Uber ETA, Swiggy delivery times, and cricket batting averages as real-world examples of this principle -- they all show the mean prediction as the default."
+  },
+  {
+    id: 30, module: 3,
+    text: "A transformer model has 12 attention heads and an embedding dimension of 768. What is the dimension passed to each attention head?",
+    options: [
+      "64 dimensions per head, computed as 768 divided by 12",
+      "768 dimensions per head, since each head sees the full embedding",
+      "96 dimensions per head, computed as 768 divided by 8",
+      "12 dimensions per head, one per attention head"
+    ],
+    correct: 0,
+    explanation: "Applying the lecture's transformer architecture fact: the full embedding dimension is NOT passed to each head. Instead, d_head = d / n_heads = 768 / 12 = 64. Each head operates on a 64-dimensional subspace, and this is what makes different heads learn different attention patterns."
+  },
+
+  // ============================================================
+  // MODULE 4: ANALYZE (8 questions)
+  // Compare, contrast, examine relationships, break down
+  // ============================================================
+  {
+    id: 31, module: 4,
+    text: "Analyze the relationship between irreducible error and training error versus test error. Why does the distinction matter?",
+    options: [
+      "Irreducible error affects both training and test error equally, setting a floor for both",
+      "Training error is always higher than test error due to irreducible noise",
+      "Irreducible error is a theoretical concept with no practical impact on either metric",
+      "Irreducible error only applies to test/inference MSE because training MSE can always be driven to zero with sufficient parameters, while test error has a finite lower bound from noise in the true data generating process"
+    ],
+    correct: 3,
+    explanation: "This distinction was central to the lecture: irreducible error (from epsilon_3 in the data generating process) applies to inference/testing MSE, NOT training MSE. With enough parameters (>= data points), training MSE can always reach zero by memorizing the data. But test error has a finite lower bound because the model cannot eliminate noise in unseen data."
+  },
+  {
+    id: 32, module: 4,
+    text: "Compare the three historical approaches to modeling non-linear data: feature engineering, SVMs, and deep learning. What is the key progression?",
+    options: [
+      "Each approach uses more data than the previous one to achieve better accuracy",
+      "The progression moves from manual feature creation (pre-1990s) to automatic kernel-based feature mapping (1990s SVMs) to automatic feature learning via hidden layers with nonlinear activations (2010s deep learning)",
+      "Each approach requires more human expertise than the previous one",
+      "The approaches are unrelated and solve different types of problems"
+    ],
+    correct: 1,
+    explanation: "The lecture traced a clear progression: Pre-1990s required manual feature engineering (x1^2, x2^2); 1990s SVMs used the kernel trick to automatically map to higher-dimensional feature spaces; 2010s deep learning with hidden layers and nonlinear activations learns features automatically. Each era reduced the amount of human domain knowledge needed."
+  },
+  {
+    id: 33, module: 4,
+    text: "Analyze why AI models (Gemini, GPT) incorrectly selected 'SGD uses stochastic starting point to reach global minimum' as TRUE. What error pattern does this reveal?",
+    options: [
+      "AI models cannot understand mathematical optimization concepts at all",
+      "The statement's first half ('learning is non-convex optimization') is true, and AI models failed to detect that the second half contains a subtle error about what 'stochastic' refers to in SGD",
+      "AI models are biased toward selecting shorter answer options as correct",
+      "AI models always select the first option in a multiple-choice question"
+    ],
+    correct: 1,
+    explanation: "The lecture highlighted this as a revealing failure pattern: the statement combines a true first half ('learning IS non-convex optimization') with a false second half ('stochastic starting point'). AI models selected it as TRUE because the first part validated the statement, failing to catch the subtle error that 'stochastic' in SGD refers to random batch selection, not starting points."
+  },
+  {
+    id: 34, module: 4,
+    text: "Analyze the relationship between temperature and Top-K sampling. How do they interact during inference?",
+    options: [
+      "Temperature and Top-K are independent settings that never interact with each other",
+      "High temperature with Top-K makes the K selected tokens nearly equally likely (diverse outputs), while low temperature with Top-K makes the highest-logit token dominate (deterministic outputs)",
+      "Top-K always overrides temperature, making temperature irrelevant when Top-K is used",
+      "Temperature is applied only when Top-K is disabled during inference"
+    ],
+    correct: 1,
+    explanation: "The lecture explained this interaction: Top-K=5 with high temperature makes all 5 candidate tokens nearly equally likely, enabling diverse outputs. Top-K=5 with low temperature makes the highest-logit token dominate among the 5. High temperature + Top-K enables diverse reasoning chains, which is used in Monte Carlo Tree Search for test-time inference."
+  },
+  {
+    id: 35, module: 4,
+    text: "Compare the effects of T=0.5 and T=1.5 on a logit vector. What fundamental mechanism explains the opposite effects?",
+    options: [
+      "T=0.5 adds noise while T=1.5 removes noise from the logit values",
+      "T=0.5 applies softmax twice while T=1.5 skips softmax entirely",
+      "T=0.5 rounds logits to integers while T=1.5 preserves decimal values",
+      "T=0.5 divides logits by 0.5 (making them larger, sharpening the distribution), while T=1.5 divides logits by 1.5 (making them smaller, flattening the distribution toward uniform)"
+    ],
+    correct: 3,
+    explanation: "The mechanism is straightforward division: T=0.5 divides logits by 0.5 (equivalent to multiplying by 2), amplifying differences between logits and producing a sharper, more peaked distribution. T=1.5 divides logits by 1.5, shrinking differences and moving the distribution toward uniform. This connects to thermodynamics: higher temperature = higher entropy."
+  },
+  {
+    id: 36, module: 4,
+    text: "Analyze why the lecture distinguishes between 'tools are executed by the LLM' (FALSE) and 'LLM requests tool execution' (TRUE). Why is this distinction architecturally important?",
+    options: [
+      "It is a minor semantic difference with no practical implications for system design",
+      "Because the harness (not the LLM) executes tools, maintaining a security boundary: the LLM can only REQUEST actions, and the harness decides whether to actually execute them, enabling permission controls and safety guardrails",
+      "Because LLMs cannot generate the correct tool call syntax",
+      "Because tools need to be compiled separately from the LLM code"
+    ],
+    correct: 1,
+    explanation: "This distinction is architecturally critical: the LLM only generates tool call requests, while the harness (the surrounding application) actually executes them. This separation creates a security boundary -- the harness can implement permission controls, safety checks, and guardrails before executing any tool the LLM requests. Without this separation, the LLM would have unconstrained access."
+  },
+  {
+    id: 37, module: 4,
+    text: "Examine why 3 chained LLM calls use fewer tokens than 3 sequential agents for the same task. What architectural factor explains this?",
+    options: [
+      "Chained LLM calls use smaller language models than sequential agents",
+      "Chained calls compress their input tokens automatically during processing",
+      "Sequential agents have their own system prompts that must be included in each call, creating token overhead, while chained calls in a workflow pattern share context more efficiently",
+      "Sequential agents generate longer outputs due to agent-specific formatting"
+    ],
+    correct: 2,
+    explanation: "The lecture noted that the workflow pattern (3 chained LLM calls) is more token-efficient than 3 sequential agents. Each agent carries its own system prompt as a fixed token tax per call. Agents also maintain separate contexts. The chained workflow shares context and avoids the repeated system prompt overhead, making it more efficient for simpler tasks."
+  },
+  {
+    id: 38, module: 4,
+    text: "Analyze the role of QKV dense layers across attention heads. Why does each head have its own QKV projections?",
+    options: [
+      "Each head has separate QKV projections so that different heads can learn to attend to different types of relationships in the data, which is what makes them distinct heads",
+      "Shared QKV layers would be computationally too expensive for the hardware",
+      "Separate QKV layers are required to satisfy the mathematical constraints of softmax",
+      "Shared QKV layers would cause gradient explosion during backpropagation"
+    ],
+    correct: 0,
+    explanation: "The lecture emphasized that QKV dense layers are NOT shared between heads -- each head has its own QKV projections, and 'that is what makes them different heads.' Different projections allow different heads to learn different attention patterns: one head might attend to syntactic relationships, another to semantic ones, etc."
+  },
+
+  // ============================================================
+  // MODULE 5: EVALUATE (7 questions)
+  // Make judgments, critique claims, justify choices
+  // ============================================================
+  {
+    id: 39, module: 5,
+    text: "A student claims: 'Since the model achieved 99.5% accuracy on the test set, it is definitely not overfit, so the deployment failure must be caused by a bug in the production code.' Evaluate this reasoning.",
+    options: [
+      "The first part is correct (high test accuracy rules out overfitting), but the conclusion is too narrow: distribution shift and data leakage are more likely causes than a production bug, as discussed in the lecture",
+      "The student's reasoning is completely correct on all points",
+      "The student is wrong because high test accuracy can still indicate overfitting",
+      "The student should focus on retraining the model with more data"
+    ],
+    correct: 0,
+    explanation: "The student correctly identifies that 99.5% test accuracy means overfitting is unlikely (overfitting shows as a gap between train and test performance). However, jumping to 'production bug' ignores the lecture's more likely explanations: distribution shift (deployment data differs from training data) and data leakage (AI using test data during development). Cross-validation gaps in the specification are also possible."
+  },
+  {
+    id: 40, module: 5,
+    text: "Evaluate the professor's claim that 'watching polished content gives a serotonin high that tricks you into thinking you have mastered material.' Is this a valid pedagogical concern?",
+    options: [
+      "No, high-quality content always leads to genuine understanding and mastery",
+      "Yes, it describes the illusion of understanding: passive consumption of well-explained content creates a feeling of mastery without the struggle needed to genuinely internalize concepts, which only pen-to-paper work reveals",
+      "No, this only applies to entertainment content, not educational videos",
+      "Yes, but only for students who watch content at increased playback speed"
+    ],
+    correct: 1,
+    explanation: "This is a valid metacognitive concern discussed in the lecture. The professor argued that watching polished content (like 3Blue1Brown videos) creates an 'illusion of understanding' -- the serotonin reward from comprehending a clear explanation is mistaken for actual mastery. Writing (pen-to-paper) forces you to confront gaps in understanding that passive consumption hides."
+  },
+  {
+    id: 41, module: 5,
+    text: "A colleague argues: 'Layer normalization in transformers normalizes across the batch dimension, similar to batch normalization.' Evaluate this claim using the lecture's discussion.",
+    options: [
+      "The claim is correct: layer norm and batch norm normalize in the same dimension",
+      "The claim is incorrect: layer normalization scales each token to a scaled normal distribution across the embedding dimension, not across the batch dimension as batch normalization does",
+      "Both normalization methods produce identical results regardless of dimension",
+      "The claim is partially correct for encoder-only transformer architectures"
+    ],
+    correct: 1,
+    explanation: "The lecture's transformer review states that 'Layer Norm scales each token to scaled normal across embedding dim.' This is normalization per token across its feature dimensions, which is fundamentally different from batch normalization which normalizes across the batch dimension. The colleague's claim conflates these two distinct normalization approaches."
+  },
+  {
+    id: 42, module: 5,
+    text: "Evaluate the statement: 'Residual connections are optional components in transformer architectures that improve performance but are not necessary for training deep models.'",
+    options: [
+      "The statement is correct: residual connections provide marginal improvements",
+      "The statement is correct for shallow transformers but incorrect for deep ones",
+      "The statement is incorrect: residual connections are essential, not optional, because they prevent vanishing gradients and are what ALLOW training of deep transformer stacks",
+      "Residual connections are only needed during the fine-tuning phase"
+    ],
+    correct: 2,
+    explanation: "The lecture explicitly listed 'Residual connections allow training deep transformers' as TRUE in the transformer architecture review. Residual connections are essential, not optional -- they provide gradient highways that prevent the vanishing gradient problem, making it possible to train the very deep stacks (dozens of layers) that modern transformers require."
+  },
+  {
+    id: 43, module: 5,
+    text: "A student says: 'The bias of the output neuron can only be found through gradient descent training.' Evaluate this claim based on the lecture.",
+    options: [
+      "The claim is correct: all neural network parameters require gradient-based optimization",
+      "The claim is incorrect: the bias equals E[Y] (the mean of the target values), which can be computed directly without any training or optimization",
+      "The claim is correct: bias requires matrix inversion at minimum",
+      "The claim is correct for deep networks but incorrect for shallow ones"
+    ],
+    correct: 1,
+    explanation: "The lecture explicitly states that the output neuron's bias CAN be found without training. In a linear model y = mx + c, the bias c = E[Y] = mean of the Y values. You just compute the average of the target values -- no gradient descent, no matrix inversion needed. This is the simplest possible model: predict the mean for all inputs."
+  },
+  {
+    id: 44, module: 5,
+    text: "Evaluate the claim: 'In the AI era, the most important skill is the ability to build AI systems.' Does the lecture support this?",
+    options: [
+      "Yes, the lecture emphasizes building AI systems as the primary skill for the AI era",
+      "No, the lecture argues that the most important skill is the ability to VERIFY whether AI output is correct or not, which requires deep domain knowledge",
+      "Yes, but only for computer science students specifically",
+      "No, the lecture says traditional programming skills remain the most important"
+    ],
+    correct: 1,
+    explanation: "The lecture specifically states that in the AI era, what matters most is 'your ability to verify whether AI output is correct or not.' This is different from building AI systems -- it emphasizes critical evaluation and domain expertise over engineering capability. The professor connected this to the self-assessment gap and the dangers of overconfidence."
+  },
+  {
+    id: 45, module: 5,
+    text: "Evaluate whether the exam question about MCP was well-designed as a test of understanding. The question included 'MCP client communicates only through STDIO' (FALSE) and 'MCP client is present in the host application' (TRUE).",
+    options: [
+      "It was poorly designed because both statements are about the same topic",
+      "It was unfair because MCP is too new for exam questions",
+      "It was well-designed because it tests the difference between knowing the protocol EXISTS versus understanding its architectural details like transport flexibility and client placement",
+      "It was poorly designed because MCP details change too frequently"
+    ],
+    correct: 2,
+    explanation: "The question tests different levels of understanding: knowing that STDIO is not the ONLY transport (also HTTP) tests knowledge of production deployment patterns, while knowing the client lives in the host application tests architectural understanding. Together, they distinguish surface-level familiarity from genuine comprehension of MCP architecture."
+  },
+
+  // ============================================================
+  // MODULE 6: CREATE (5 questions)
+  // Design systems, propose architectures, synthesize solutions
+  // ============================================================
+  {
+    id: 46, module: 6,
+    text: "Design an exam question that tests the Commit-Correct-Remember principle while also covering the concept of irreducible error. What structure would be most effective?",
+    options: [
+      "A multiple-choice question asking for the definition of irreducible error",
+      "A true/false question about whether training MSE has a lower bound",
+      "A multi-statement question where one statement uses a plausible-sounding distractor (like summing noise variances) as a lower bound for TRAINING MSE, forcing students to commit to distinguishing training error from test error",
+      "An essay question explaining the mathematical derivation of irreducible error"
+    ],
+    correct: 2,
+    explanation: "This design mirrors the actual exam question discussed in the lecture. A multi-statement format with a plausible distractor (0.03 from summing noise variances) forces students to commit to a specific answer about training vs. test error. When corrected, the distinction between irreducible error applying to test (not training) MSE sticks in memory through the Commit-Correct-Remember mechanism."
+  },
+  {
+    id: 47, module: 6,
+    text: "Design a TensorFlow Playground experiment to demonstrate that feature engineering can make a linear model fit non-linear data. What configuration would you use?",
+    options: [
+      "Use raw x1 and x2 inputs with multiple hidden layers and ReLU activation",
+      "Use raw x1 and x2 with sigmoid activation and a single hidden layer",
+      "Use x1^2 and x2^2 as input features with a linear activation and no hidden layers, showing immediate perfect fit, then compare with raw x1, x2 using linear activation to show failure",
+      "Use all available features simultaneously with maximum hidden layers"
+    ],
+    correct: 2,
+    explanation: "This directly applies the professor's TensorFlow Playground demonstration from the lecture. The experiment should show: (1) x1^2, x2^2 features + linear activation + no hidden layers = perfect fit immediately, (2) raw x1, x2 + linear activation = cannot fit (demonstrates the limitation), and optionally (3) raw x1, x2 + hidden layers + nonlinear activation = eventually learns, demonstrating the deep learning approach."
+  },
+  {
+    id: 48, module: 6,
+    text: "Synthesize the lecture's insights about AI model failures on exam questions to propose a methodology for evaluating AI verification skills in students.",
+    options: [
+      "Give students AI-generated answers and ask them to grade the AI's work",
+      "Have students take exams without AI access and compare scores with AI",
+      "Replace all exams with AI-graded assignments to test student-AI collaboration",
+      "Design questions where AI models consistently fail due to subtle errors (like confusing BPE with WordPiece, or accepting half-true statements), then have students both answer independently AND evaluate AI responses, measuring their ability to catch AI mistakes"
+    ],
+    correct: 3,
+    explanation: "This synthesizes multiple lecture themes: (1) AI models fail on subtle distinctions (BPE vs WordPiece, stochastic starting points, temperature before/after softmax), (2) the most important skill in the AI era is verifying AI output, and (3) the Commit-Correct-Remember principle works best when students commit to answers. The methodology combines independent answering with AI output evaluation."
+  },
+  {
+    id: 49, module: 6,
+    text: "Create a study plan that addresses the three metacognitive warnings from the lecture: illusion of understanding, outsourcing struggle, and precision in nuances.",
+    options: [
+      "For each concept: (1) write explanations by hand to combat illusion of understanding, (2) work through derivations without AI to avoid outsourcing struggle, and (3) create comparison tables for easily-confused pairs (BPE vs WordPiece, training vs test error) to build precision",
+      "Use AI to generate practice questions, then verify answers using course notes",
+      "Watch lecture recordings twice, then review slides before the exam",
+      "Form study groups to discuss concepts and share notes before exams"
+    ],
+    correct: 0,
+    explanation: "This synthesizes all three metacognitive warnings: (1) writing by hand forces confrontation with gaps (combating the serotonin high from passive watching), (2) working through derivations independently preserves the struggle that catches nuances (avoiding outsourcing to AI), and (3) comparison tables for confusable pairs builds the precision the professor emphasized for interviews and careers."
+  },
+  {
+    id: 50, module: 6,
+    text: "Design a neural network architecture for the exam problem y = x1^2 + x2^2 that does NOT use feature engineering. What components are needed?",
+    options: [
+      "A network with 2 input neurons (raw x1, x2), one or more hidden layers with nonlinear activations (like ReLU or SwiGLU), and 1 output neuron, allowing the network to automatically learn the quadratic features",
+      "A single-layer network with 2 input neurons and 1 output neuron using linear activation",
+      "A network with 4 input neurons to accommodate x1, x2, x1^2, and x2^2",
+      "A recurrent neural network that processes x1 and x2 sequentially"
+    ],
+    correct: 0,
+    explanation: "This applies the deep learning approach from the lecture's historical progression. Without feature engineering, you need hidden layers with nonlinear activations to allow the network to automatically discover the x1^2 and x2^2 features. The professor demonstrated this on TensorFlow Playground: raw x1, x2 + hidden layers + nonlinear activation eventually learns the non-linear relationship."
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  screen: 'topics',
+  selectedModules: [],
+  activeQuestions: [],
+  currentIndex: 0,
+  answers: {},
+  score: 0,
+  studyMode: false,
+  timerEnabled: false,
+  timerSeconds: 30,
+  timerInterval: null,
+  retryMode: false
+};
+
+// ==================== DOM REFS ====================
+const $topicSelector = document.getElementById('topicSelector');
+const $questionArea = document.getElementById('questionArea');
+const $resultsArea = document.getElementById('resultsArea');
+const $progressSection = document.getElementById('progressSection');
+const $progressText = document.getElementById('progressText');
+const $progressFill = document.getElementById('progressFill');
+const $scoreDisplay = document.getElementById('scoreDisplay');
+const $timerDisplay = document.getElementById('timerDisplay');
+const $timerToggle = document.getElementById('timerToggle');
+const $studyToggle = document.getElementById('studyToggle');
+
+// ==================== EVENT LISTENERS ====================
+$timerToggle.addEventListener('change', () => {
+  state.timerEnabled = $timerToggle.checked;
+  $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+});
+
+$studyToggle.addEventListener('change', () => {
+  state.studyMode = $studyToggle.checked;
+  if (state.screen === 'quiz') renderQuestion();
+});
+
+// ==================== RENDER FUNCTIONS ====================
+function renderTopicSelector() {
+  state.screen = 'topics';
+  $topicSelector.style.display = 'block';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'flex';
+
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l11_scores') || '{}');
+
+  let html = '<h2>Select Bloom\'s Taxonomy Levels to Practice</h2><div class="topic-grid">';
+  modules.forEach(m => {
+    const isActive = state.selectedModules.includes(m.id);
+    const scoreInfo = pastScores[m.id];
+    const badgeHtml = scoreInfo
+      ? `<span class="badge badge-score">Last: ${scoreInfo.correct}/${scoreInfo.total}</span>`
+      : '';
+    html += `
+      <div class="topic-card ${isActive ? 'active' : ''}" onclick="toggleModule(${m.id})">
+        <h3>Level ${m.id}: ${m.name}</h3>
+        <div class="meta">${m.count} questions</div>
+        ${badgeHtml}
+      </div>`;
+  });
+  html += '</div>';
+  html += `
+    <div style="text-align:center; margin-top:12px;">
+      <button class="nav-btn" onclick="selectAllModules()" style="margin-right:8px;">Select All</button>
+      <button class="nav-btn" onclick="clearModules()">Clear All</button>
+    </div>`;
+  html += `<button class="start-btn" id="startBtn" onclick="startQuiz()" ${state.selectedModules.length === 0 ? 'disabled' : ''}>
+    Start Quiz (${countSelectedQuestions()} questions)
+  </button>`;
+
+  $topicSelector.innerHTML = html;
+}
+
+function toggleModule(id) {
+  const idx = state.selectedModules.indexOf(id);
+  if (idx >= 0) state.selectedModules.splice(idx, 1);
+  else state.selectedModules.push(id);
+  renderTopicSelector();
+}
+
+function selectAllModules() {
+  state.selectedModules = modules.map(m => m.id);
+  renderTopicSelector();
+}
+
+function clearModules() {
+  state.selectedModules = [];
+  renderTopicSelector();
+}
+
+function countSelectedQuestions() {
+  return questions.filter(q => state.selectedModules.includes(q.module)).length;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  if (state.selectedModules.length === 0) return;
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => state.selectedModules.includes(q.module))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = false;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function startRetry(wrongIds) {
+  state.activeQuestions = shuffleArray(
+    questions.filter(q => wrongIds.includes(q.id))
+  );
+  state.currentIndex = 0;
+  state.answers = {};
+  state.score = 0;
+  state.screen = 'quiz';
+  state.retryMode = true;
+
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'block';
+  $resultsArea.style.display = 'none';
+  $progressSection.style.display = 'block';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  clearTimer();
+  const total = state.activeQuestions.length;
+  const q = state.activeQuestions[state.currentIndex];
+  const mod = modules.find(m => m.id === q.module);
+  const answered = state.answers.hasOwnProperty(q.id);
+
+  // Progress
+  const pct = ((state.currentIndex + (answered ? 1 : 0)) / total * 100);
+  $progressFill.style.width = pct + '%';
+  $progressText.textContent = `Question ${state.currentIndex + 1} of ${total}`;
+  $scoreDisplay.textContent = `Score: ${state.score}/${Object.keys(state.answers).length}`;
+
+  // Timer
+  if (state.timerEnabled && !answered && !state.studyMode) {
+    state.timerSeconds = 30;
+    $timerDisplay.textContent = '0:30';
+    $timerDisplay.classList.remove('warning');
+    $timerDisplay.style.display = 'inline';
+    state.timerInterval = setInterval(() => {
+      state.timerSeconds--;
+      const s = state.timerSeconds;
+      $timerDisplay.textContent = `0:${s < 10 ? '0' : ''}${s}`;
+      if (s <= 10) $timerDisplay.classList.add('warning');
+      if (s <= 0) {
+        clearTimer();
+        handleAnswer(q.id, -1);
+      }
+    }, 1000);
+  } else {
+    $timerDisplay.style.display = state.timerEnabled ? 'inline' : 'none';
+    if (answered || state.studyMode) $timerDisplay.textContent = '--';
+  }
+
+  // Question card
+  const letters = ['A', 'B', 'C', 'D'];
+  let optionsHtml = '<ul class="options-list">';
+  q.options.forEach((opt, i) => {
+    let cls = 'option-btn';
+    if (answered || state.studyMode) {
+      cls += ' disabled';
+      if (i === q.correct) cls += ' reveal-correct';
+      if (answered && state.answers[q.id] === i && i !== q.correct) cls += ' selected-wrong';
+      if (answered && state.answers[q.id] === i && i === q.correct) cls += ' selected-correct';
+    }
+    const clickHandler = (!answered && !state.studyMode) ? `onclick="handleAnswer(${q.id}, ${i})"` : '';
+    optionsHtml += `
+      <li>
+        <button class="${cls}" ${clickHandler}>
+          <span class="option-letter">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>
+      </li>`;
+  });
+  optionsHtml += '</ul>';
+
+  // Explanation
+  let explanationHtml = '';
+  if (answered || state.studyMode) {
+    const isCorrect = state.studyMode ? true : (state.answers[q.id] === q.correct);
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const prefix = state.studyMode
+      ? '<strong>Correct Answer: ' + letters[q.correct] + '</strong><br>'
+      : (isCorrect ? '<strong>Correct!</strong> ' : `<strong>Incorrect.</strong> The correct answer is <strong>${letters[q.correct]}</strong>. `);
+    explanationHtml = `<div class="explanation ${expClass}">${prefix}${escapeHtml(q.explanation)}</div>`;
+  }
+
+  // Navigation
+  let navHtml = '<div class="nav-buttons">';
+  if (state.currentIndex > 0) {
+    navHtml += `<button class="nav-btn" onclick="goToQuestion(${state.currentIndex - 1})">Previous</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  if (state.currentIndex < total - 1) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="goToQuestion(${state.currentIndex + 1})">Next</button>`;
+  } else if (Object.keys(state.answers).length === total || state.studyMode) {
+    navHtml += `<button class="nav-btn primary-btn" onclick="showResults()">View Results</button>`;
+  } else {
+    navHtml += '<div></div>';
+  }
+  navHtml += '</div>';
+
+  $questionArea.innerHTML = `
+    <div class="question-card">
+      ${state.studyMode ? '<div class="study-badge">STUDY MODE</div>' : ''}
+      ${state.retryMode ? '<div class="study-badge" style="background:rgba(239,68,68,0.15);color:#fca5a5;">RETRY MODE</div>' : ''}
+      <div class="question-header">
+        <span class="question-tag">Level ${q.module}: ${mod.name}</span>
+        <span class="question-number">Q${q.id}</span>
+      </div>
+      <div class="question-text">${escapeHtml(q.text)}</div>
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+    ${navHtml}`;
+}
+
+function handleAnswer(qId, optionIndex) {
+  clearTimer();
+  const q = state.activeQuestions.find(x => x.id === qId);
+  if (state.answers.hasOwnProperty(qId)) return;
+  state.answers[qId] = optionIndex;
+  if (optionIndex === q.correct) state.score++;
+  renderQuestion();
+}
+
+function goToQuestion(idx) {
+  state.currentIndex = idx;
+  renderQuestion();
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function showResults() {
+  clearTimer();
+  state.screen = 'results';
+  $topicSelector.style.display = 'none';
+  $questionArea.style.display = 'none';
+  $resultsArea.style.display = 'block';
+  $progressSection.style.display = 'none';
+  document.getElementById('controlsBar').style.display = 'none';
+
+  const total = state.activeQuestions.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Grade
+  let gradeText, gradeClass;
+  if (pct >= 90) { gradeText = 'Excellent'; gradeClass = 'grade-excellent'; }
+  else if (pct >= 70) { gradeText = 'Good'; gradeClass = 'grade-good'; }
+  else if (pct >= 50) { gradeText = 'Average'; gradeClass = 'grade-avg'; }
+  else { gradeText = 'Needs Improvement'; gradeClass = 'grade-poor'; }
+
+  // Module scores
+  const moduleScores = {};
+  state.activeQuestions.forEach(q => {
+    if (!moduleScores[q.module]) moduleScores[q.module] = { correct: 0, total: 0 };
+    moduleScores[q.module].total++;
+    if (state.answers[q.id] === q.correct) moduleScores[q.module].correct++;
+  });
+
+  // Save to localStorage
+  const pastScores = JSON.parse(localStorage.getItem('dl_quiz_l11_scores') || '{}');
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    pastScores[mid] = { correct: s.correct, total: s.total };
+  });
+  localStorage.setItem('dl_quiz_l11_scores', JSON.stringify(pastScores));
+
+  // Module score cards
+  let modHtml = '<div class="module-scores">';
+  Object.entries(moduleScores).forEach(([mid, s]) => {
+    const mod = modules.find(m => m.id === parseInt(mid));
+    const mpct = Math.round((s.correct / s.total) * 100);
+    const color = mpct >= 80 ? 'var(--correct)' : mpct >= 50 ? 'var(--accent-light)' : 'var(--wrong)';
+    modHtml += `
+      <div class="module-score-card">
+        <h4>L${mod.id}: ${mod.name}</h4>
+        <div class="module-bar-bg">
+          <div class="module-bar-fill" style="width:${mpct}%;background:${color};"></div>
+        </div>
+        <div class="module-score-text">${s.correct}/${s.total} (${mpct}%)</div>
+      </div>`;
+  });
+  modHtml += '</div>';
+
+  // Wrong answers
+  const wrongQs = state.activeQuestions.filter(q => state.answers[q.id] !== q.correct);
+  const letters = ['A', 'B', 'C', 'D'];
+  let wrongHtml = '';
+  if (wrongQs.length > 0) {
+    wrongHtml = `<div class="wrong-answers-section"><h3>Review Wrong Answers (${wrongQs.length})</h3>`;
+    wrongQs.forEach(q => {
+      const yourAnswer = state.answers[q.id] >= 0 ? `${letters[state.answers[q.id]]}) ${q.options[state.answers[q.id]]}` : 'Time expired (no answer)';
+      wrongHtml += `
+        <div class="wrong-item">
+          <div class="wq-text">Q${q.id}: ${escapeHtml(q.text)}</div>
+          <div class="wq-your">Your answer: ${escapeHtml(yourAnswer)}</div>
+          <div class="wq-correct">Correct: ${letters[q.correct]}) ${escapeHtml(q.options[q.correct])}</div>
+          <div class="wq-explain">${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    wrongHtml += '</div>';
+  }
+
+  // Action buttons
+  const wrongIds = wrongQs.map(q => q.id);
+  const retryBtn = wrongQs.length > 0
+    ? `<button class="action-btn" onclick='startRetry(${JSON.stringify(wrongIds)})'>Retry Wrong Answers (${wrongQs.length})</button>`
+    : '';
+
+  $resultsArea.innerHTML = `
+    <div class="results-hero">
+      <h2>Quiz Complete!</h2>
+      <div class="results-score">${pct}%</div>
+      <div class="results-fraction">${state.score} correct out of ${total} questions</div>
+      <div class="results-grade ${gradeClass}">${gradeText}</div>
+    </div>
+    ${modHtml}
+    ${wrongHtml}
+    <div class="results-actions">
+      <button class="action-btn" onclick="resetQuiz()" style="background:transparent;border:1px solid var(--border);">Back to Topics</button>
+      ${retryBtn}
+      <button class="action-btn" onclick="restartSame()">Retake Same Quiz</button>
+    </div>`;
+}
+
+function resetQuiz() {
+  state.selectedModules = [];
+  state.answers = {};
+  state.score = 0;
+  state.currentIndex = 0;
+  state.retryMode = false;
+  document.getElementById('controlsBar').style.display = 'flex';
+  renderTopicSelector();
+}
+
+function restartSame() {
+  const mods = [...state.selectedModules];
+  state.selectedModules = mods;
+  document.getElementById('controlsBar').style.display = 'flex';
+  startQuiz();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== INIT ====================
+renderTopicSelector();
+</script>
+</body>
+</html>
